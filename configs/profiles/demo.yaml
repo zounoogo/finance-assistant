@@ -1,0 +1,19 @@
+# Profile "demo" (deployed on Render): int8 ONNX encoder, SQ8 FAISS index, no torch.
+# The encoder directory is produced in step 1.8; the model choice is recorded in docs/decisions.
+artifacts_dir: artifacts
+data_dir: data
+corpora:
+  fiqa:
+    language: en
+  sujet:
+    language: fr
+encoder:
+  type: onnx
+  model: artifacts/models/encoder-onnx-int8
+  max_length: 512
+index_type: sq8
+rrf_k: 60
+top_k_candidates: 100
+rate_limit: 30/minute
+log_level: INFO
+port: 10000

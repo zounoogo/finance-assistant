@@ -1,0 +1,18 @@
+# Profile "local": full models through sentence-transformers (PyTorch CPU), float32 FAISS index.
+artifacts_dir: artifacts
+data_dir: data
+corpora:
+  fiqa:
+    language: en
+  sujet:
+    language: fr
+encoder:
+  type: st
+  model: intfloat/multilingual-e5-small
+  max_length: 512
+index_type: flat
+rrf_k: 60
+top_k_candidates: 100
+rate_limit: 30/minute
+log_level: INFO
+port: 10000
