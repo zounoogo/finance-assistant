@@ -1,0 +1,23 @@
+# Everything not needed by docker/Dockerfile stays out of the build context.
+.git
+.gitignore
+.gitattributes
+.github
+.venv
+.dvc
+.claude
+.env
+.pytest_cache
+.ruff_cache
+**/__pycache__
+data
+mlruns
+mlflow.db
+tests
+kaggle
+eval
+docs
+notebooks
+pipelines
+artifacts/_release
+**/*.part

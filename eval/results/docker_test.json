@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-12-13T14:36:22+00:00",
+  "git_sha": "ffec92c90a9c234843c862d4c393428e688ecf01",
+  "artifacts_source": "release",
+  "limits": {
+    "memory": "512m",
+    "cpus": "0.1"
+  },
+  "artifacts_version": null,
+  "artifacts_files": 0,
+  "mode": "no-artifacts",
+  "image_size_mib": 128.4,
+  "torch_absent": true,
+  "time_to_health_s": 34.28,
+  "time_to_ready_s": 0.09,
+  "ready": {
+    "status": "unavailable",
+    "reason": "/app/artifacts.lock.json lists no artifacts"
+  },
+  "smoke_ok": true,
+  "mem_usage_mib": 43.2,
+  "mem_limit_mib": 512.0,
+  "mem_percent": "8.43%",
+  "mem_peak_mib": 45.7,
+  "oom_killed": false,
+  "container_running": true,
+  "success": true
+}
