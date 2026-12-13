@@ -1,0 +1,114 @@
+# Avancement : Phase 0 + P1 (v0.1)
+
+Spec : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
+À lire au début de chaque session.
+
+**Où on en est** : phase 0 terminée (0.1 à 0.10). Prochaine étape : **CHECKPOINT HUMAIN A** (GitHub et Render).
+
+## Phase 0 : mise en place
+
+- [x] 0.1 Vérifier l'environnement
+- [x] 0.2 Créer le squelette du projet (`4aa6613`)
+- [x] 0.3 Configuration et profils (`25928a8`)
+- [x] 0.4 Squelette du client LLM et du cache (`eee0ceb`)
+- [x] 0.5 Squelette de l'API (`7ecec08`)
+- [x] 0.6 Gestion des artefacts (`ffec92c`)
+- [x] 0.7 Docker (`f369541`)
+- [x] 0.8 CI/CD et Render (`96b5032`)
+- [x] 0.9 MLflow et DVC (`8bc6320`)
+- [x] 0.10 Documentation de départ
+- [ ] CHECKPOINT HUMAIN A : GitHub et Render
+
+## P1 : recherche (v0.1)
+
+- [ ] 1.1 Préparer les données
+- [ ] 1.2 Module d'évaluation
+- [ ] 1.3 Baseline BM25
+- [ ] 1.4 Dense (profil local)
+- [ ] 1.5 Hybride RRF
+- [ ] 1.6 Référence externe (Sujet-FR)
+- [ ] 1.7 Fine-tuning (préparation, exécuté sur Kaggle)
+- [ ] CHECKPOINT HUMAIN B : Kaggle
+- [ ] 1.8 Profil demo : ONNX int8 et index SQ8
+- [ ] 1.9 Construire et publier les artefacts
+- [ ] 1.10 API de recherche et page de démo
+- [ ] 1.11 Requêtes de référence et seuils de qualité
+- [ ] 1.12 README, release et déploiement
+- [ ] CHECKPOINT HUMAIN C : publication
+
+## C'est fini (v0.1) quand
+
+- [ ] L'URL Render publique répond, et `/v1/search` fonctionne sur les 2 corpus, dans les 3 modes.
+- [ ] `/version` renvoie le sha du tag `v0.1.0`.
+- [ ] Le test post-déploiement est passé dans le workflow de release.
+- [ ] `docker-test` passe à 512 Mo / 0,1 CPU, et la RAM mesurée est notée.
+- [ ] Le README contient le tableau généré (local et demo), les 3 échecs analysés et les limites.
+- [ ] La CI est verte, y compris le contrôle des seuils de qualité.
+- [ ] Aucun choix (modèle, k de RRF, seuils) n'a été fait en regardant un split test.
+- [ ] PROGRESS.md, CHANGELOG et les décisions sont à jour.
+
+## Mesures
+
+Chaque chiffre ci-dessous est recopié d'un fichier de `eval/results/`, avec sa source.
+
+### `docker-test`, mode « sans artefacts » (`eval/results/docker_test.json`, commit `ffec92c`)
+
+| Mesure | Valeur |
+|---|---|
+| Limites du conteneur | `--memory=512m --cpus=0.1` |
+| Taille de l'image | 128.4 MiB |
+| `import torch` dans l'image | impossible (`torch_absent: true`) |
+| Délai avant `/health` OK | 34.28 s |
+| Délai `/health` → `/ready` stable | 0.09 s (statut `unavailable` : lock vide) |
+| RAM (`docker stats`) | 43.2 MiB |
+| RAM, pic (`memory.peak` du cgroup) | 45.7 MiB |
+| OOMKilled | false |
+| Smoke test | OK |
+
+## Problèmes
+
+Problèmes rencontrés, et comment ils ont été résolus.
+
+### Environnement et dépôt
+- **uv absent du PATH** (0.1) : installé par l'utilisateur. `winget` existe
+  (`%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe`) mais n'est pas dans le PATH du shell de l'agent.
+- **`uv init` avait créé un projet Python 3.13** (0.2) : `.python-version` passé à 3.12,
+  `requires-python = ">=3.12,<3.13"`, Python 3.12 installé par `uv python install 3.12`.
+  Branche `master` renommée en `main`. `dvc` déplacé des dépendances principales vers le groupe `ml`.
+  Email retiré des auteurs dans `pyproject.toml` (repo public).
+- **Fichiers en CRLF** créés par `dvc init` (0.2) : convertis en LF ; `core.autocrlf=false` dans le repo.
+  Leçon (0.9) : sous Windows, `Path.write_text` écrit des CRLF ; `.gitattributes` normalise l'index,
+  mais la copie de travail reste en CRLF tant qu'on ne la convertit pas.
+- **`.gitignore` : `/data/*` au lieu de `data/`** (0.2) : sinon `data/processed.dvc` ne peut pas être commité.
+  Voir [`decisions/0003-gitignore-data-dvc.md`](decisions/0003-gitignore-data-dvc.md).
+- **sentence-transformers résolu en 5.7.0, pas en 6.x** (0.2) : l'extra `[onnx]` tire optimum-onnx 0.1.0,
+  qui exige `transformers<4.58`, alors que sentence-transformers 6.x exige `transformers>=5`.
+  À revoir à l'étape 1.8 (export ONNX), en vérifiant l'API installée.
+
+### Code et tests
+- **`configure_logging` effaçait le handler de `caplog`** (0.5) : il ne retire plus que ses propres handlers
+  (marqueur `_fa_json`). Le module s'appelle `log_config` pour ne pas masquer `logging`.
+- **Arrêt de `poe serve` sous Windows** (0.5) : `terminate()` ne tue que le premier processus de la chaîne
+  poe → uv → uvicorn → python. Il faut `taskkill /T /F /PID <pid>`. `docker_test.py` utilise donc un
+  conteneur nommé et `docker rm -f`, sans dépendre de l'arbre de processus.
+- **`httpx.Response` n'a pas d'attribut `.ok`** (0.7) : remplacé par `is_success`.
+- **Faux positif `google` dans l'image** (0.7) : le namespace `google` vient de protobuf (dépendance
+  d'onnxruntime) ; `find_spec("google.genai")` est bien `None`.
+- **Configs introuvables dans l'image** (0.7) : le paquet est installé en non-éditable, le chemin relatif
+  au code ne mène plus à `configs/`. Ajout de la variable `CONFIG_DIR` (`/app/configs` dans l'image).
+- **MLflow refuse `@` dans les noms de métriques** (0.9) : `ndcg@10` devient `ndcg_at_10` dans MLflow
+  (`fa.evaluation.tracking.mlflow_key`). Les JSON de `eval/results/` gardent les noms de la spec.
+- **Un commit fait malgré un lint en échec** (0.9) : un `| tail` masquait le code de sortie. Corrigé,
+  commit local amendé. Désormais, le code de sortie est vérifié avant chaque commit.
+
+### Docker et Render
+- **Démarrage lent à 0,1 CPU** (0.7) : 34.28 s avant que `/health` réponde (mesure ci-dessus).
+  Les attentes du smoke test (300 s) et du workflow de release (900 s) en tiennent compte.
+- **Faits Render vérifiés dans la doc** (0.8) : `runtime: docker` (`env` est déprécié) ;
+  `autoDeployTrigger: "off"` (`autoDeploy` est déprécié ; entre guillemets, car `off` sans guillemets est un
+  booléen en YAML 1.1) ; le deploy hook accepte `?ref=<sha>` pour déployer un commit précis ;
+  `RENDER_GIT_COMMIT` est disponible à l'exécution ; `PORT` vaut 10000 par défaut ;
+  les Blueprints n'ont pas de champ pour les build args Docker (l'image Render utilise donc les valeurs par
+  défaut du Dockerfile : `ARTIFACTS_SOURCE=release`).
+- **Région `frankfurt`** (0.8) : choisie dans `render.yaml` ; elle ne peut plus être changée après la création du service.
+- **`render.yaml` non validé par la CLI Render** (0.8) : CLI non installée ; relu champ par champ contre la doc.

@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Project skeleton managed by uv (Python 3.12), with ruff, pytest and poethepoet tasks.
+- Profile-based settings (`local`, `demo`) loaded from YAML, overridable by environment variables.
+- SQLite cache and LLM client with ollama, gemini and fake backends (used from v0.2).
+- API skeleton: `/health`, `/ready`, `/version`, JSON logs with request IDs, per-IP rate limiting.
+- Artifact lock file with sha256-verified download, and a release preparation script.
+- Multi-stage Docker image without PyTorch, a smoke test, and a Docker test under Render Free limits.
+- CI and release workflows, Render Blueprint, deploy-and-verify helpers.
+- MLflow tracking helper (SQLite backend, experiment `p1-search`) and DVC setup.
+- Starting documentation: architecture, decision records, progress log.
