@@ -103,13 +103,15 @@ def test_load_artifacts_missing_or_empty_lock(tmp_path: Path) -> None:
 
 def test_load_artifacts_checks_files_on_disk(tmp_path: Path) -> None:
     settings = _settings(tmp_path)
-    lock = {"version": "v1", "files": [{"name": "bm25", "path": "fiqa/bm25.bin", "sha256": "ab"}]}
+    sha = "a" * 64
+    entry = {"name": "bm25", "path": "fiqa/bm25.bin", "url": "http://x/b", "sha256": sha, "size": 1}
+    lock = {"version": "v1", "files": [entry]}
     settings.artifacts_lock.write_text(json.dumps(lock), encoding="utf-8")
     with pytest.raises(FileNotFoundError, match="fiqa/bm25.bin"):
         load_artifacts(settings)
     (settings.artifacts_dir / "fiqa").mkdir(parents=True)
     (settings.artifacts_dir / "fiqa" / "bm25.bin").write_bytes(b"x")
-    assert load_artifacts(settings) == {"version": "v1", "files": {"bm25": "ab"}}
+    assert load_artifacts(settings) == {"version": "v1", "files": {"bm25": sha}}
 
 
 # --- /version ---------------------------------------------------------------------------------

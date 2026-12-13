@@ -64,6 +64,7 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # lets tests import pipelines/*.py
 addopts = "--strict-markers"
 markers = [
     "ml: needs torch / sentence-transformers (group ml)",

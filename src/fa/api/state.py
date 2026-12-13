@@ -1,6 +1,5 @@
 """Artifact loading state, filled by a background thread so that /health answers immediately."""
 
-import json
 import logging
 import threading
 from collections.abc import Callable
@@ -8,6 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from fa.artifacts import ArtifactLock, load_lock
 from fa.settings import Settings
 
 logger = logging.getLogger(__name__)
@@ -38,11 +38,11 @@ class ArtifactState:
             return self.status, self.reason, dict(self.info)
 
 
-def read_lock(path: Path) -> dict[str, Any]:
+def read_lock(path: Path) -> ArtifactLock:
     if not path.is_file():
         raise NoArtifactsError(f"{path} not found")
-    lock = json.loads(path.read_text(encoding="utf-8"))
-    if not lock.get("files"):
+    lock = load_lock(path)
+    if not lock.files:
         raise NoArtifactsError(f"{path} lists no artifacts")
     return lock
 
@@ -50,18 +50,15 @@ def read_lock(path: Path) -> dict[str, Any]:
 def load_artifacts(settings: Settings) -> dict[str, Any]:
     """Check that every locked artifact is on disk and return what /version reports.
 
-    Loading the indexes and the encoder in memory is added with the search endpoint (step 1.10).
+    Hashes are checked when the Docker image is built (``python -m fa.artifacts download``), not at
+    startup, which would be slow on 0.1 CPU. Loading the indexes and the encoder in memory is added
+    with the search endpoint (step 1.10).
     """
     lock = read_lock(settings.artifacts_lock)
-    missing = [
-        f["path"] for f in lock["files"] if not (settings.artifacts_dir / f["path"]).is_file()
-    ]
+    missing = [f.path for f in lock.files if not (settings.artifacts_dir / f.path).is_file()]
     if missing:
         raise FileNotFoundError(f"missing artifacts in {settings.artifacts_dir}: {missing}")
-    return {
-        "version": lock.get("version"),
-        "files": {f["name"]: f["sha256"] for f in lock["files"]},
-    }
+    return {"version": lock.version, "files": {f.name: f.sha256 for f in lock.files}}
 
 
 def run_loader(state: ArtifactState, loader: Loader, settings: Settings) -> None:
