@@ -3,7 +3,7 @@
 Spec : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : phase 0 terminée (0.1 à 0.10). Prochaine étape : **CHECKPOINT HUMAIN A** (GitHub et Render).
+**Où on en est** : phase 0 terminée et checkpoint A validé. Prochaine étape : **1.1 Préparer les données**.
 
 ## Phase 0 : mise en place
 
@@ -16,8 +16,13 @@ Spec : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md). Règles : [`CLAUDE.md`](../CLAUD
 - [x] 0.7 Docker (`f369541`)
 - [x] 0.8 CI/CD et Render (`96b5032`)
 - [x] 0.9 MLflow et DVC (`8bc6320`)
-- [x] 0.10 Documentation de départ
-- [ ] CHECKPOINT HUMAIN A : GitHub et Render
+- [x] 0.10 Documentation de départ (`c95e5e5`)
+- [x] CHECKPOINT HUMAIN A : GitHub et Render
+  - Repo public : `zounoogo/finance-assistant`, `main` poussée.
+  - Service Render : https://finance-assistant-o6rd.onrender.com (Docker, Free, auto-deploy désactivé).
+  - Secret `RENDER_DEPLOY_HOOK_URL` et variable `RENDER_URL` créés côté GitHub.
+  - Vérifié le 2026-12-13 : `/health` → `{"status":"ok"}` ; `/version` → `git_sha` `c95e5e5…`,
+    profil `demo`, `artifacts` `{}` ; `/ready` → 503 (aucun artefact pour l'instant, attendu).
 
 ## P1 : recherche (v0.1)
 

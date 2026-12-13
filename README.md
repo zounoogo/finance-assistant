@@ -4,7 +4,8 @@ Bilingual (English / French) search over financial passages, built as a small, m
 system. Version 0.1 retrieves passages from FiQA (EN) and Sujet-Financial-RAG-FR (FR) with BM25,
 dense or hybrid retrieval, and runs on a free 512 MB cloud instance.
 
-> **Status: work in progress.** The online demo is coming with v0.1.
+> **Status: work in progress.** The service runs at <https://finance-assistant-o6rd.onrender.com>
+> (`/health`, `/version`); the search endpoint arrives with v0.1.
 
 ## Architecture
 
@@ -19,7 +20,7 @@ Requirements: [uv](https://docs.astral.sh/uv/) and Git. Docker is only needed fo
 ### Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/<owner>/finance-assistant.git
+git clone https://github.com/zounoogo/finance-assistant.git
 cd finance-assistant
 uv sync --all-groups
 Copy-Item .env.example .env
@@ -31,7 +32,7 @@ uv run poe serve   # http://127.0.0.1:10000/health
 ### Linux
 
 ```bash
-git clone https://github.com/<owner>/finance-assistant.git
+git clone https://github.com/zounoogo/finance-assistant.git
 cd finance-assistant
 uv sync --all-groups
 cp .env.example .env
