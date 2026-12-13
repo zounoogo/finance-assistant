@@ -61,7 +61,7 @@ jobs:
             ARTIFACTS_SOURCE=release
             GIT_SHA=${{ github.sha }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: type=gha,mode=max,ignore-error=true  # a cache export failure must not fail the build
 
       - name: torch must not be importable in the image
         run: |

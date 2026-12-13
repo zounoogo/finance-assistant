@@ -123,3 +123,7 @@ Problèmes rencontrés, et comment ils ont été résolus.
   Corrigé en épinglant `astral-sh/setup-uv@v10.4.2` dans `ci.yml` et `release.yml` (entrées `version`,
   `enable-cache`, `cache-dependency-glob` vérifiées dans son `action.yml`). Les tags `v7`/`v4`/`v7` de
   checkout, setup-buildx et build-push existent bien (vérifié par `git ls-remote`).
+- **Deuxième run CI : job Docker en échec** (commit `5c36760`) : lint, tests et gate verts, mais
+  `buildx failed with: failed to solve: error writing layer blob: not_found`. Erreur à l'export du cache
+  `type=gha`, pas dans la construction de l'image. Corrigé avec `cache-to: type=gha,mode=max,ignore-error=true`
+  dans `ci.yml` : un échec d'écriture du cache n'arrête plus le build.
