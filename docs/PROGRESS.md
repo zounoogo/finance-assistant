@@ -117,3 +117,9 @@ Problèmes rencontrés, et comment ils ont été résolus.
   défaut du Dockerfile : `ARTIFACTS_SOURCE=release`).
 - **Région `frankfurt`** (0.8) : choisie dans `render.yaml` ; elle ne peut plus être changée après la création du service.
 - **`render.yaml` non validé par la CLI Render** (0.8) : CLI non installée ; relu champ par champ contre la doc.
+- **Premier run CI en échec** (checkpoint A, commit `c95e5e5`) : `Unable to resolve action
+  astral-sh/setup-uv@v10`. Depuis la v8, setup-uv ne publie plus de tags majeurs flottants (`v8`, `v10`…),
+  seulement des versions complètes. actionlint ne résout pas les références distantes et ne l'avait pas vu.
+  Corrigé en épinglant `astral-sh/setup-uv@v10.4.2` dans `ci.yml` et `release.yml` (entrées `version`,
+  `enable-cache`, `cache-dependency-glob` vérifiées dans son `action.yml`). Les tags `v7`/`v4`/`v7` de
+  checkout, setup-buildx et build-push existent bien (vérifié par `git ls-remote`).
