@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write  # create the GitHub Release
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  deploy-and-release:
+    name: Deploy to Render, smoke test, GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RENDER_URL: ${{ vars.RENDER_URL }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # full history: needed to check that the tag is on main
+
+      - name: Check that the tagged commit is on main
+        run: |
+          SHA="$(git rev-parse "${TAG}^{commit}")"
+          echo "SHA=${SHA}" >> "$GITHUB_ENV"
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "${SHA}" origin/main; then
+            echo "::error::tag ${TAG} (${SHA}) is not on main"
+            exit 1
+          fi
+
+      - name: Check configuration
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          test -n "${HOOK}" || { echo "::error::secret RENDER_DEPLOY_HOOK_URL is not set"; exit 1; }
+          test -n "${RENDER_URL}" || { echo "::error::variable RENDER_URL is not set"; exit 1; }
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.13.15"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install runtime dependencies
+        run: uv sync --locked --no-default-groups
+
+      - name: Trigger the Render deploy of the tagged commit
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          case "${HOOK}" in *\?*) SEP="&" ;; *) SEP="?" ;; esac
+          curl --fail --silent --show-error --max-time 60 -X POST "${HOOK}${SEP}ref=${SHA}" > /dev/null
+          echo "Deploy of ${SHA} requested"
+
+      - name: Wait until /version reports the tagged commit
+        run: >
+          uv run --no-sync python pipelines/wait_for_deploy.py
+          --base-url "${RENDER_URL}" --sha "${SHA}" --interval 20 --timeout 900
+
+      - name: Post-deploy smoke test
+        run: >
+          uv run --no-sync python -m fa.smoke
+          --base-url "${RENDER_URL}" --expect-sha "${SHA}" --wait 300
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          uv run --no-sync python pipelines/release_notes.py --version "${TAG#v}" > release_notes.md
+          gh release create "${TAG}" --verify-tag --title "${TAG}" --notes-file release_notes.md
