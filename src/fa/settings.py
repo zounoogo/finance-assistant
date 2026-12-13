@@ -54,6 +54,7 @@ class Settings(BaseSettings):
 
     profile: Profile = DEFAULT_PROFILE
     artifacts_dir: Path = Path("artifacts")
+    artifacts_lock: Path = Path("artifacts.lock.json")
     data_dir: Path = Path("data")
     corpora: dict[CorpusName, CorpusConfig]
     encoder: EncoderConfig

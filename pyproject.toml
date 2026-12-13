@@ -83,7 +83,7 @@ artifacts = { script = "fa._stub:not_implemented('artifacts')", help = "Build in
 eval = { script = "fa._stub:not_implemented('eval')", help = "Run evaluation (step 1.2)" }
 report = { script = "fa._stub:not_implemented('report')", help = "Regenerate README results table (step 1.2)" }
 gate = { script = "fa._stub:not_implemented('gate')", help = "Compare demo results to eval/baseline.json (step 1.11)" }
-serve = { script = "fa._stub:not_implemented('serve')", help = "Run the API locally (step 0.5)" }
+serve = { cmd = "uvicorn --factory fa.api.main:create_app --host 127.0.0.1 --port 10000 --no-access-log", help = "Run the API locally on http://127.0.0.1:10000" }
 docker-build = { script = "fa._stub:not_implemented('docker-build')", help = "Build the Docker image (step 0.7)" }
 docker-test = { script = "fa._stub:not_implemented('docker-test')", help = "Run the 512 MB / 0.1 CPU container test (step 0.7)" }
 smoke = { script = "fa._stub:not_implemented('smoke')", help = "Reference queries against a URL (step 0.7)" }
