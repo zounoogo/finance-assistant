@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+*.onnx binary
+*.index binary
+*.npy binary
+*.sqlite binary
+*.parquet binary
+*.zip binary
+*.png binary

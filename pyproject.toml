@@ -1,0 +1,89 @@
+[project]
+name = "finance-assistant"
+version = "0.1.0"
+description = "Bilingual (EN/FR) financial passage search API: BM25, dense and hybrid retrieval."
+readme = "README.md"
+authors = [{ name = "Zounoogo" }]
+requires-python = ">=3.12,<3.13"
+# Runtime dependencies only: this is what goes into the Docker image.
+# Never add torch, sentence-transformers, mlflow or dvc here.
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+    "pydantic-settings",
+    "numpy",
+    "onnxruntime",
+    "tokenizers",
+    "faiss-cpu",
+    "bm25s",
+    "slowapi",
+    "httpx",
+    "pyyaml",
+]
+
+[dependency-groups]
+ml = [
+    "torch",
+    "sentence-transformers[onnx]",
+    "datasets",
+    "pandas",
+    "pyarrow",
+    "mlflow",
+    "dvc",
+    "tqdm",
+    "psutil",
+]
+llm = ["google-genai"]
+dev = ["pytest", "ruff", "poethepoet"]
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "fa"
+
+# CPU-only PyTorch on every OS (PyPI ships CUDA wheels on Linux).
+# See https://docs.astral.sh/uv/guides/integration/pytorch/
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["kaggle"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+    "ml: needs torch / sentence-transformers (group ml)",
+    "slow: long-running test",
+    "network: needs network access",
+]
+
+[tool.poe.env]
+PYTHONUTF8 = "1"
+
+[tool.poe.tasks]
+lint = { sequence = ["ruff check .", "ruff format --check ."], default_item_type = "cmd", help = "Lint and check formatting" }
+format = { sequence = ["ruff check --fix .", "ruff format ."], default_item_type = "cmd", help = "Auto-fix lint and format" }
+test = { cmd = "pytest -m \"not ml and not slow and not network\"", help = "Fast tests (no torch, no network)" }
+data = { script = "fa._stub:not_implemented('data')", help = "Download, prepare and freeze datasets (step 1.1)" }
+artifacts = { script = "fa._stub:not_implemented('artifacts')", help = "Build indexes, ONNX model and SQLite (step 1.9)" }
+eval = { script = "fa._stub:not_implemented('eval')", help = "Run evaluation (step 1.2)" }
+report = { script = "fa._stub:not_implemented('report')", help = "Regenerate README results table (step 1.2)" }
+gate = { script = "fa._stub:not_implemented('gate')", help = "Compare demo results to eval/baseline.json (step 1.11)" }
+serve = { script = "fa._stub:not_implemented('serve')", help = "Run the API locally (step 0.5)" }
+docker-build = { script = "fa._stub:not_implemented('docker-build')", help = "Build the Docker image (step 0.7)" }
+docker-test = { script = "fa._stub:not_implemented('docker-test')", help = "Run the 512 MB / 0.1 CPU container test (step 0.7)" }
+smoke = { script = "fa._stub:not_implemented('smoke')", help = "Reference queries against a URL (step 0.7)" }

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Data and build outputs (data/processed is tracked by DVC through data/*.dvc)
+/data/*
+!/data/*.dvc
+!/data/.gitignore
+/artifacts/
+
+# Experiment tracking
+mlruns/
+mlflow.db
+
+# Model weights and indexes
+*.onnx
+*.index
+*.npy
