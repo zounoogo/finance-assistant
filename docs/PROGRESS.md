@@ -3,7 +3,7 @@
 Spec : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : phase 0 terminée et checkpoint A validé. Prochaine étape : **1.1 Préparer les données**.
+**Où on en est** : 1.1 terminée (données préparées, figées par DVC). Prochaine étape : **1.2 Module d'évaluation**.
 
 ## Phase 0 : mise en place
 
@@ -26,7 +26,7 @@ Spec : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md). Règles : [`CLAUDE.md`](../CLAUD
 
 ## P1 : recherche (v0.1)
 
-- [ ] 1.1 Préparer les données
+- [x] 1.1 Préparer les données
 - [ ] 1.2 Module d'évaluation
 - [ ] 1.3 Baseline BM25
 - [ ] 1.4 Dense (profil local)
@@ -70,6 +70,22 @@ Chaque chiffre ci-dessous est recopié d'un fichier de `eval/results/`, avec sa 
 | OOMKilled | false |
 | Smoke test | OK |
 
+### Données préparées (`data/processed/manifest.json`, étape 1.1)
+
+Deux exécutions de `poe data` produisent des Parquet identiques à l'octet près (11 fichiers comparés par sha256).
+Détails et limites : [`data_card.md`](data_card.md).
+
+| Mesure | FiQA | Sujet-FR |
+|---|---:|---:|
+| Corpus (documents / passages uniques) | 57 638 | 1 495 |
+| Requêtes de test | 648 | 1 209 |
+| Qrels de test | 1 706 | 1 209 |
+| Requêtes de validation | 500 (split `dev`) | 1 410 (70 passages) |
+| Paires d'entraînement | – | 27 470 |
+| Doublons retirés | – | 28 594 sur 30 089 contextes |
+| Passages du test présents dans le train | – | 0 |
+| Documents au texte vide | 38 | 0 |
+
 ## Problèmes
 
 Problèmes rencontrés, et comment ils ont été résolus.
@@ -86,9 +102,27 @@ Problèmes rencontrés, et comment ils ont été résolus.
   mais la copie de travail reste en CRLF tant qu'on ne la convertit pas.
 - **`.gitignore` : `/data/*` au lieu de `data/`** (0.2) : sinon `data/processed.dvc` ne peut pas être commité.
   Voir [`decisions/0003-gitignore-data-dvc.md`](decisions/0003-gitignore-data-dvc.md).
+- **DVC ne voyait pas `data/processed.dvc`** (1.1) : après un `dvc add` réussi, `dvc status -c` disait « no data
+  or pipelines tracked » et `dvc push` sans cible ne poussait rien. Cause : scmrepo (utilisé par DVC 3.67.1)
+  considère le dossier `data/` lui-même comme ignoré avec `/data/*` (et aussi avec `/data/**`), alors que Git
+  non ; DVC saute donc le dossier. Corrigé en déplaçant les règles dans un `data/.gitignore` commité
+  (`/*`, `!/.gitignore`, `!/*.dvc`). Décision 0003 révisée.
 - **sentence-transformers résolu en 5.7.0, pas en 6.x** (0.2) : l'extra `[onnx]` tire optimum-onnx 0.1.0,
   qui exige `transformers<4.58`, alors que sentence-transformers 6.x exige `transformers>=5`.
   À revoir à l'étape 1.8 (export ONNX), en vérifiant l'API installée.
+
+### Données (1.1)
+- **Écarts avec la spec, constatés sur le Hub** : le split de validation des qrels FiQA s'appelle `validation`
+  dans le viewer, mais le fichier source est `dev.tsv` ; les ids des qrels sont des entiers, ceux du corpus et
+  des requêtes des chaînes (convertis en `str`). Les qrels sont lus depuis les TSV, à des révisions figées.
+- **Sujet-FR beaucoup plus petit que ses 30 089 paires** : 1 495 passages uniques seulement (20 ou 21 questions
+  par passage), dont 60 pour le test. Les scores Sujet ne seront pas comparables à ceux de FiQA.
+  La fiche annonce « Total Samples: 30,009 », mais ses splits font 28 880 + 1 209 = 30 089 (vérifié sur les données).
+- **Licence des qrels FiQA** : métadonnées `cc-by-sa-4.0`, mais la section « Licensing Information » de la
+  fiche dit « [Needs More Information] ». Les deux sont recopiés tels quels dans la data card.
+- **Avertissement `hf_xet` absent** : sans effet (repli en HTTP), 30 Mo téléchargés. Non installé.
+- **Pas de `--limit`** pour `prepare_data.py` : le traitement complet prend quelques secondes ; les
+  transformations sont testées sur des fixtures (`tests/test_data.py`).
 
 ### Code et tests
 - **`configure_logging` effaçait le handler de `caplog`** (0.5) : il ne retire plus que ses propres handlers

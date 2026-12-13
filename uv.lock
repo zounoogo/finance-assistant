@@ -823,6 +823,7 @@ llm = [
 ml = [
     { name = "datasets" },
     { name = "dvc" },
+    { name = "huggingface-hub" },
     { name = "mlflow" },
     { name = "pandas" },
     { name = "psutil" },
@@ -859,6 +860,7 @@ llm = [{ name = "google-genai" }]
 ml = [
     { name = "datasets" },
     { name = "dvc" },
+    { name = "huggingface-hub", specifier = ">=0.36.2" },
     { name = "mlflow" },
     { name = "pandas" },
     { name = "psutil" },

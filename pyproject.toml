@@ -33,6 +33,7 @@ ml = [
     "dvc",
     "tqdm",
     "psutil",
+    "huggingface-hub>=0.36.2",
 ]
 llm = ["google-genai"]
 dev = ["pytest", "ruff", "poethepoet"]
@@ -79,7 +80,7 @@ PYTHONUTF8 = "1"
 lint = { sequence = ["ruff check .", "ruff format --check ."], default_item_type = "cmd", help = "Lint and check formatting" }
 format = { sequence = ["ruff format .", "ruff check --fix ."], default_item_type = "cmd", help = "Auto-fix lint and format" }
 test = { cmd = "pytest -m \"not ml and not slow and not network\"", help = "Fast tests (no torch, no network)" }
-data = { script = "fa._stub:not_implemented('data')", help = "Download, prepare and freeze datasets (step 1.1)" }
+data = { cmd = "python pipelines/prepare_data.py", help = "Download, prepare and freeze datasets (data/processed, DVC)" }
 artifacts = { script = "fa._stub:not_implemented('artifacts')", help = "Build indexes, ONNX model and SQLite (step 1.9)" }
 eval = { script = "fa._stub:not_implemented('eval')", help = "Run evaluation (step 1.2)" }
 report = { script = "fa._stub:not_implemented('report')", help = "Regenerate README results table (step 1.2)" }

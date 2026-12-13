@@ -12,10 +12,7 @@ wheels/
 # Secrets
 .env
 
-# Data and build outputs (data/processed is tracked by DVC through data/*.dvc)
-/data/*
-!/data/*.dvc
-!/data/.gitignore
+# Data and build outputs: data/ is filtered by data/.gitignore (DVC pointers only)
 /artifacts/
 
 # Experiment tracking

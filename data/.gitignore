@@ -1,0 +1,4 @@
+# Everything in data/ is ignored except DVC pointer files (see docs/decisions/0003).
+/*
+!/.gitignore
+!/*.dvc
