@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -63,6 +63,15 @@ class Settings(BaseSettings):
     rate_limit: str = "30/minute"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     port: int = Field(default=10000, gt=0, lt=65536)
+
+    # LLM client (used from P2 on). The model has no default: it must be chosen explicitly.
+    llm_backend: Literal["ollama", "gemini", "fake"] = "ollama"
+    llm_model: str | None = None
+    llm_timeout_s: float = Field(default=60.0, gt=0)
+    llm_max_retries: int = Field(default=3, ge=0)
+    llm_cache_path: Path | None = Path("data/cache/llm.sqlite")
+    ollama_url: str = "http://localhost:11434"
+    gemini_api_key: SecretStr | None = None
 
     @classmethod
     def settings_customise_sources(

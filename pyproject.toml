@@ -76,7 +76,7 @@ PYTHONUTF8 = "1"
 
 [tool.poe.tasks]
 lint = { sequence = ["ruff check .", "ruff format --check ."], default_item_type = "cmd", help = "Lint and check formatting" }
-format = { sequence = ["ruff check --fix .", "ruff format ."], default_item_type = "cmd", help = "Auto-fix lint and format" }
+format = { sequence = ["ruff format .", "ruff check --fix ."], default_item_type = "cmd", help = "Auto-fix lint and format" }
 test = { cmd = "pytest -m \"not ml and not slow and not network\"", help = "Fast tests (no torch, no network)" }
 data = { script = "fa._stub:not_implemented('data')", help = "Download, prepare and freeze datasets (step 1.1)" }
 artifacts = { script = "fa._stub:not_implemented('artifacts')", help = "Build indexes, ONNX model and SQLite (step 1.9)" }
