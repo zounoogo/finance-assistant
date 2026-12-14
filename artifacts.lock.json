@@ -1,4 +1,152 @@
 {
-  "version": null,
-  "files": []
+  "version": "0.1.0",
+  "files": [
+    {
+      "name": "encoder/encoder_config.json",
+      "path": "encoder/encoder_config.json",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/encoder__encoder_config.json",
+      "sha256": "40d8709f89c588065d0279826811f9bd698182fd6ccfd5348f4d1f5af2bafc45",
+      "size": 122
+    },
+    {
+      "name": "encoder/model.onnx",
+      "path": "encoder/model.onnx",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/encoder__model.onnx",
+      "sha256": "90cf8f4defb28cf7d1170146307df055886c94b4eb6ffd2730daf30dbb05a710",
+      "size": 118257039
+    },
+    {
+      "name": "encoder/tokenizer.json",
+      "path": "encoder/tokenizer.json",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/encoder__tokenizer.json",
+      "sha256": "fbcc3c7348739d765de2c86fce14c9c5e2dd47696dbb3cfeed294edfc712d8f0",
+      "size": 17082988
+    },
+    {
+      "name": "fiqa/bm25/data.csc.index.npy",
+      "path": "fiqa/bm25/data.csc.index.npy",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/fiqa__bm25__data.csc.index.npy",
+      "sha256": "f681c855a2d72109dc2f8dd1a9dc42f8f2d45d9d24479fd51dc554a73056887a",
+      "size": 14506652
+    },
+    {
+      "name": "fiqa/bm25/doc_ids.json",
+      "path": "fiqa/bm25/doc_ids.json",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/fiqa__bm25__doc_ids.json",
+      "sha256": "9edadfd39a8a05da1789d2e1172878d2714177c2a86eb8d091f54d98eb334857",
+      "size": 565628
+    },
+    {
+      "name": "fiqa/bm25/indices.csc.index.npy",
+      "path": "fiqa/bm25/indices.csc.index.npy",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/fiqa__bm25__indices.csc.index.npy",
+      "sha256": "ce883327f87c4e88af37f26087b24c85f7bb0783474b8e59fa5334ba1bf4e186",
+      "size": 14506652
+    },
+    {
+      "name": "fiqa/bm25/indptr.csc.index.npy",
+      "path": "fiqa/bm25/indptr.csc.index.npy",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/fiqa__bm25__indptr.csc.index.npy",
+      "sha256": "be301513a66ed04de8d27f531ec0a846b3adccf01c25d26023c8354ee00b7743",
+      "size": 478984
+    },
+    {
+      "name": "fiqa/bm25/params.index.json",
+      "path": "fiqa/bm25/params.index.json",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/fiqa__bm25__params.index.json",
+      "sha256": "401340e8a983885e2c3d2d92f6463d86773654fb138c5072cee3458757cba16d",
+      "size": 235
+    },
+    {
+      "name": "fiqa/bm25/tokenizer.json",
+      "path": "fiqa/bm25/tokenizer.json",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/fiqa__bm25__tokenizer.json",
+      "sha256": "83407feadb0c8f1e42a6961e07408a5bfaf64103d71c300a46233e30720fb133",
+      "size": 36
+    },
+    {
+      "name": "fiqa/bm25/vocab.index.json",
+      "path": "fiqa/bm25/vocab.index.json",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/fiqa__bm25__vocab.index.json",
+      "sha256": "6a28841d803dc04de3b6d1b05287b7c37cc4ead0d5c5b44c98e44c307e0d06c4",
+      "size": 985747
+    },
+    {
+      "name": "fiqa/dense.faiss",
+      "path": "fiqa/dense.faiss",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/fiqa__dense.faiss",
+      "sha256": "5c3580558732578f121a40fac8bc4718d409382157c5463e254d83fea0a75b68",
+      "size": 22136145
+    },
+    {
+      "name": "fiqa/passages.sqlite",
+      "path": "fiqa/passages.sqlite",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/fiqa__passages.sqlite",
+      "sha256": "0861be4afacdff84456d7e73a5ed2d5a76194986f7b3cffe72f32ab9ed745020",
+      "size": 54910976
+    },
+    {
+      "name": "sujet/bm25/data.csc.index.npy",
+      "path": "sujet/bm25/data.csc.index.npy",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/sujet__bm25__data.csc.index.npy",
+      "sha256": "90c4c2e1570d868254e5a3c9303a49992502a6891eaa32728d5974ed4242639f",
+      "size": 814128
+    },
+    {
+      "name": "sujet/bm25/doc_ids.json",
+      "path": "sujet/bm25/doc_ids.json",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/sujet__bm25__doc_ids.json",
+      "sha256": "d840da2aff1750c05ed07f3ed996afd7b0043194a6aa2f7c2d4453a87e51dcb5",
+      "size": 29900
+    },
+    {
+      "name": "sujet/bm25/indices.csc.index.npy",
+      "path": "sujet/bm25/indices.csc.index.npy",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/sujet__bm25__indices.csc.index.npy",
+      "sha256": "9b1a6400ca89dd52486d687f5bdf0b5ee40a3acbdfdf6b4ceaba366693f12ef2",
+      "size": 814128
+    },
+    {
+      "name": "sujet/bm25/indptr.csc.index.npy",
+      "path": "sujet/bm25/indptr.csc.index.npy",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/sujet__bm25__indptr.csc.index.npy",
+      "sha256": "b871686f7c53fb9247836f6c8cc4cbc505313734c7058a5a58190cff28ca3260",
+      "size": 144392
+    },
+    {
+      "name": "sujet/bm25/params.index.json",
+      "path": "sujet/bm25/params.index.json",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/sujet__bm25__params.index.json",
+      "sha256": "b18ab4b2621ce93cab768a7c31737d743aee211d80c7f448e396634fea4a82c0",
+      "size": 234
+    },
+    {
+      "name": "sujet/bm25/tokenizer.json",
+      "path": "sujet/bm25/tokenizer.json",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/sujet__bm25__tokenizer.json",
+      "sha256": "54d28e240556055ae3a8172c151631100aec48259e7df27ae37b8e6c8625a69d",
+      "size": 37
+    },
+    {
+      "name": "sujet/bm25/vocab.index.json",
+      "path": "sujet/bm25/vocab.index.json",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/sujet__bm25__vocab.index.json",
+      "sha256": "bf1c71e8ba11022635a65a5dc2ed414938f3c60221d618de2122bdec4ef2554e",
+      "size": 289847
+    },
+    {
+      "name": "sujet/dense.faiss",
+      "path": "sujet/dense.faiss",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/sujet__dense.faiss",
+      "sha256": "1892e490566a75ccccbf54ae9502a77bb6cb74281de94c68b28ceb8ea2d8ff39",
+      "size": 577233
+    },
+    {
+      "name": "sujet/passages.sqlite",
+      "path": "sujet/passages.sqlite",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/sujet__passages.sqlite",
+      "sha256": "2bde3ee01467f98511c1267a7a080cdf38da5af1089ff7bc7d9b18edafa33b58",
+      "size": 4775936
+    }
+  ]
 }
