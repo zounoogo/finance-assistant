@@ -1,0 +1,9 @@
+{
+  "texts": 100,
+  "mean": 0.9844504594802856,
+  "min": 0.9639043211936951,
+  "model": "artifacts/models/e5-small-sujet-ft",
+  "quantization": "int8-per-channel",
+  "threshold": 0.96,
+  "onnx_size_bytes": 118257039
+}

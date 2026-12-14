@@ -1,0 +1,27 @@
+{
+  "run_name": "bm25",
+  "profile": "demo",
+  "corpus": "fiqa",
+  "split": "val",
+  "mode": "bm25",
+  "model": "bm25s (stemmed)",
+  "metrics": {
+    "ndcg@10": 0.25920772372324324,
+    "recall@10": 0.31434645909645936,
+    "recall@100": 0.5494591075591077,
+    "mrr@10": 0.31619603174603167
+  },
+  "latency": {
+    "p50_ms": 0.7405000214930624,
+    "p95_ms": 2.0080950402188993,
+    "queries": 200,
+    "k": 10
+  },
+  "peak_rss_mib": 588.60546875,
+  "n_queries": 500,
+  "limit": null,
+  "artifacts_version": null,
+  "git_sha": "a1ddaaba6ad36791997108d56a5b6c6cc3dbbb72",
+  "git_dirty": false,
+  "timestamp": "2026-12-14T15:50:54+00:00"
+}

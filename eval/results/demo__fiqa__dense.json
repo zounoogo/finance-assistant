@@ -1,0 +1,27 @@
+{
+  "run_name": "dense",
+  "profile": "demo",
+  "corpus": "fiqa",
+  "split": "test",
+  "mode": "dense",
+  "model": "artifacts/models/e5-small-sujet-ft (onnx int8)",
+  "metrics": {
+    "ndcg@10": 0.3028624042862522,
+    "recall@10": 0.3675291443809963,
+    "recall@100": 0.633205910173503,
+    "mrr@10": 0.37360866157162437
+  },
+  "latency": {
+    "p50_ms": 93.88145001139492,
+    "p95_ms": 107.08732998755295,
+    "queries": 200,
+    "k": 10
+  },
+  "peak_rss_mib": 1000.94921875,
+  "n_queries": 648,
+  "limit": null,
+  "artifacts_version": null,
+  "git_sha": "a1ddaaba6ad36791997108d56a5b6c6cc3dbbb72",
+  "git_dirty": false,
+  "timestamp": "2026-12-14T15:57:27+00:00"
+}
