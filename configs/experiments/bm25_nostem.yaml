@@ -1,0 +1,3 @@
+run_name: bm25-nostem
+mode: bm25
+stemming: false

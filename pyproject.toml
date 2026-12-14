@@ -20,6 +20,7 @@ dependencies = [
     "slowapi",
     "httpx",
     "pyyaml",
+    "pystemmer>=3",
 ]
 
 [dependency-groups]
@@ -87,7 +88,7 @@ format = { sequence = ["ruff format .", "ruff check --fix ."], default_item_type
 test = { cmd = "pytest -m \"not ml and not slow and not network\"", help = "Fast tests (no torch, no network)" }
 data = { cmd = "python pipelines/prepare_data.py", help = "Download, prepare and freeze datasets (data/processed, DVC)" }
 artifacts = { script = "fa._stub:not_implemented('artifacts')", help = "Build indexes, ONNX model and SQLite (step 1.9)" }
-eval = { script = "fa._stub:not_implemented('eval')", help = "Run evaluation (retrievers arrive in step 1.3)" }
+eval = { cmd = "python pipelines/evaluate.py", help = "Evaluate an experiment: poe eval -- --experiment bm25" }
 report = { cmd = "python pipelines/report.py", help = "Regenerate the README results table from eval/results" }
 gate = { cmd = "python pipelines/gate.py", help = "Compare demo results to eval/baseline.json (skips until it exists)" }
 serve = { cmd = "uvicorn --factory fa.api.main:create_app --host 127.0.0.1 --port 10000 --no-access-log", help = "Run the API locally on http://127.0.0.1:10000" }

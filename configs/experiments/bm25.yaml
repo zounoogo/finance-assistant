@@ -1,0 +1,7 @@
+# Chosen on validation (docs/decisions/0004): stemming helps FiQA dev, hurts Sujet val.
+run_name: bm25
+mode: bm25
+stemming:
+  en: true
+  fr: false
+report: true

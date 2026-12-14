@@ -1,0 +1,3 @@
+run_name: bm25-stem
+mode: bm25
+stemming: true
