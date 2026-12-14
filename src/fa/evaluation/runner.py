@@ -147,7 +147,7 @@ def evaluate_retriever(
         limit=limit,
         artifacts_version=load_lock(artifacts_lock).version if artifacts_lock.is_file() else None,
         git_sha=_git("rev-parse", "HEAD") or "unknown",
-        git_dirty=bool(_git("status", "--porcelain")),
+        git_dirty=bool(_git("status", "--porcelain", "--", ".", *_GENERATED)),
         timestamp=datetime.now(UTC).isoformat(timespec="seconds"),
     )
 
