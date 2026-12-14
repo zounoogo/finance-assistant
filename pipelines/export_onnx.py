@@ -44,7 +44,7 @@ def export(model: str, revision: str | None, out: Path) -> None:
         onnx_model = SentenceTransformer(model, revision=revision, backend="onnx", device="cpu")
         onnx_model.save_pretrained(tmp)
         export_dynamic_quantized_onnx_model(onnx_model, QUANTIZATION, tmp)
-        quantized = next(Path(tmp).rglob(f"*qint8_{QUANTIZATION}*.onnx"))
+        quantized = next(Path(tmp).rglob(f"*int8_{QUANTIZATION}*.onnx"))
         out.mkdir(parents=True, exist_ok=True)
         shutil.copy2(quantized, out / MODEL_FILE)
         shutil.copy2(Path(tmp) / TOKENIZER_FILE, out / TOKENIZER_FILE)
