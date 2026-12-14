@@ -95,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--version", required=True, help="artifacts version, e.g. 0.1.0")
     parser.add_argument("--repo", required=True, help="GitHub repository OWNER/NAME")
-    parser.add_argument("--artifacts-dir", type=Path, default=Path("artifacts"))
+    parser.add_argument("--artifacts-dir", type=Path, default=Path("artifacts/serve"))
     parser.add_argument("--lock", type=Path, default=Path("artifacts.lock.json"))
     args = parser.parse_args(argv)
 

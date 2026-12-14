@@ -59,7 +59,7 @@ def git_sha() -> str:
 
 def build(image: str, artifacts_source: str, sha: str) -> None:
     if artifacts_source == "local":
-        Path("artifacts").mkdir(exist_ok=True)
+        Path("artifacts/serve").mkdir(parents=True, exist_ok=True)
     args = ["build", "-f", "docker/Dockerfile", "-t", image]
     args += ["--build-arg", f"ARTIFACTS_SOURCE={artifacts_source}", "--build-arg", f"GIT_SHA={sha}"]
     docker(*args, ".", capture=False)

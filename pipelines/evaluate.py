@@ -25,6 +25,7 @@ from fa.evaluation.runner import (
 from fa.retrieval.bm25 import BM25Index, BM25Tokenizer
 from fa.retrieval.dense import DenseRetriever, build_index
 from fa.retrieval.embeddings import encode_corpus
+from fa.retrieval.encoder_onnx import OnnxEncoder
 from fa.retrieval.encoder_st import STEncoder
 from fa.retrieval.hybrid import HybridRetriever
 from fa.settings import Settings
@@ -57,20 +58,47 @@ def model_id(model: str, revision: str | None) -> str:
     return f"{model}@{revision}"
 
 
+def passage_embeddings(
+    settings: Settings,
+    corpus: str,
+    texts: list[str],
+    model: str,
+    revision: str | None,
+    encoder: STEncoder | None = None,
+    suffix: str = "",
+):
+    """float32 passage vectors of `model`, cached on disk (both profiles index the same ones)."""
+    cache = settings.data_dir / "cache/dense" / model.replace("/", "__") / f"{corpus}{suffix}"
+
+    def encode(batch: list[str]):
+        nonlocal encoder
+        encoder = encoder or STEncoder(model, settings.encoder.max_length, revision)
+        return encoder.encode_passages(batch)
+
+    return encode_corpus(texts, encode, cache, model_id(model, revision))
+
+
 def build_dense(experiment: dict, settings: Settings, corpus: str, limit: int | None):
-    model = experiment.get("model", settings.encoder.model)
-    revision = experiment.get("revision")
-    encoder = STEncoder(model, settings.encoder.max_length, revision)
+    """Profile demo: int8 ONNX query encoder and SQ8 index, whatever the experiment's model."""
+    if settings.encoder.type == "onnx":
+        folder = settings.artifacts_dir / settings.encoder.model
+        query_encoder = OnnxEncoder(folder, settings.encoder.max_length)
+        model, revision = query_encoder.source_model, query_encoder.revision
+        passage_encoder, name = None, f"{model} (onnx int8)"
+    else:
+        model = experiment.get("model", settings.encoder.model)
+        revision = experiment.get("revision")
+        query_encoder = STEncoder(model, settings.encoder.max_length, revision)
+        passage_encoder, name = query_encoder, model
     doc_ids, texts = load_corpus(settings.data_dir, corpus)
+    suffix = ""
     if limit is not None:  # chain check only: a sample of the corpus too
-        doc_ids, texts = doc_ids[:limit], texts[:limit]
-    name = model.replace("/", "__")
-    cache = settings.data_dir / "cache/dense" / name / corpus
-    if limit is not None:
-        cache = cache.with_name(f"{corpus}-limit{limit}")
-    embeddings = encode_corpus(texts, encoder.encode_passages, cache, model_id(model, revision))
+        doc_ids, texts, suffix = doc_ids[:limit], texts[:limit], f"-limit{limit}"
+    embeddings = passage_embeddings(
+        settings, corpus, texts, model, revision, passage_encoder, suffix
+    )
     index = build_index(embeddings, settings.index_type)
-    return DenseRetriever(encoder, index, doc_ids), model
+    return DenseRetriever(query_encoder, index, doc_ids), name
 
 
 def build_hybrid(experiment: dict, settings: Settings, corpus: str, limit: int | None):
@@ -88,6 +116,10 @@ def load_experiments(names: list[str] | None) -> list[dict]:
     paths = [folder / f"{n}.yaml" for n in names] if names else sorted(folder.glob("*.yaml"))
     loaded = [yaml.safe_load(p.read_text(encoding="utf-8")) for p in paths]
     return [e for e in loaded if names or e.get("report")]
+
+
+def in_profile(experiment: dict, profile: str) -> bool:
+    return profile in experiment.get("profiles", [profile])
 
 
 def run_one(
@@ -127,6 +159,8 @@ def main(argv: list[str] | None = None) -> int:
 
     settings = Settings(profile=args.profile)
     for experiment in load_experiments(args.experiment):
+        if not in_profile(experiment, args.profile):
+            continue
         for corpus in args.corpus or ["fiqa", "sujet"]:
             if corpus not in experiment.get("corpora", [corpus]):
                 continue

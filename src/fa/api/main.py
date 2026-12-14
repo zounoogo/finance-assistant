@@ -12,9 +12,11 @@ import time
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Annotated, Literal
 
-from fastapi import FastAPI, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import HTMLResponse, JSONResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
@@ -22,13 +24,28 @@ from slowapi.util import get_remote_address
 
 from fa import __version__
 from fa.api.log_config import configure_logging
-from fa.api.schemas import HealthResponse, ReadyResponse, VersionResponse
-from fa.api.state import ArtifactState, Loader, load_artifacts, start_loading
+from fa.api.schemas import (
+    HealthResponse,
+    ReadyResponse,
+    SearchHit,
+    SearchResponse,
+    VersionResponse,
+)
+from fa.api.state import ArtifactState, Loader, load_runtime, start_loading
 from fa.settings import Settings, get_settings
 
 logger = logging.getLogger("fa.api")
 REQUEST_ID_HEADER = "X-Request-ID"
 _SAFE_REQUEST_ID = re.compile(r"[A-Za-z0-9-]{1,64}")
+_LONG_DIGITS = re.compile(r"\d{8,}")
+_PAGE = Path(__file__).parent / "static" / "index.html"
+LOGGED_QUERY_CHARS = 100
+TEXT_CHARS = 500
+
+
+def mask_query(query: str) -> str:
+    """What may be logged: long digit runs (accounts, cards) masked, then truncated."""
+    return _LONG_DIGITS.sub("********", query)[:LOGGED_QUERY_CHARS]
 
 
 def resolve_git_sha(env: Mapping[str, str] = os.environ) -> str:
@@ -36,7 +53,7 @@ def resolve_git_sha(env: Mapping[str, str] = os.environ) -> str:
     return env.get("RENDER_GIT_COMMIT") or env.get("GIT_SHA") or "dev"
 
 
-def create_app(settings: Settings | None = None, loader: Loader = load_artifacts) -> FastAPI:
+def create_app(settings: Settings | None = None, loader: Loader = load_runtime) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
     state = ArtifactState()
@@ -58,6 +75,7 @@ def create_app(settings: Settings | None = None, loader: Loader = load_artifacts
     app.middleware("http")(_log_requests)  # added last = outermost: logs 429s too
 
     _add_routes(app, limiter, state)
+    _add_search_routes(app, state)
     return app
 
 
@@ -81,6 +99,46 @@ def _add_routes(app: FastAPI, limiter: Limiter, state: ArtifactState) -> None:
             git_sha=request.app.state.git_sha,
             profile=request.app.state.settings.profile,
             artifacts=info,
+        )
+
+
+def _add_search_routes(app: FastAPI, state: ArtifactState) -> None:
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    async def page(request: Request) -> str:
+        return _PAGE.read_text(encoding="utf-8")
+
+    @app.get("/v1/search", response_model=SearchResponse)
+    def search(  # sync: runs in the thread pool, so /health keeps answering
+        request: Request,
+        q: Annotated[str, Query(min_length=1, max_length=512)],
+        corpus: Literal["fiqa", "sujet"],
+        k: Annotated[int, Query(ge=1, le=20)] = 5,
+        mode: Literal["bm25", "dense", "hybrid"] = "hybrid",
+    ) -> SearchResponse:
+        service = state.service
+        if service is None:
+            raise HTTPException(503, "search is not ready")
+        result = service.search(q, corpus, mode, k)
+        logger.info(
+            "search",
+            extra={
+                "request_id": request.state.request_id,
+                "query": mask_query(q),
+                "corpus": corpus,
+                "mode": mode,
+            },
+        )
+        hits = [
+            SearchHit(rank=h.rank, doc_id=h.doc_id, score=h.score, text=h.text[:TEXT_CHARS])
+            for h in result.hits
+        ]
+        return SearchResponse(
+            request_id=request.state.request_id,
+            corpus=corpus,
+            mode=mode,
+            results=hits,
+            latency_ms={k: round(v, 2) for k, v in result.latency_ms.items()},
+            version=__version__,
         )
 
 

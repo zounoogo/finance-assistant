@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>finance-assistant search</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+  form { display: flex; flex-wrap: wrap; gap: .5rem; }
+  input[type=search] { flex: 1 1 100%; padding: .5rem; font: inherit; }
+  select, button { padding: .4rem; font: inherit; }
+  .muted { color: #666; font-size: .9rem; }
+  li { margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<h1>finance-assistant</h1>
+<p>Search financial passages in English (FiQA) or French (Sujet).</p>
+<p class="muted">The service may take about a minute to wake up after a quiet period.
+  <a href="https://github.com/zounoogo/finance-assistant">Source code</a></p>
+<form id="form">
+  <input type="search" id="q" maxlength="512" required placeholder="Ask a question" aria-label="Query">
+  <select id="corpus" aria-label="Corpus">
+    <option value="fiqa">FiQA (English)</option>
+    <option value="sujet">Sujet (French)</option>
+  </select>
+  <select id="mode" aria-label="Mode">
+    <option value="hybrid">hybrid</option>
+    <option value="bm25">bm25</option>
+    <option value="dense">dense</option>
+  </select>
+  <button type="submit">Search</button>
+</form>
+<p class="muted" id="status" role="status"></p>
+<ol id="results"></ol>
+<script>
+  const el = (id) => document.getElementById(id);
+  el("form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    el("results").replaceChildren();
+    el("status").textContent = "Searching...";
+    const params = new URLSearchParams({ q: el("q").value, corpus: el("corpus").value, mode: el("mode").value });
+    try {
+      const response = await fetch("/v1/search?" + params);
+      if (!response.ok) {
+        el("status").textContent = response.status === 503
+          ? "The service is still loading, try again shortly."
+          : response.status === 429 ? "Too many requests, wait a minute." : "Error " + response.status;
+        return;
+      }
+      const data = await response.json();
+      el("status").textContent = data.results.length + " results. Latency (ms): " +
+        Object.entries(data.latency_ms).map(([k, v]) => k + " " + v).join(", ");
+      for (const hit of data.results) {
+        const item = document.createElement("li");
+        const head = document.createElement("div");
+        head.className = "muted";
+        head.textContent = "doc " + hit.doc_id + " · score " + hit.score.toFixed(4);
+        const text = document.createElement("div");
+        text.textContent = hit.text;
+        item.append(head, text);
+        el("results").append(item);
+      }
+    } catch (error) {
+      el("status").textContent = "No answer from the service: it may be waking up.";
+    }
+  });
+</script>
+</body>
+</html>

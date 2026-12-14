@@ -34,7 +34,7 @@ RUN mkdir -p /artifacts \
 
 FROM builder AS artifacts-local
 COPY artifacts.lock.json ./
-COPY artifacts/ /artifacts/
+COPY artifacts/serve/ /artifacts/
 RUN rm -rf /artifacts/_release \
     && /app/.venv/bin/python -m fa.artifacts verify --lock artifacts.lock.json --dest /artifacts
 
