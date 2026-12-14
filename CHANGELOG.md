@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0]
+
 ### Added
 
 - Project skeleton managed by uv (Python 3.12), with ruff, pytest and poethepoet tasks.
@@ -19,3 +21,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Starting documentation: architecture, decision records, progress log.
 - Data preparation for FiQA and Sujet-Financial-RAG-FR at pinned revisions, tracked by DVC, with a data card.
 - Evaluation module: nDCG, Recall and MRR, a runner with latency and RAM measurements, and a README results table generator.
+- BM25, dense (FAISS) and hybrid (RRF) retrieval, evaluated on both corpora.
+- Fine-tuning of e5-small on Sujet-FR, and a Marsilia reference run.
+- int8 ONNX encoder and SQ8 indexes for the served profile, with a parity check.
+- `GET /v1/search` and a search page without external dependencies.
+- Reference queries in the smoke test and a quality gate against `eval/baseline.json`.

@@ -33,7 +33,10 @@ def load_results(results_dir: Path) -> list[dict[str, Any]]:
     results = []
     for path in sorted(results_dir.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
-        if {"run_name", "profile", "corpus", "split", "metrics"} <= data.keys():
+        if (
+            isinstance(data, dict)
+            and {"run_name", "profile", "corpus", "split", "metrics"} <= data.keys()
+        ):
             if data["split"] == "test" and data.get("limit") is None:
                 results.append(data)
     return sorted(results, key=lambda r: (r["corpus"], r["profile"], r["run_name"]))

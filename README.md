@@ -1,16 +1,33 @@
 # finance-assistant
 
-Bilingual (English / French) search over financial passages, built as a small, measured and deployable
-system. Version 0.1 retrieves passages from FiQA (EN) and Sujet-Financial-RAG-FR (FR) with BM25,
-dense or hybrid retrieval, and runs on a free 512 MB cloud instance.
+Bilingual (English / French) search over financial passages with BM25, dense and hybrid retrieval.
+It is measured offline and served on a free 512 MB cloud instance.
 
-> **Status: work in progress.** The service runs at <https://finance-assistant-o6rd.onrender.com>
-> (`/health`, `/version`); the search endpoint arrives with v0.1.
+**Demo:** <https://finance-assistant-o6rd.onrender.com> (the free instance sleeps; waking it takes about a minute).
+The search page and `/v1/search` go live with the v0.1.0 release.
 
 ## Architecture
 
-Offline work (data, evaluation, index and model building) uses the full ML stack. The served image runs
-an int8 ONNX encoder and compact indexes, without PyTorch. See [docs/architecture.md](docs/architecture.md).
+```mermaid
+flowchart LR
+  subgraph Offline [Offline: full ML stack]
+    D[FiQA + Sujet-FR<br/>pinned revisions, DVC] --> E[Evaluation<br/>MLflow, eval/results]
+    D --> F[e5-small fine-tuned<br/>on Kaggle]
+    F --> Q[ONNX int8 encoder]
+    D --> I[BM25 + SQ8 indexes<br/>passages.sqlite]
+  end
+  Q --> R[GitHub Release<br/>sha256 in artifacts.lock.json]
+  I --> R
+  subgraph Served [Render: no PyTorch]
+    A[FastAPI /v1/search] --> B[BM25]
+    A --> C[ONNX encoder + FAISS]
+    B --> H[RRF, k = 60]
+    C --> H
+  end
+  R --> A
+```
+
+Details in [docs/architecture.md](docs/architecture.md).
 
 ## Quickstart
 
@@ -26,7 +43,8 @@ uv sync --all-groups
 Copy-Item .env.example .env
 uv run poe lint
 uv run poe test
-uv run poe serve   # http://127.0.0.1:10000/health
+uv run python -m fa.artifacts download --dest artifacts/serve
+uv run poe serve   # http://127.0.0.1:10000
 ```
 
 ### Linux
@@ -38,10 +56,16 @@ uv sync --all-groups
 cp .env.example .env
 uv run poe lint
 uv run poe test
-uv run poe serve   # http://127.0.0.1:10000/health
+uv run python -m fa.artifacts download --dest artifacts/serve
+uv run poe serve   # http://127.0.0.1:10000
 ```
 
-Without artifacts, the API starts in "no artifacts" mode: `/health` returns 200 and `/ready` returns 503.
+The download needs the published v0.1.0 artifacts release. Without artifacts, the API starts anyway:
+`/health` returns 200, `/ready` and `/v1/search` return 503.
+
+```
+GET /v1/search?q=...&corpus=fiqa|sujet&mode=bm25|dense|hybrid&k=1..20
+```
 
 ### Main tasks
 
@@ -49,7 +73,11 @@ Without artifacts, the API starts in "no artifacts" mode: `/health` returns 200 
 |---|---|
 | `uv run poe lint` | `ruff check` and `ruff format --check` |
 | `uv run poe test` | Fast tests, no network |
-| `uv run poe serve` | Run the API locally |
+| `uv run poe serve` | Run the API locally (profile demo) |
+| `uv run poe data` | Download and prepare the datasets |
+| `uv run poe eval` | Evaluate experiments into `eval/results/` |
+| `uv run poe artifacts` | Build the served indexes |
+| `uv run poe gate` | Fail if demo metrics drop below `eval/baseline.json` |
 | `uv run poe docker-build` | Build the Docker image |
 | `uv run poe docker-test` | Run the image with 512 MB / 0.1 CPU limits and smoke-test it |
 
@@ -60,11 +88,17 @@ Generated from `eval/results/*.json` by `uv run poe report`. Do not edit by hand
 <!-- RESULTS:START -->
 | Corpus | Profile | Run | Mode | Model | nDCG@10 | Recall@10 | Recall@100 | MRR@10 | p50 (ms) | p95 (ms) | Peak RAM (MiB) |
 | :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| fiqa | demo | bm25 | bm25 | bm25s (stemmed) | 0.2514 | 0.3178 | 0.5593 | 0.3075 | 0.7 | 1.2 | 588 |
+| fiqa | demo | dense | dense | artifacts/models/e5-small-sujet-ft (onnx int8) | 0.3029 | 0.3675 | 0.6332 | 0.3736 | 93.9 | 107.1 | 1001 |
+| fiqa | demo | hybrid | hybrid | artifacts/models/e5-small-sujet-ft (onnx int8) | 0.3363 | 0.4062 | 0.6416 | 0.4063 | 92.8 | 108.3 | 1099 |
 | fiqa | local | bm25 | bm25 | bm25s (stemmed) | 0.2514 | 0.3178 | 0.5593 | 0.3075 | 0.6 | 1.4 | 559 |
 | fiqa | local | dense | dense | intfloat/multilingual-e5-small | 0.3330 | 0.3912 | 0.6578 | 0.4086 | 47.7 | 54.8 | 1090 |
 | fiqa | local | dense-ft | dense | artifacts/models/e5-small-sujet-ft | 0.3074 | 0.3765 | 0.6332 | 0.3772 | 52.3 | 89.3 | 1085 |
 | fiqa | local | hybrid | hybrid | intfloat/multilingual-e5-small | 0.3488 | 0.4249 | 0.6616 | 0.4185 | 51.5 | 82.0 | 1597 |
 | fiqa | local | hybrid-ft | hybrid | artifacts/models/e5-small-sujet-ft | 0.3370 | 0.4093 | 0.6443 | 0.4052 | 53.2 | 97.7 | 1866 |
+| sujet | demo | bm25 | bm25 | bm25s (no stemming) | 0.6945 | 0.8801 | 0.9793 | 0.6348 | 0.3 | 0.8 | 588 |
+| sujet | demo | dense | dense | artifacts/models/e5-small-sujet-ft (onnx int8) | 0.5566 | 0.7676 | 0.9603 | 0.4893 | 36.8 | 48.3 | 1001 |
+| sujet | demo | hybrid | hybrid | artifacts/models/e5-small-sujet-ft (onnx int8) | 0.6715 | 0.8710 | 0.9901 | 0.6077 | 36.3 | 48.7 | 1099 |
 | sujet | local | bm25 | bm25 | bm25s (no stemming) | 0.6945 | 0.8801 | 0.9793 | 0.6348 | 0.3 | 0.5 | 559 |
 | sujet | local | dense | dense | intfloat/multilingual-e5-small | 0.3530 | 0.5401 | 0.8304 | 0.2948 | 36.2 | 51.1 | 1371 |
 | sujet | local | dense-ft | dense | artifacts/models/e5-small-sujet-ft | 0.5631 | 0.7750 | 0.9603 | 0.4957 | 35.8 | 48.1 | 1298 |
@@ -73,11 +107,72 @@ Generated from `eval/results/*.json` by `uv run poe report`. Do not edit by hand
 | sujet | local | marsilia | dense | sujet-ai/Marsilia-Embeddings-FR-Base | 0.5563 | 0.7874 | 0.9760 | 0.4828 | 80.6 | 101.7 | 1115 |
 <!-- RESULTS:END -->
 
+The `local` profile runs PyTorch models on a float32 index; the `demo` profile is what is deployed
+(int8 ONNX encoder fine-tuned on Sujet-FR, SQ8 index). Latency and RAM are measured on the development
+machine, not on Render.
+
+What the table says:
+
+- **French:** BM25 alone beats the deployed hybrid. Fine-tuning helps dense retrieval a lot, but not enough.
+- **English:** hybrid is the best mode, and fine-tuning on French data costs a little quality.
+- The encoder was chosen on validation data only ([decision 0005](docs/decisions/0005-demo-encoder.md)),
+  and int8 quantisation is explained in [decision 0006](docs/decisions/0006-int8-per-channel.md).
+
+## Three failures of the deployed hybrid search
+
+Test queries with no relevant passage in the top 10, taken from `eval/results/demo_failures.json`.
+
+### 1. The answer is beyond the encoder's window (Sujet)
+
+- **Query:** *Dans combien de pays la Société Générale est-elle présente ?*
+- **Expected:** passage `77fc0a2f56787ddb`, which starts with balance-sheet definitions and mentions « 6 5 pays » further down.
+- **Returned:** passages of the SG SCF annual report about risk and strategy.
+- **Diagnosis:** the passage is 830 tokens long and the answer starts after token 600, while the encoder
+  reads 512. The chunk also mixes unrelated topics and the PDF extraction split "65" into "6 5".
+  Splitting long passages is the obvious fix.
+
+### 2. Several passages hold the answer (Sujet)
+
+- **Query:** *Quel est le Résultat net part du Groupe pour T1-24 2023 et comment cela se compare-t-il aux résultats des années précédentes ?*
+- **Expected:** passage `13db0686cd260832` (net asset value table with yearly columns).
+- **Returned first:** passage `06d0b1681537a71e`, the consolidated results table, which gives the group net
+  income of T1-24 and T1-23.
+- **Diagnosis:** the question is ambiguous and the returned table is a reasonable answer. Sujet-FR has one
+  positive passage per question, so this counts as a miss.
+
+### 3. Incomplete relevance judgements (FiQA)
+
+- **Query:** *Finance, Social Capital IPOA.U*
+- **Expected:** passage `323768`, about stock warrants in general; it never mentions IPOA.
+- **Returned first:** passage `125355`, which explains IPOA.U units and their warrants.
+- **Diagnosis:** the returned passage looks more useful than the judged one. Unjudged passages count as
+  non-relevant, so the metrics understate quality here.
+
+## Limits
+
+- Sujet-FR has one positive passage per question and its questions are machine-generated.
+- Sujet scores are not comparable with FiQA scores: 1,495 passages against 57,638, and the test questions
+  point to 60 passages only ([data card](docs/data_card.md)).
+- Passages longer than 512 tokens are truncated by the encoder.
+- The free instance has 0.1 CPU and sleeps after 15 minutes without traffic.
+- This is a retrieval demo, not financial advice.
+
+## Licences
+
+| Item | Licence on its card |
+|---|---|
+| [BeIR/fiqa](https://huggingface.co/datasets/BeIR/fiqa) | cc-by-sa-4.0 |
+| [Sujet-Financial-RAG-FR](https://huggingface.co/datasets/sujet-ai/Sujet-Financial-RAG-FR-Dataset) | mit; source documents keep their own terms |
+| [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (base of the served model) | mit |
+| [Marsilia-Embeddings-FR-Base](https://huggingface.co/sujet-ai/Marsilia-Embeddings-FR-Base) (reference only) | mit |
+
+The release artifacts contain the passages of both datasets, under the licences above.
+
 ## Roadmap
 
 | Version | Scope | Status |
 |---|---|---|
-| v0.1 | Search: BM25, dense and hybrid retrieval over EN/FR financial passages, `/v1/search` | In progress |
+| v0.1 | Search: BM25, dense and hybrid retrieval over EN/FR financial passages, `/v1/search` | Release pending |
 | v0.2 | RAG: answers grounded in retrieved passages | Planned |
 | v0.3 | Agent: multi-step tasks with tools | Planned |
 | v0.4 | Guardrails | Planned |

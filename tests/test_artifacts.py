@@ -155,9 +155,10 @@ def test_lock_round_trip(tmp_path: Path) -> None:
     assert b"\r\n" not in (tmp_path / "lock.json").read_bytes()
 
 
-def test_repo_lock_is_valid_and_empty() -> None:
+def test_repo_lock_lists_the_served_files() -> None:
     lock = load_lock(Path(__file__).parents[1] / "artifacts.lock.json")
-    assert lock.files == []
+    paths = {f.path for f in lock.files}
+    assert {"encoder/model.onnx", "fiqa/dense.faiss", "sujet/passages.sqlite"} <= paths
 
 
 def test_cli(server: str, tmp_path: Path) -> None:

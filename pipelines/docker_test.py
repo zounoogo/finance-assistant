@@ -160,6 +160,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cpus", default="0.1")
     parser.add_argument("--ready-timeout", type=float, default=300.0)
     parser.add_argument("--report", type=Path, default=Path("eval/results/docker_test.json"))
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["--"]:  # poe forwards the separator
+        argv = argv[1:]
     args = parser.parse_args(argv)
 
     report: dict[str, Any] = {
