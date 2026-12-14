@@ -36,22 +36,22 @@ la mémoire dépasse le budget de 450 Mo. Ensuite : CHECKPOINT HUMAIN C.
 - [x] 1.7 Fine-tuning (préparation, exécuté sur Kaggle) (`141bae5`)
 - [x] CHECKPOINT HUMAIN B : Kaggle (modèle dans `artifacts/models/e5-small-sujet-ft/`, évaluations locales à faire)
 - [x] 1.8 Profil demo : ONNX int8 et index SQ8 (int8 par canal, décision 0006)
-- [ ] 1.9 Construire et publier les artefacts (construits et verrouillés, budget mémoire tenu, décision 0007 ; publication au checkpoint C)
+- [x] 1.9 Construire et publier les artefacts (construits et verrouillés, budget mémoire tenu, décision 0007 ; publiés : release `artifacts-v0.1.0`)
 - [x] 1.10 API de recherche et page de démo
 - [x] 1.11 Requêtes de référence et seuils de qualité
 - [x] 1.12 README, release et déploiement
-- [ ] CHECKPOINT HUMAIN C : publication
+- [x] CHECKPOINT HUMAIN C : publication (tag `v0.1.0` = `d405212`, <https://finance-assistant-o6rd.onrender.com>)
 
 ## C'est fini (v0.1) quand
 
-- [ ] L'URL Render publique répond, et `/v1/search` fonctionne sur les 2 corpus, dans les 3 modes.
-- [ ] `/version` renvoie le sha du tag `v0.1.0`.
-- [ ] Le test post-déploiement est passé dans le workflow de release.
-- [ ] `docker-test` passe à 512 Mo / 0,1 CPU, et la RAM mesurée est notée.
-- [ ] Le README contient le tableau généré (local et demo), les 3 échecs analysés et les limites.
-- [ ] La CI est verte, y compris le contrôle des seuils de qualité.
-- [ ] Aucun choix (modèle, k de RRF, seuils) n'a été fait en regardant un split test.
-- [ ] PROGRESS.md, CHANGELOG et les décisions sont à jour.
+- [x] L'URL Render publique répond, et `/v1/search` fonctionne sur les 2 corpus, dans les 3 modes.
+- [x] `/version` renvoie le sha du tag `v0.1.0`.
+- [x] Le test post-déploiement est passé dans le workflow de release.
+- [x] `docker-test` passe à 512 Mo / 0,1 CPU, et la RAM mesurée est notée.
+- [x] Le README contient le tableau généré (local et demo), les 3 échecs analysés et les limites.
+- [x] La CI est verte, y compris le contrôle des seuils de qualité.
+- [x] Aucun choix (modèle, k de RRF, seuils) n'a été fait en regardant un split test.
+- [x] PROGRESS.md, CHANGELOG et les décisions sont à jour.
 
 ## Mesures
 

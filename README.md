@@ -4,7 +4,6 @@ Bilingual (English / French) search over financial passages with BM25, dense and
 It is measured offline and served on a free 512 MB cloud instance.
 
 **Demo:** <https://finance-assistant-o6rd.onrender.com> (the free instance sleeps; waking it takes about a minute).
-The search page and `/v1/search` go live with the v0.1.0 release.
 
 ## Architecture
 
@@ -172,7 +171,7 @@ The release artifacts contain the passages of both datasets, under the licences 
 
 | Version | Scope | Status |
 |---|---|---|
-| v0.1 | Search: BM25, dense and hybrid retrieval over EN/FR financial passages, `/v1/search` | Release pending |
+| v0.1 | Search: BM25, dense and hybrid retrieval over EN/FR financial passages, `/v1/search` | Released (v0.1.0) |
 | v0.2 | RAG: answers grounded in retrieved passages | Planned |
 | v0.3 | Agent: multi-step tasks with tools | Planned |
 | v0.4 | Guardrails | Planned |
