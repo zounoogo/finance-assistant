@@ -33,6 +33,7 @@ Mode = Literal["bm25", "dense", "hybrid", "fake"]
 SEED = 42
 LATENCY_QUERIES = 200
 LATENCY_K = 10
+_GENERATED = (":(exclude)eval/results", ":(exclude)README.md")  # not code changes
 
 
 class Retriever(Protocol):
