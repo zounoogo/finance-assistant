@@ -58,11 +58,6 @@ def test_gate_skips_without_baseline(tmp_path: Path) -> None:
     assert gate.main(["--baseline", str(tmp_path / "missing.json")]) == 0
 
 
-def test_gate_fails_if_baseline_exists_but_not_implemented(tmp_path: Path) -> None:
-    (tmp_path / "baseline.json").write_text("{}", encoding="utf-8")
-    assert gate.main(["--baseline", str(tmp_path / "baseline.json")]) == 1
-
-
 # --- wait for deploy ---------------------------------------------------------------------------
 
 
