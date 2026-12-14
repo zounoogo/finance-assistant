@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-14T16:03:37+00:00",
-  "git_sha": "b9193bff15f0ca0249bb615cb9a95a112e69a789",
+  "timestamp": "2026-12-14T16:14:51+00:00",
+  "git_sha": "b42e6402dc0048c44c407d7510115f4bad506683",
   "artifacts_source": "local",
   "limits": {
     "memory": "512m",
@@ -11,17 +11,37 @@
   "mode": "with-artifacts",
   "image_size_mib": 269.4,
   "torch_absent": true,
-  "time_to_health_s": 14.08,
-  "time_to_ready_s": 21.69,
+  "time_to_health_s": 20.36,
+  "time_to_ready_s": 43.72,
   "ready": {
     "status": "ready",
     "reason": null
   },
   "smoke_ok": true,
-  "mem_usage_mib": 511.2,
+  "search_latency_ms": {
+    "fiqa": {
+      "bm25": 1.96,
+      "encode": 174.68,
+      "dense": 495.33,
+      "fusion": 0.32,
+      "texts": 0.78,
+      "total": 673.06
+    },
+    "sujet": {
+      "bm25": 1.13,
+      "encode": 199.36,
+      "dense": 191.86,
+      "fusion": 0.28,
+      "texts": 0.2,
+      "total": 392.83
+    }
+  },
+  "mem_usage_mib": 490.5,
   "mem_limit_mib": 512.0,
-  "mem_percent": "99.84%",
+  "mem_percent": "95.80%",
   "mem_peak_mib": 512.0,
+  "rss_mib": 551.4,
+  "rss_anon_mib": 487.1,
   "oom_killed": false,
   "container_running": true,
   "success": true
