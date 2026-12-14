@@ -14,7 +14,7 @@ dependencies = [
     "pydantic-settings",
     "numpy",
     "onnxruntime",
-    "tokenizers",
+    "sentencepiece",
     "faiss-cpu",
     "bm25s",
     "slowapi",

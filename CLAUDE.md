@@ -31,7 +31,7 @@ Au début de CHAQUE session, lis `docs/PROGRESS.md` (où on en est), puis la spe
 ## Déploiement : Render, offre Free
 - Instance Free : 512 Mo de RAM, 0,1 CPU, disque éphémère, mise en veille après 15 min sans trafic (réveil ≈ 1 min).
 - L'image servie ne contient NI torch, NI sentence-transformers, NI mlflow, NI dvc.
-  Dépendances d'exécution seulement : fastapi, uvicorn, pydantic-settings, numpy, onnxruntime, tokenizers, faiss-cpu, bm25s, slowapi.
+  Dépendances d'exécution seulement : fastapi, uvicorn, pydantic-settings, numpy, onnxruntime, sentencepiece, faiss-cpu, bm25s, slowapi.
 - L'API écoute sur `0.0.0.0:$PORT`. Render fournit `PORT` (10000 par défaut).
 - `/version` renvoie `RENDER_GIT_COMMIT` (fourni par Render), sinon la variable `GIT_SHA`, sinon `"dev"`.
 - Les artefacts (index, modèle ONNX, SQLite) sont construits hors ligne, publiés sur GitHub Releases,

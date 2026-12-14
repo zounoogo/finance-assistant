@@ -16,11 +16,11 @@
       "size": 118257039
     },
     {
-      "name": "encoder/tokenizer.json",
-      "path": "encoder/tokenizer.json",
-      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/encoder__tokenizer.json",
-      "sha256": "fbcc3c7348739d765de2c86fce14c9c5e2dd47696dbb3cfeed294edfc712d8f0",
-      "size": 17082988
+      "name": "encoder/sentencepiece.bpe.model",
+      "path": "encoder/sentencepiece.bpe.model",
+      "url": "https://github.com/zounoogo/finance-assistant/releases/download/artifacts-v0.1.0/encoder__sentencepiece.bpe.model",
+      "sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+      "size": 5069051
     },
     {
       "name": "fiqa/bm25/data.csc.index.npy",

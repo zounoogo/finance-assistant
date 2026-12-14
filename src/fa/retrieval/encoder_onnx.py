@@ -1,6 +1,6 @@
-"""ONNX Runtime encoder of the "demo" profile: tokenizers + onnxruntime + numpy, no torch.
+"""ONNX Runtime encoder of the "demo" profile: sentencepiece + onnxruntime + numpy, no torch.
 
-The model directory holds `model.onnx`, `tokenizer.json` and `encoder_config.json`
+The model directory holds `model.onnx`, `sentencepiece.bpe.model` and `encoder_config.json`
 (written by pipelines/export_onnx.py).
 """
 
@@ -9,12 +9,12 @@ from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
-from tokenizers import Tokenizer
 
 from fa.retrieval.encoder import prefixes_for
+from fa.retrieval.tokenizer_spm import PAD_ID, SpmTokenizer
 
 MODEL_FILE = "model.onnx"
-TOKENIZER_FILE = "tokenizer.json"
+TOKENIZER_FILE = "sentencepiece.bpe.model"
 CONFIG_FILE = "encoder_config.json"
 
 
@@ -33,10 +33,7 @@ class OnnxEncoder:
         self.revision: str | None = config.get("revision")
         self.prefixes = prefixes_for(self.source_model)
         self.batch_size = batch_size
-        self.tokenizer = Tokenizer.from_file(str(model_dir / TOKENIZER_FILE))
-        self.tokenizer.enable_truncation(max_length)
-        pad_id = self.tokenizer.token_to_id("<pad>")
-        self.tokenizer.enable_padding(pad_id=pad_id, pad_token="<pad>")
+        self.tokenizer = SpmTokenizer(model_dir / TOKENIZER_FILE, max_length)
         options = ort.SessionOptions()
         options.intra_op_num_threads = 1
         options.inter_op_num_threads = 1
@@ -46,9 +43,13 @@ class OnnxEncoder:
         self.inputs = {i.name for i in self.session.get_inputs()}
 
     def _batch(self, texts: list[str]) -> np.ndarray:
-        encodings = self.tokenizer.encode_batch(texts)
-        ids = np.array([e.ids for e in encodings], dtype=np.int64)
-        mask = np.array([e.attention_mask for e in encodings], dtype=np.int64)
+        encoded = [self.tokenizer.encode(t) for t in texts]
+        width = max(map(len, encoded))
+        ids = np.full((len(encoded), width), PAD_ID, dtype=np.int64)
+        mask = np.zeros_like(ids)
+        for row, tokens in enumerate(encoded):
+            ids[row, : len(tokens)] = tokens
+            mask[row, : len(tokens)] = 1
         feed = {"input_ids": ids, "attention_mask": mask, "token_type_ids": np.zeros_like(ids)}
         hidden = self.session.run(None, {k: v for k, v in feed.items() if k in self.inputs})[0]
         return mean_pool(hidden, mask)

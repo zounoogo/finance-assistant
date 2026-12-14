@@ -16,15 +16,22 @@ import pyarrow.parquet as pq
 
 from fa.retrieval.encoder_onnx import CONFIG_FILE, MODEL_FILE, TOKENIZER_FILE, OnnxEncoder
 from fa.retrieval.encoder_st import STEncoder
+from fa.retrieval.tokenizer_spm import SpmTokenizer
 
 log = logging.getLogger("export_onnx")
 
 QUANTIZATION = "int8-per-channel"
+HF_TOKENIZER_FILE = "tokenizer.json"  # reference for the id check, not served
 # The spec asks for 0.98 "as an indication"; int8 reaches 0.96 and the retrieval loss on
 # validation is what decides (docs/decisions/0006).
 PARITY_THRESHOLD = 0.96
 SEED = 42
 PER_FILE = 25
+# The fine-tuned model keeps the tokenizer of its base model but saves only tokenizer.json.
+TOKENIZER_REPO = "intfloat/multilingual-e5-small"
+TOKENIZER_REVISION = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+QUERY_SPLITS = tuple(f"{c}/queries_{s}" for c in ("fiqa", "sujet") for s in ("val", "test"))
+TEXT_SPLITS = ("fiqa/corpus", "sujet/corpus", *QUERY_SPLITS)
 
 
 def parity_texts(data_dir: Path) -> list[str]:
@@ -39,7 +46,39 @@ def parity_texts(data_dir: Path) -> list[str]:
     return texts
 
 
+def reference_tokenizer_file(model: str, revision: str | None) -> Path:
+    from huggingface_hub import hf_hub_download
+
+    local = Path(model) / HF_TOKENIZER_FILE
+    if local.is_file():
+        return local
+    return Path(hf_hub_download(model, HF_TOKENIZER_FILE, revision=revision))
+
+
+def tokenizer_mismatches(out: Path, data_dir: Path) -> dict[str, dict[str, int]]:
+    """Texts whose served token ids differ from the `tokenizers` ids of the exported model.
+
+    Test splits are only tokenised here: nothing is chosen from them.
+    """
+    from tokenizers import Tokenizer
+
+    config = json.loads((out / CONFIG_FILE).read_text(encoding="utf-8"))
+    hf_file = reference_tokenizer_file(config["source_model"], config["revision"])
+    reference = Tokenizer.from_file(str(hf_file))
+    reference.enable_truncation(512)
+    served = SpmTokenizer(out / TOKENIZER_FILE)
+    report = {}
+    for name in TEXT_SPLITS:
+        path = data_dir / "processed" / f"{name}.parquet"
+        prefix = "passage: " if name.endswith("corpus") else "query: "
+        texts = [prefix + t for t in pq.read_table(path).column("text").to_pylist()]
+        different = sum(served.encode(t) != reference.encode(t).ids for t in texts)
+        report[name] = {"texts": len(texts), "different": different}
+    return report
+
+
 def export(model: str, revision: str | None, out: Path) -> None:
+    from huggingface_hub import hf_hub_download
     from onnxruntime.quantization import QuantType, quantize_dynamic
     from sentence_transformers import SentenceTransformer
 
@@ -49,7 +88,8 @@ def export(model: str, revision: str | None, out: Path) -> None:
         out.mkdir(parents=True, exist_ok=True)
         fp32 = next(Path(tmp).rglob("model.onnx"))
         quantize_dynamic(fp32, out / MODEL_FILE, weight_type=QuantType.QInt8, per_channel=True)
-        shutil.copy2(Path(tmp) / TOKENIZER_FILE, out / TOKENIZER_FILE)
+    spm_file = hf_hub_download(TOKENIZER_REPO, TOKENIZER_FILE, revision=TOKENIZER_REVISION)
+    shutil.copy2(spm_file, out / TOKENIZER_FILE)
     config = {"source_model": model, "revision": revision, "quantization": QUANTIZATION}
     (out / CONFIG_FILE).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 
@@ -78,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
         "model": args.model,
         "quantization": QUANTIZATION,
         "threshold": PARITY_THRESHOLD,
+        "token_id_mismatches": tokenizer_mismatches(args.out, args.data_dir),
         "onnx_size_bytes": (args.out / MODEL_FILE).stat().st_size,
     }
     args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")

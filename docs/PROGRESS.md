@@ -36,7 +36,7 @@ la mémoire dépasse le budget de 450 Mo. Ensuite : CHECKPOINT HUMAIN C.
 - [x] 1.7 Fine-tuning (préparation, exécuté sur Kaggle) (`141bae5`)
 - [x] CHECKPOINT HUMAIN B : Kaggle (modèle dans `artifacts/models/e5-small-sujet-ft/`, évaluations locales à faire)
 - [x] 1.8 Profil demo : ONNX int8 et index SQ8 (int8 par canal, décision 0006)
-- [ ] 1.9 Construire et publier les artefacts (construits et verrouillés ; **budget mémoire dépassé** ; publication au checkpoint C)
+- [ ] 1.9 Construire et publier les artefacts (construits et verrouillés, budget mémoire tenu, décision 0007 ; publication au checkpoint C)
 - [x] 1.10 API de recherche et page de démo
 - [x] 1.11 Requêtes de référence et seuils de qualité
 - [x] 1.12 README, release et déploiement
@@ -105,10 +105,10 @@ Ces valeurs viennent de Kaggle, pas de `eval/results/` : à reproduire localemen
 
 | Mesure | Valeur |
 |---|---|
-| RSS du serveur | 551.4 MiB (dont anonyme : 487.1 MiB) |
-| `docker stats` | 490.5 MiB |
-| Démarrage jusqu'à `/ready` | 20.36 s puis 43.72 s |
-| Recherche hybride, total | FiQA 673.06 ms, Sujet 392.83 ms |
+| RSS du serveur | 344.3 MiB (dont anonyme : 283.6 MiB) |
+| `docker stats` | 287.8 MiB |
+| Démarrage jusqu'à `/ready` | 15.25 s puis 16.48 s |
+| Recherche hybride, total | FiQA 220.44 ms, Sujet 80.71 ms |
 | OOMKilled | false |
 
 ## Problèmes
@@ -121,11 +121,9 @@ ONNX float32 : min 1.0000 (la chaîne tokenisation + pooling est correcte). int8
 sentence-transformers) : moyenne 0.9786, min 0.9320. int8 par canal (onnxruntime) : moyenne 0.9845,
 min 0.9639. Écart dû à la quantification.
 
-### Budget mémoire (1.9, ouvert)
-RSS au-dessus de 450 Mo. Index BM25 en mmap appliqués (mesure 1 de la spec). La mesure 2 (`max_length`)
-ne réduit pas la mémoire. Essais hors dépôt : le tokenizer `tokenizers` pèse environ 280 Mo ;
-`malloc_trim` ne gagne qu'environ 15 Mo ; la bibliothèque `sentencepiece` charge le même vocabulaire
-pour environ 54 Mo, mais 3 750 passages sur 59 133 donnent des ids différents (à corriger avant usage).
+### Budget mémoire (1.9, résolu par la décision 0007)
+RSS à 551.4 MiB avec `tokenizers`, au-dessus des 450 Mo. BM25 en mmap ne suffisait pas. Remplacement par
+`sentencepiece` : 344.3 MiB. 23 passages FiQA sur 57 638 ont des ids différents ; aucune requête.
 
 ### Incident de commit (1.3)
 Une commande `sed` en échec a fait commiter et pousser un `runner.py` cassé (commandes enchaînées

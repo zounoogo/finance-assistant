@@ -5,5 +5,31 @@
   "model": "artifacts/models/e5-small-sujet-ft",
   "quantization": "int8-per-channel",
   "threshold": 0.96,
+  "token_id_mismatches": {
+    "fiqa/corpus": {
+      "texts": 57638,
+      "different": 23
+    },
+    "sujet/corpus": {
+      "texts": 1495,
+      "different": 0
+    },
+    "fiqa/queries_val": {
+      "texts": 500,
+      "different": 0
+    },
+    "fiqa/queries_test": {
+      "texts": 648,
+      "different": 0
+    },
+    "sujet/queries_val": {
+      "texts": 1410,
+      "different": 0
+    },
+    "sujet/queries_test": {
+      "texts": 1209,
+      "different": 0
+    }
+  },
   "onnx_size_bytes": 118257039
 }
