@@ -58,7 +58,10 @@ Without artifacts, the API starts in "no artifacts" mode: `/health` returns 200 
 Generated from `eval/results/*.json` by `uv run poe report`. Do not edit by hand.
 
 <!-- RESULTS:START -->
-_No results yet._
+| Corpus | Profile | Run | Mode | Model | nDCG@10 | Recall@10 | Recall@100 | MRR@10 | p50 (ms) | p95 (ms) | Peak RAM (MiB) |
+| :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| fiqa | local | bm25 | bm25 | bm25s (stemmed) | 0.2514 | 0.3178 | 0.5593 | 0.3075 | 1.0 | 2.0 | 559 |
+| sujet | local | bm25 | bm25 | bm25s (no stemming) | 0.6945 | 0.8801 | 0.9793 | 0.6348 | 0.8 | 1.6 | 559 |
 <!-- RESULTS:END -->
 
 ## Roadmap

@@ -3,7 +3,7 @@
 Spec : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : 1.2 terminée (métriques, runner, rapport). Prochaine étape : **1.3 Baseline BM25**.
+**Où on en est** : 1.3 terminée (BM25). Prochaine étape : **1.4 Dense**.
 
 ## Phase 0 : mise en place
 
@@ -28,7 +28,7 @@ Spec : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md). Règles : [`CLAUDE.md`](../CLAUD
 
 - [x] 1.1 Préparer les données
 - [x] 1.2 Module d'évaluation
-- [ ] 1.3 Baseline BM25
+- [x] 1.3 Baseline BM25
 - [ ] 1.4 Dense (profil local)
 - [ ] 1.5 Hybride RRF
 - [ ] 1.6 Référence externe (Sujet-FR)
@@ -85,6 +85,10 @@ Détails et limites : [`data_card.md`](data_card.md).
 | Doublons retirés | – | 28 594 sur 30 089 contextes |
 | Passages du test présents dans le train | – | 0 |
 | Documents au texte vide | 38 | 0 |
+
+### BM25 (`eval/results/local__*__bm25.json`, test)
+
+Voir le tableau du README. Stemming choisi sur validation : [`decisions/0004-bm25-stemming.md`](decisions/0004-bm25-stemming.md).
 
 ## Problèmes
 

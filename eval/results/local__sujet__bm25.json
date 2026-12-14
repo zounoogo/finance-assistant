@@ -1,0 +1,27 @@
+{
+  "run_name": "bm25",
+  "profile": "local",
+  "corpus": "sujet",
+  "split": "test",
+  "mode": "bm25",
+  "model": "bm25s (no stemming)",
+  "metrics": {
+    "ndcg@10": 0.6944527914200158,
+    "recall@10": 0.880066170388751,
+    "recall@100": 0.9793217535153019,
+    "mrr@10": 0.6347614452453172
+  },
+  "latency": {
+    "p50_ms": 0.7981499948073179,
+    "p95_ms": 1.5524600225035083,
+    "queries": 200,
+    "k": 10
+  },
+  "peak_rss_mib": 559.23828125,
+  "n_queries": 1209,
+  "limit": null,
+  "artifacts_version": null,
+  "git_sha": "37dbba3f1739a56a1c28f2d827919aeb36381162",
+  "git_dirty": true,
+  "timestamp": "2026-12-14T10:38:35+00:00"
+}

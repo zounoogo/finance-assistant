@@ -1,0 +1,27 @@
+{
+  "run_name": "bm25-stem",
+  "profile": "local",
+  "corpus": "sujet",
+  "split": "val",
+  "mode": "bm25",
+  "model": "bm25s (stemmed)",
+  "metrics": {
+    "ndcg@10": 0.6853442991059739,
+    "recall@10": 0.8567375886524823,
+    "recall@100": 0.9730496453900709,
+    "mrr@10": 0.6300484070696843
+  },
+  "latency": {
+    "p50_ms": 0.3492499818094075,
+    "p95_ms": 0.5974500032607464,
+    "queries": 200,
+    "k": 10
+  },
+  "peak_rss_mib": 559.6171875,
+  "n_queries": 1410,
+  "limit": null,
+  "artifacts_version": null,
+  "git_sha": "37dbba3f1739a56a1c28f2d827919aeb36381162",
+  "git_dirty": true,
+  "timestamp": "2026-12-14T10:37:43+00:00"
+}

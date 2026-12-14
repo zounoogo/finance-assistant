@@ -1,0 +1,27 @@
+{
+  "run_name": "bm25-nostem",
+  "profile": "local",
+  "corpus": "sujet",
+  "split": "val",
+  "mode": "bm25",
+  "model": "bm25s (no stemming)",
+  "metrics": {
+    "ndcg@10": 0.7146399191660635,
+    "recall@10": 0.8723404255319149,
+    "recall@100": 0.9744680851063829,
+    "mrr@10": 0.6639479905437364
+  },
+  "latency": {
+    "p50_ms": 0.39760000072419643,
+    "p95_ms": 0.8431850001215927,
+    "queries": 200,
+    "k": 10
+  },
+  "peak_rss_mib": 568.68359375,
+  "n_queries": 1410,
+  "limit": null,
+  "artifacts_version": null,
+  "git_sha": "37dbba3f1739a56a1c28f2d827919aeb36381162",
+  "git_dirty": true,
+  "timestamp": "2026-12-14T10:37:21+00:00"
+}
