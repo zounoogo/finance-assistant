@@ -13,4 +13,4 @@
 Expand-Archive -Path $HOME\Downloads\e5-small-sujet-ft.zip -DestinationPath artifacts\models\e5-small-sujet-ft
 ```
 
-If the GPU runs out of memory, set `BATCH_SIZE = 64` and run again.
+If the GPU runs out of memory, lower `BATCH_SIZE` (64 by default), restart the session and run again.

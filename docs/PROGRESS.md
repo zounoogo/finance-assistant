@@ -3,7 +3,8 @@
 Spec : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : 1.3 terminée (BM25). Prochaine étape : **1.4 Dense**.
+**Où on en est** : 1.7 exécutée sur Kaggle, modèle fine-tuné en place. Le code de 1.4 et 1.5 est commité,
+mais leurs résultats de test manquent. Prochaine étape : **évaluer 1.4 (dense), puis 1.5 (hybride)**.
 
 ## Phase 0 : mise en place
 
@@ -32,8 +33,8 @@ Spec : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md). Règles : [`CLAUDE.md`](../CLAUD
 - [ ] 1.4 Dense (profil local)
 - [ ] 1.5 Hybride RRF
 - [ ] 1.6 Référence externe (Sujet-FR)
-- [ ] 1.7 Fine-tuning (préparation, exécuté sur Kaggle)
-- [ ] CHECKPOINT HUMAIN B : Kaggle
+- [x] 1.7 Fine-tuning (préparation, exécuté sur Kaggle) (`141bae5`)
+- [x] CHECKPOINT HUMAIN B : Kaggle (modèle dans `artifacts/models/e5-small-sujet-ft/`, évaluations locales à faire)
 - [ ] 1.8 Profil demo : ONNX int8 et index SQ8
 - [ ] 1.9 Construire et publier les artefacts
 - [ ] 1.10 API de recherche et page de démo
@@ -90,6 +91,11 @@ Détails et limites : [`data_card.md`](data_card.md).
 
 Voir le tableau du README. Stemming choisi sur validation : [`decisions/0004-bm25-stemming.md`](decisions/0004-bm25-stemming.md).
 
+### Fine-tuning (`artifacts/models/e5-small-sujet-ft/val_metrics.json`, hors Git)
+
+Validation Sujet-FR, nDCG@10 : 0.4301 (base) → 0.6252 (fine-tuné). 2 epochs, batch 64, GPU T4.
+Ces valeurs viennent de Kaggle, pas de `eval/results/` : à reproduire localement avant de les publier.
+
 ## Problèmes
 
 Problèmes rencontrés, et comment ils ont été résolus.
@@ -140,6 +146,11 @@ Problèmes rencontrés, et comment ils ont été résolus.
 - **CI sans le groupe `ml`** : pyarrow, psutil et mlflow sont importés à la demande ; `psutil` ajouté au
   groupe `dev`. Le test de lecture Parquet est ignoré en CI (pas de pyarrow).
 - **`poe eval`** reste un bouchon : il sera branché avec le premier vrai retriever (1.3).
+
+### Kaggle (1.7)
+- **`Temporary failure in name resolution`** : Internet désactivé dans le notebook ; activé dans ses réglages.
+- **CUDA out of memory** avec un batch de 128 : passé à 64 (script du dépôt aligné), session redémarrée.
+- **Lien de téléchargement « not found »** : `FileLink` doit être créé depuis `/kaggle/working`.
 
 ### Code et tests
 - **`configure_logging` effaçait le handler de `caplog`** (0.5) : il ne retire plus que ses propres handlers
