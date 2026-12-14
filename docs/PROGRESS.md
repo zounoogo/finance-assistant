@@ -3,7 +3,7 @@
 Spec : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : 1.1 terminée (données préparées, figées par DVC). Prochaine étape : **1.2 Module d'évaluation**.
+**Où on en est** : 1.2 terminée (métriques, runner, rapport). Prochaine étape : **1.3 Baseline BM25**.
 
 ## Phase 0 : mise en place
 
@@ -27,7 +27,7 @@ Spec : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md). Règles : [`CLAUDE.md`](../CLAUD
 ## P1 : recherche (v0.1)
 
 - [x] 1.1 Préparer les données
-- [ ] 1.2 Module d'évaluation
+- [x] 1.2 Module d'évaluation
 - [ ] 1.3 Baseline BM25
 - [ ] 1.4 Dense (profil local)
 - [ ] 1.5 Hybride RRF
@@ -123,6 +123,19 @@ Problèmes rencontrés, et comment ils ont été résolus.
 - **Avertissement `hf_xet` absent** : sans effet (repli en HTTP), 30 Mo téléchargés. Non installé.
 - **Pas de `--limit`** pour `prepare_data.py` : le traitement complet prend quelques secondes ; les
   transformations sont testées sur des fixtures (`tests/test_data.py`).
+
+### Évaluation (1.2)
+- **Conventions choisies** (la spec ne les fixe pas) : nDCG à gain linéaire (comme trec_eval) ; ex æquo départagés
+  par `doc_id` croissant ; moyenne sur les requêtes ayant au moins un pertinent.
+- **Latence** : p50/p95 sur 200 requêtes au plus (échantillon seed 42), à la profondeur d'une requête d'API
+  (`k = 10`), après une requête de chauffe non mesurée. Les métriques viennent d'une passe séparée à `k = 100`.
+- **RAM** : pic de RSS du processus d'évaluation entier (`peak_wset` sous Windows, `ru_maxrss` sous Linux).
+  Il inclut pyarrow et les données chargées : ce n'est pas la RAM de l'API servie (voir `docker-test`).
+- **Noms des résultats** : les runs de validation et les échantillons (`--limit`) portent un suffixe
+  (`__val`, `__limitN`) et n'apparaissent pas dans le tableau du README.
+- **CI sans le groupe `ml`** : pyarrow, psutil et mlflow sont importés à la demande ; `psutil` ajouté au
+  groupe `dev`. Le test de lecture Parquet est ignoré en CI (pas de pyarrow).
+- **`poe eval`** reste un bouchon : il sera branché avec le premier vrai retriever (1.3).
 
 ### Code et tests
 - **`configure_logging` effaçait le handler de `caplog`** (0.5) : il ne retire plus que ses propres handlers

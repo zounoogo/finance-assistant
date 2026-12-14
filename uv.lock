@@ -814,6 +814,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "poethepoet" },
+    { name = "psutil" },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -853,6 +854,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "poethepoet" },
+    { name = "psutil", specifier = ">=7" },
     { name = "pytest" },
     { name = "ruff" },
 ]

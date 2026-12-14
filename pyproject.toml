@@ -36,7 +36,12 @@ ml = [
     "huggingface-hub>=0.36.2",
 ]
 llm = ["google-genai"]
-dev = ["pytest", "ruff", "poethepoet"]
+dev = [
+    "pytest",
+    "ruff",
+    "poethepoet",
+    "psutil>=7",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14.0"]
@@ -82,8 +87,8 @@ format = { sequence = ["ruff format .", "ruff check --fix ."], default_item_type
 test = { cmd = "pytest -m \"not ml and not slow and not network\"", help = "Fast tests (no torch, no network)" }
 data = { cmd = "python pipelines/prepare_data.py", help = "Download, prepare and freeze datasets (data/processed, DVC)" }
 artifacts = { script = "fa._stub:not_implemented('artifacts')", help = "Build indexes, ONNX model and SQLite (step 1.9)" }
-eval = { script = "fa._stub:not_implemented('eval')", help = "Run evaluation (step 1.2)" }
-report = { script = "fa._stub:not_implemented('report')", help = "Regenerate README results table (step 1.2)" }
+eval = { script = "fa._stub:not_implemented('eval')", help = "Run evaluation (retrievers arrive in step 1.3)" }
+report = { cmd = "python pipelines/report.py", help = "Regenerate the README results table from eval/results" }
 gate = { cmd = "python pipelines/gate.py", help = "Compare demo results to eval/baseline.json (skips until it exists)" }
 serve = { cmd = "uvicorn --factory fa.api.main:create_app --host 127.0.0.1 --port 10000 --no-access-log", help = "Run the API locally on http://127.0.0.1:10000" }
 docker-build = { cmd = "docker build -f docker/Dockerfile -t finance-assistant:local .", help = "Build the runtime image (ARTIFACTS_SOURCE=release)" }

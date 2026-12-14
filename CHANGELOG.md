@@ -18,3 +18,4 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - MLflow tracking helper (SQLite backend, experiment `p1-search`) and DVC setup.
 - Starting documentation: architecture, decision records, progress log.
 - Data preparation for FiQA and Sujet-Financial-RAG-FR at pinned revisions, tracked by DVC, with a data card.
+- Evaluation module: nDCG, Recall and MRR, a runner with latency and RAM measurements, and a README results table generator.
