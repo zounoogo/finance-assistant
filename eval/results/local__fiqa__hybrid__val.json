@@ -1,0 +1,27 @@
+{
+  "run_name": "hybrid",
+  "profile": "local",
+  "corpus": "fiqa",
+  "split": "val",
+  "mode": "hybrid",
+  "model": "intfloat/multilingual-e5-small",
+  "metrics": {
+    "ndcg@10": 0.3572196020647659,
+    "recall@10": 0.41700037740037765,
+    "recall@100": 0.6626498001998001,
+    "mrr@10": 0.4349111111111112
+  },
+  "latency": {
+    "p50_ms": 53.6951000103727,
+    "p95_ms": 73.37887501344083,
+    "queries": 200,
+    "k": 10
+  },
+  "peak_rss_mib": 1555.37109375,
+  "n_queries": 500,
+  "limit": null,
+  "artifacts_version": null,
+  "git_sha": "a9042abe45072a9078206c8f8ade514635e05515",
+  "git_dirty": false,
+  "timestamp": "2026-12-14T15:02:15+00:00"
+}

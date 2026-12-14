@@ -1,0 +1,27 @@
+{
+  "run_name": "hybrid-ft",
+  "profile": "local",
+  "corpus": "fiqa",
+  "split": "val",
+  "mode": "hybrid",
+  "model": "artifacts/models/e5-small-sujet-ft",
+  "metrics": {
+    "ndcg@10": 0.34857323123034717,
+    "recall@10": 0.399888594738595,
+    "recall@100": 0.6550489066489066,
+    "mrr@10": 0.4235444444444444
+  },
+  "latency": {
+    "p50_ms": 57.85059998743236,
+    "p95_ms": 101.69643498666117,
+    "queries": 200,
+    "k": 10
+  },
+  "peak_rss_mib": 1555.37109375,
+  "n_queries": 500,
+  "limit": null,
+  "artifacts_version": null,
+  "git_sha": "a9042abe45072a9078206c8f8ade514635e05515",
+  "git_dirty": false,
+  "timestamp": "2026-12-14T15:03:16+00:00"
+}

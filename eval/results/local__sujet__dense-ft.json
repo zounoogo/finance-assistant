@@ -1,0 +1,27 @@
+{
+  "run_name": "dense-ft",
+  "profile": "local",
+  "corpus": "sujet",
+  "split": "test",
+  "mode": "dense",
+  "model": "artifacts/models/e5-small-sujet-ft",
+  "metrics": {
+    "ndcg@10": 0.5631059780955143,
+    "recall@10": 0.7750206782464847,
+    "recall@100": 0.9602977667493796,
+    "mrr@10": 0.4957123820027042
+  },
+  "latency": {
+    "p50_ms": 35.75605002697557,
+    "p95_ms": 48.148005001712576,
+    "queries": 200,
+    "k": 10
+  },
+  "peak_rss_mib": 1297.89453125,
+  "n_queries": 1209,
+  "limit": null,
+  "artifacts_version": null,
+  "git_sha": "a9042abe45072a9078206c8f8ade514635e05515",
+  "git_dirty": false,
+  "timestamp": "2026-12-14T15:05:28+00:00"
+}

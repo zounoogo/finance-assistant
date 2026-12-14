@@ -1,0 +1,27 @@
+{
+  "run_name": "marsilia",
+  "profile": "local",
+  "corpus": "sujet",
+  "split": "test",
+  "mode": "dense",
+  "model": "sujet-ai/Marsilia-Embeddings-FR-Base",
+  "metrics": {
+    "ndcg@10": 0.5562622356224126,
+    "recall@10": 0.7874276261373035,
+    "recall@100": 0.9760132340777502,
+    "mrr@10": 0.48282425459844813
+  },
+  "latency": {
+    "p50_ms": 111.35824999655597,
+    "p95_ms": 180.046549992403,
+    "queries": 200,
+    "k": 10
+  },
+  "peak_rss_mib": 1865.9921875,
+  "n_queries": 1209,
+  "limit": null,
+  "artifacts_version": null,
+  "git_sha": "a9042abe45072a9078206c8f8ade514635e05515",
+  "git_dirty": false,
+  "timestamp": "2026-12-14T15:42:11+00:00"
+}

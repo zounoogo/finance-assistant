@@ -31,11 +31,11 @@ mais leurs résultats de test manquent. Prochaine étape : **évaluer 1.4 (dense
 - [x] 1.2 Module d'évaluation
 - [x] 1.3 Baseline BM25
 - [x] 1.4 Dense (profil local) (`617e489` ; encodage complet sur CPU : environ 2 h pour FiQA à 8,3 passages/s)
-- [ ] 1.5 Hybride RRF
-- [ ] 1.6 Référence externe (Sujet-FR)
+- [x] 1.5 Hybride RRF (k = 60, top 100 ; non réglés)
+- [x] 1.6 Référence externe (Sujet-FR) (Marsilia, évalué en local)
 - [x] 1.7 Fine-tuning (préparation, exécuté sur Kaggle) (`141bae5`)
 - [x] CHECKPOINT HUMAIN B : Kaggle (modèle dans `artifacts/models/e5-small-sujet-ft/`, évaluations locales à faire)
-- [ ] 1.8 Profil demo : ONNX int8 et index SQ8
+- [ ] 1.8 Profil demo : ONNX int8 et index SQ8 (**bloqué** : parité int8 sous le seuil, voir Problèmes)
 - [ ] 1.9 Construire et publier les artefacts
 - [ ] 1.10 API de recherche et page de démo
 - [ ] 1.11 Requêtes de référence et seuils de qualité
@@ -104,6 +104,16 @@ Ces valeurs viennent de Kaggle, pas de `eval/results/` : à reproduire localemen
 ## Problèmes
 
 Problèmes rencontrés, et comment ils ont été résolus.
+
+### Parité ONNX (1.8, ouvert)
+Cosinus contre sentence-transformers sur 100 textes de validation, seuil 0,98 sur le minimum.
+ONNX float32 : min 1.0000 (la chaîne tokenisation + pooling est correcte). int8 avx2 (export
+sentence-transformers) : moyenne 0.9786, min 0.9320. int8 par canal (onnxruntime) : moyenne 0.9845,
+min 0.9639. Écart dû à la quantification. Décision à prendre par l'utilisateur.
+
+### Incident de commit (1.3)
+Une commande `sed` en échec a fait commiter et pousser un `runner.py` cassé (commandes enchaînées
+par `;`). Corrigé au commit suivant.
 
 ### Environnement et dépôt
 - **uv absent du PATH** (0.1) : installé par l'utilisateur. `winget` existe
