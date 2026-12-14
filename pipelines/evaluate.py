@@ -9,7 +9,6 @@ chosen; the test split is only used to report.
 import argparse
 import logging
 import sys
-import time
 from pathlib import Path
 
 import pyarrow.parquet as pq
@@ -23,6 +22,9 @@ from fa.evaluation.runner import (
     write_result,
 )
 from fa.retrieval.bm25 import BM25Index, BM25Tokenizer
+from fa.retrieval.dense import DenseRetriever, build_index
+from fa.retrieval.embeddings import encode_corpus
+from fa.retrieval.encoder_st import STEncoder
 from fa.settings import Settings
 
 log = logging.getLogger("evaluate")
@@ -33,21 +35,34 @@ def load_corpus(data_dir: Path, corpus: str) -> tuple[list[str], list[str]]:
     return table.column("doc_id").to_pylist(), table.column("text").to_pylist()
 
 
-def build_retriever(experiment: dict, settings: Settings, corpus: str):
-    """Returns (retriever, model name)."""
-    if experiment["mode"] != "bm25":
-        raise ValueError(f"unsupported mode {experiment['mode']!r}")
+def build_bm25(experiment: dict, settings: Settings, corpus: str, limit: int | None):
     language = settings.corpora[corpus].language
     stemming = experiment["stemming"]
     if isinstance(stemming, dict):
         stemming = stemming[language]
-    tokenizer = BM25Tokenizer(language, stemming)
     doc_ids, texts = load_corpus(settings.data_dir, corpus)
-    start = time.perf_counter()
-    BM25Index.build(doc_ids, texts, tokenizer).save(settings.data_dir / "cache/bm25" / corpus)
-    log.info("indexed %s in %.1f s", corpus, time.perf_counter() - start)
-    index = BM25Index.load(settings.data_dir / "cache/bm25" / corpus)
-    return index, f"bm25s ({'stemmed' if stemming else 'no stemming'})"
+    folder = settings.data_dir / "cache/bm25" / corpus
+    BM25Index.build(doc_ids, texts, BM25Tokenizer(language, stemming)).save(folder)
+    return BM25Index.load(folder), f"bm25s ({'stemmed' if stemming else 'no stemming'})"
+
+
+def build_dense(experiment: dict, settings: Settings, corpus: str, limit: int | None):
+    model = experiment.get("model", settings.encoder.model)
+    revision = experiment.get("revision")
+    encoder = STEncoder(model, settings.encoder.max_length, revision)
+    doc_ids, texts = load_corpus(settings.data_dir, corpus)
+    if limit is not None:  # chain check only: a sample of the corpus too
+        doc_ids, texts = doc_ids[:limit], texts[:limit]
+    name = model.replace("/", "__")
+    cache = settings.data_dir / "cache/dense" / name / corpus
+    if limit is not None:
+        cache = cache.with_name(f"{corpus}-limit{limit}")
+    embeddings = encode_corpus(texts, encoder.encode_passages, cache, f"{model}@{revision}")
+    index = build_index(embeddings, settings.index_type)
+    return DenseRetriever(encoder, index, doc_ids), model
+
+
+BUILDERS = {"bm25": build_bm25, "dense": build_dense}
 
 
 def load_experiments(names: list[str] | None) -> list[dict]:
@@ -60,7 +75,7 @@ def load_experiments(names: list[str] | None) -> list[dict]:
 def run_one(
     experiment: dict, settings: Settings, corpus: str, split: str, limit: int | None
 ) -> None:
-    retriever, model = build_retriever(experiment, settings, corpus)
+    retriever, model = BUILDERS[experiment["mode"]](experiment, settings, corpus, limit)
     queries, qrels = load_split(settings.data_dir, corpus, split)
     config = RunConfig(
         run_name=experiment["run_name"],
@@ -72,7 +87,8 @@ def run_one(
     )
     result = evaluate_retriever(retriever, config, queries, qrels, limit=limit)
     out = write_result(result)
-    log_to_mlflow(result)
+    if limit is None:
+        log_to_mlflow(result)
     log.info("%s %s", out.name, {k: round(v, 4) for k, v in result.metrics.items()})
 
 
@@ -89,6 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     log.setLevel(logging.INFO)
+    logging.getLogger("fa.retrieval.embeddings").setLevel(logging.INFO)
 
     settings = Settings(profile=args.profile)
     for experiment in load_experiments(args.experiment):
