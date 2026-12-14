@@ -1,0 +1,5 @@
+# e5-small fine-tuned on Sujet-FR (kaggle/finetune_e5_sujet.py).
+run_name: dense-ft
+mode: dense
+model: artifacts/models/e5-small-sujet-ft
+report: true

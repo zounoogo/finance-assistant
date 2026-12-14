@@ -1,0 +1,8 @@
+# RRF of bm25 and dense, k = 60 over the top 100 of each.
+run_name: hybrid
+mode: hybrid
+revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3
+stemming:
+  en: true
+  fr: false
+report: true

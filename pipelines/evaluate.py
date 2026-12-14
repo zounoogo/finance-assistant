@@ -7,6 +7,7 @@ chosen; the test split is only used to report.
 """
 
 import argparse
+import hashlib
 import logging
 import sys
 from pathlib import Path
@@ -25,6 +26,7 @@ from fa.retrieval.bm25 import BM25Index, BM25Tokenizer
 from fa.retrieval.dense import DenseRetriever, build_index
 from fa.retrieval.embeddings import encode_corpus
 from fa.retrieval.encoder_st import STEncoder
+from fa.retrieval.hybrid import HybridRetriever
 from fa.settings import Settings
 
 log = logging.getLogger("evaluate")
@@ -46,6 +48,15 @@ def build_bm25(experiment: dict, settings: Settings, corpus: str, limit: int | N
     return BM25Index.load(folder), f"bm25s ({'stemmed' if stemming else 'no stemming'})"
 
 
+def model_id(model: str, revision: str | None) -> str:
+    """Identity of the weights, so that cached embeddings are not reused after they change."""
+    weights = Path(model) / "model.safetensors"
+    if weights.is_file():
+        with weights.open("rb") as handle:
+            revision = hashlib.file_digest(handle, "sha256").hexdigest()
+    return f"{model}@{revision}"
+
+
 def build_dense(experiment: dict, settings: Settings, corpus: str, limit: int | None):
     model = experiment.get("model", settings.encoder.model)
     revision = experiment.get("revision")
@@ -57,12 +68,19 @@ def build_dense(experiment: dict, settings: Settings, corpus: str, limit: int | 
     cache = settings.data_dir / "cache/dense" / name / corpus
     if limit is not None:
         cache = cache.with_name(f"{corpus}-limit{limit}")
-    embeddings = encode_corpus(texts, encoder.encode_passages, cache, f"{model}@{revision}")
+    embeddings = encode_corpus(texts, encoder.encode_passages, cache, model_id(model, revision))
     index = build_index(embeddings, settings.index_type)
     return DenseRetriever(encoder, index, doc_ids), model
 
 
-BUILDERS = {"bm25": build_bm25, "dense": build_dense}
+def build_hybrid(experiment: dict, settings: Settings, corpus: str, limit: int | None):
+    """RRF of the two, with the fixed k = 60 and 100 candidates of the spec (never tuned)."""
+    dense, model = build_dense(experiment, settings, corpus, limit)
+    sparse, _ = build_bm25(experiment, settings, corpus, limit)
+    return HybridRetriever(sparse, dense), model
+
+
+BUILDERS = {"bm25": build_bm25, "dense": build_dense, "hybrid": build_hybrid}
 
 
 def load_experiments(names: list[str] | None) -> list[dict]:
@@ -110,6 +128,8 @@ def main(argv: list[str] | None = None) -> int:
     settings = Settings(profile=args.profile)
     for experiment in load_experiments(args.experiment):
         for corpus in args.corpus or ["fiqa", "sujet"]:
+            if corpus not in experiment.get("corpora", [corpus]):
+                continue
             run_one(experiment, settings, corpus, args.split, args.limit)
     return 0
 

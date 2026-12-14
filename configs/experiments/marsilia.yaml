@@ -1,0 +1,7 @@
+# External reference on Sujet-FR only. Its model card documents no prefix.
+run_name: marsilia
+mode: dense
+model: sujet-ai/Marsilia-Embeddings-FR-Base
+revision: 88028a8039fcb5a319f879b6ed25c2e728c875af
+corpora: [sujet]
+report: true

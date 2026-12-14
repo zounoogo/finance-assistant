@@ -1,0 +1,7 @@
+run_name: hybrid-ft
+mode: hybrid
+model: artifacts/models/e5-small-sujet-ft
+stemming:
+  en: true
+  fr: false
+report: true
