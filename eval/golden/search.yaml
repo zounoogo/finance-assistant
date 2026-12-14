@@ -1,0 +1,19 @@
+queries:
+- query: Does modifying an order cancel the old one and submit a new one
+  corpus: fiqa
+  doc_id: '191240'
+- query: Buying a truck to write off on taxes
+  corpus: fiqa
+  doc_id: '338545'
+- query: Personal credit card for business expenses
+  corpus: fiqa
+  doc_id: '233751'
+- query: Quelle est la juste valeur des dérivés de couverture de change pour EDF au 31 décembre 2020 ?
+  corpus: sujet
+  doc_id: affe982dc0855253
+- query: Quelle part des bilans des banques françaises était représentée par les expositions au secteur de l'immobilier commercial à la fin de 2022 ?
+  corpus: sujet
+  doc_id: 326a11c94a0489ba
+- query: Quel est le rôle des organisations professionnelles du cinéma (ARP, BLIC, BLOC) dans la négociation des accords avec Canal+ ?
+  corpus: sujet
+  doc_id: 1a02f1acad90753f

@@ -1,0 +1,252 @@
+[
+  {
+    "corpus": "fiqa",
+    "qid": "7311",
+    "query": "Finance, Social Capital IPOA.U",
+    "expected": [
+      {
+        "doc_id": "323768",
+        "text": "\"(See also the question How many stocks I can exercise per stock warrant? and my comments there). Clearly, at the prices you quote, it does not seem sensible to exercise your warrants at the moment, since you can still by \"\"units\"\" (1 stock + 1/3 warrant) and bare stock at below the $11.50 it would cost you to exercise your warrant.  So when would exercising a warrant become \"\"a sensible thing to do\"\"? Obviously, if the price of the bare stock (which you say is currently $10.12) were to sufficie"
+      }
+    ],
+    "returned": [
+      {
+        "doc_id": "125355",
+        "text": "No, you trade the warrant and the warrant price of $11.50 for one stock. The warrant is a little like an option, but with a longer term. If you buy a IPOA.WS warrant then that warrant gives you the option to buy one share of class A stock at $11.50 at a future date.  If in the future, the stock is worth $20, then you make $20 - $11.50 -  per share.  If you buy one IPOA.U, then you get 1/3 of a warrant and 1 share of stock, the warrants will be useless unless you buy in groups of 3 for the IPOA.U"
+      },
+      {
+        "doc_id": "507841",
+        "text": "Thanks for that, it did help.   I think my issue is I don't work in finance itself, I'm a lawyer, and 'capital' generally has a very specific meaning in English company law, where it refers exclusively to shareholder capital.   I realise capital in finance terms includes both debt and equity investment."
+      },
+      {
+        "doc_id": "199746",
+        "text": "Taxes are part of the social contract. Deal with it. Or move to Somalia. Also, capital (aka, the rich) continues to capture more and more income and wealth, while labor stagnates. Interestingly, this correlates with our economic stagnation. Could be something to that."
+      }
+    ]
+  },
+  {
+    "corpus": "fiqa",
+    "qid": "4105",
+    "query": "As an investor what are side effects of Quantitative Easing in US and in EU?",
+    "expected": [
+      {
+        "doc_id": "166412",
+        "text": "\"Quantitative Easing Explained: http://www.npr.org/blogs/money/2010/10/07/130408926/quantitative-easing-explained The short of it is that you're right; the Fed (or another country's Central Bank) is basically creating a large amount of new money, which it then injects into the economy by buying government and institutional debt. This is, in fact, one of the main jobs of the central bank for a currency; to manage the money supply, which in most fiat systems involves slowly increasing the amount o"
+      }
+    ],
+    "returned": [
+      {
+        "doc_id": "345910",
+        "text": "The stock market in general likes monetary easing. With lower interest rates and easy cheap money freely available, companies can borrow at reduced cost thus improving profits. As profits increase share prices generally follow. So as John Benson said Quantitative Easing usually has a positive effect on stocks. The recent negativity in the stock markets was partly due to the possibility of QE ending and interest rates being raised in the future."
+      },
+      {
+        "doc_id": "558989",
+        "text": "Are there any books on the Federal Reserve that explains what it does without going into conspiracy theories?  I want a solid, in-depth book that explains it so that I can understand what is going on with Quantitative Easing, etc, without degenerating into some discussion about the Illuminatti."
+      },
+      {
+        "doc_id": "37954",
+        "text": "Different rates. What the BoE is conducting is known as Quantitative Easing, which is a form of monetary policy avalable to central banks whenever interest rates are already too close to zero or at zero (just like in the UK). In this case, the central banks hopes to influence longer-term rates, rather than just short-term rates. It is useful to remember that the rate central banks announce is a short-term rate used for interbank lending."
+      }
+    ]
+  },
+  {
+    "corpus": "fiqa",
+    "qid": "3149",
+    "query": "Tips for insurance coverage for one-man-teams",
+    "expected": [
+      {
+        "doc_id": "490223",
+        "text": "While the OP disses the health insurance coverage offered through his wife's employer as a complete rip-off, one advantage of such coverage is that, if set up right (by the employer), the premiums can be paid for through pre-tax dollars instead of post-tax dollars. On the other hand,  Health insurance premiums cannot be deducted on Schedule C by self-employed persons. So the self-employed person has to pay both the employer's share as well as the employee's share of Social Security and Medicare "
+      }
+    ],
+    "returned": [
+      {
+        "doc_id": "565614",
+        "text": "In all probability, having lower coverage levels will result in higher premiums. As my insurance agent explained to me, the higher your coverages, the lower the insurance company believes your risk to be - because you think about insurance smartly, you're less likely to make spurious claims. I have my coverages run at various levels every 18-24 months, and it is almost always true that higher coverages result in lower premiums. Also, there is no guarantee you'll still be employed by the same com"
+      },
+      {
+        "doc_id": "395812",
+        "text": "This is where an insurance agent is very useful. They will help you choose appropriate coverage, based on local rebuilding costs, the build quality of your house (higher quality or historic/semi-historic construction requires a different type of coverage), etc. They can also help advise you on things like the need for flood insurance, etc. Local rules can vary, and the local agent will know about them. For example, we found out that my home was in a semi-historic district, which requires using h"
+      },
+      {
+        "doc_id": "518949",
+        "text": "\"What you need will depend on a number of factors that aren't clear from the question. This coverage is simply called \"\"Vacant home insurance\"\", but not all companies are willing to offer this coverage. Unfortunately, in New York, insurers can also legally drop your standard homeowners' coverage if they become aware that your property has become vacant for 30 days or more. The Insurer's Concerns Typically, a \"\"standard\"\" homeowners policy will have an exclusion clause for vacant homes. The insur"
+      }
+    ]
+  },
+  {
+    "corpus": "fiqa",
+    "qid": "6467",
+    "query": "Advice on strategy for when to sell",
+    "expected": [
+      {
+        "doc_id": "453256",
+        "text": "I bought 1000 shares of a $10 stock. When it doubled, I sold half, no need to be greedy. I watched the shares split 2 for one, and sold as it doubled and doubled again. In the end, I had $50,000 in cash pulled out and still had 100 shares. The shares are now worth $84K since they split 7 for one and trade near $120.  Had I just kept the shares till now, no sales, I'd have 14,000 shares of Apple worth $1.68M dollars.  $130K for an initial $10,000 investment is nothing to complain about, but yes, "
+      }
+    ],
+    "returned": [
+      {
+        "doc_id": "83807",
+        "text": "\"You should establish a strategy -- eg a specific mix of investments/funds which has the long-term tradeofv of risk, returns, and diversification you want -- and stick to that strategy, rebalancing periodically to maintain your strategic ratios betwedn those investments.  Yes, that means you will somettimes sell things that have been doing well and buy others that have been doing less well -- but that's to be expected; it's exactly what happens when you \"\"buy low, sell high\"\".\""
+      },
+      {
+        "doc_id": "88813",
+        "text": "Buy low, sell high. I think a lot of people apply that advice wrongly. Instead of using this as advice about when to buy and when to sell, you should use it as advice about when not to buy and when not to sell. Don't buy when P/Es cannot support the current stock price. Don't sell when stocks have already fallen due to a market panic. Don't follow the herd or you will get trampled when they reverse direction in a panic.  If you are smart enough to sell ahead of the panics, more power to you, but"
+      },
+      {
+        "doc_id": "131127",
+        "text": "\"You asked for advice, so I'll offer it.  Trying to time the market is not a great strategy unless you're sitting in front of a Bloomberg terminal all the time. Another person answering your question suggests the use of index funds; he's likely to be right. Look up \"\"asset allocation.\"\"  What you want to do is decide that you want your portfolio to contain, for example: If one of your stock holdings goes up far enough that you're out of your target asset allocation ranges, sell some of it and bu"
+      }
+    ]
+  },
+  {
+    "corpus": "fiqa",
+    "qid": "5061",
+    "query": "What fiscal scrutiny can be expected from IRS in early retirement?",
+    "expected": [
+      {
+        "doc_id": "23747",
+        "text": "\"IRS Pub 554 states (click to read full IRS doc):  \"\"Do not file a federal income tax return if you do not meet the filing requirements and are not due a refund. ... If you are a U.S. citizen or resident alien, you must file a return if your gross income for the year was at least the amount shown on the appropriate line in Table 1-1 below. \"\" You may not have wage income, but you will probably have interest, dividend, capital gains, or proceeds from sale of a house (and there is a special note t"
+      }
+    ],
+    "returned": [
+      {
+        "doc_id": "449387",
+        "text": "Yes. But once you chose the method (on your first tax return), you cannot change it without the IRS approval. Similarly the fiscal year. For individuals, I can't think of any reason why would accrual basis be better than cash, or why would an individual use a fiscal year other than the calendar year."
+      },
+      {
+        "doc_id": "350692",
+        "text": "Yes, I think you will be able to withdraw from your 401(k) without penalty. Normally, you need to be age 59½ before you can withdraw without incurring a 10% penalty.  However, an exception to this rule is described in an IRS 401(k) Resource Guide: Exceptions. The 10% tax will not apply if distributions before age 59½ are made in any of the following circumstances: What this means is that if you leave the company that you have the 401(k) with in the calendar year that you turn 55 (or later), you "
+      },
+      {
+        "doc_id": "168530",
+        "text": "\"I spent some time searching, and couldn't find the answer written explicitly in IRS regulations.   What I did find was this chart from the irs showing that nonqualified distributions from a Roth 401k are pro-rated between contributions and earnings.  It is well documented that you can't withdraw any money early or tax free (even contributions) from a Roth 401k (\"\"Designated Roth Account\"\" in IRS parlance) that has made any money. source You can do a direct rollover from a \"\"Designated Roth Acco"
+      }
+    ]
+  },
+  {
+    "corpus": "sujet",
+    "qid": "test-00577",
+    "query": "Comment la Société Générale intègre-t-elle les offres ESG dans ses services ?",
+    "expected": [
+      {
+        "doc_id": "77fc0a2f56787ddb",
+        "text": "19 9 - Bilan financé, ratio crédits sur dépôts Le bilan financé est basé sur les états financiers du Groupe. Il est obtenu en deux étapes : - Une première étape visant à reclassifier les postes des états financiers selon des natures permettant une lecture plus économique du bilan. Principaux retraitements : Assurances : regroupement des montants comptables relevant des assurances dans un poste unique à l’actif et au passif . Crédits à la clientèle : incluent les encours de crédit avec les client"
+      }
+    ],
+    "returned": [
+      {
+        "doc_id": "d8070373f4af7839",
+        "text": "Nos relations durables et de confiance avec les clients, notre expertise de pointe, n otre capacité d’innovation unique, nos compétences ESG et nos franchises leader font partie de notre ADN et servent le cœur de notre objectif : créer de la valeur durable pour toutes nos parties prenantes. Le Groupe opère dans trois domaines d’activités complémentaires, intégrant des offres ESG pour l’ensemble de ses clients : • La Banque de détail en France, Banque Privée et Assurances avec la banque de détail"
+      },
+      {
+        "doc_id": "dfaaf065ba248d8c",
+        "text": "5 ESG Société Générale s’est fixé ce trimestre une nouvelle cible sur le secteur de l’aviation dans le cadre de ses travaux d’alignement qui s’inscrivent dans l’initiative Net Zero Banking Alliance (NZBA). Le Groupe vise une r éduction de 18% de l’intensité des émissions de carbone d’ici 2030 par rapport à 2019 (soit 775g CO2e/RTK en 2030 vs. 943g CO2e/ RTK en 2019), année de référence sélectionnée pour éliminer les effets de la crise du Covid sur l'industrie du transport aérien, en utilisant la"
+      },
+      {
+        "doc_id": "832adfb512c7affb",
+        "text": "SG SFH RAPPORT FINANCIER ANNUEL 2023 NIVEAU DE CONFIDENTIALITE │ 29 2.5.4 Risques op érationnels Les risques opérationnels sont définis comme le risque de pertes résultant d'une défaillance des processus, de s prestataires et des systèmes d’information ou d’événements extérieurs. Conformément à l’article L.513 -15 du Code monétaire et financier, la gestion ou le recouvrement des prêts, expositions, créances assimilées, titres et valeurs, des obligations ou des autres ressources prévues à l’artic"
+      }
+    ]
+  },
+  {
+    "corpus": "sujet",
+    "qid": "test-00581",
+    "query": "Dans combien de pays la Société Générale est-elle présente ?",
+    "expected": [
+      {
+        "doc_id": "77fc0a2f56787ddb",
+        "text": "19 9 - Bilan financé, ratio crédits sur dépôts Le bilan financé est basé sur les états financiers du Groupe. Il est obtenu en deux étapes : - Une première étape visant à reclassifier les postes des états financiers selon des natures permettant une lecture plus économique du bilan. Principaux retraitements : Assurances : regroupement des montants comptables relevant des assurances dans un poste unique à l’actif et au passif . Crédits à la clientèle : incluent les encours de crédit avec les client"
+      }
+    ],
+    "returned": [
+      {
+        "doc_id": "b10e9fd5f34c9543",
+        "text": "RAPPORT FINANCIER ANNUEL 2021 │ 20 • Risque s macro -économique , géopolitiq ue et de marché Société Générale SCF ayant fait le choix de limiter son activité au refinancement de portefeuilles de prêts ou d’expositions sur le secteur public et sur les collectivités territoriales octroyés par Société Générale, le contexte économique et financier mondial dans lequel évolue la Société pourrait avoir un impact sur son activité. En effet, les gisements éligibles disponibles dépendent notamment de la p"
+      },
+      {
+        "doc_id": "ed5c63f0ed35cee1",
+        "text": "RAPPORT FINANCIER ANNUEL 2021 │ 23 bénéficiant de crédit export éligible au cover pool , y compris le risque géopolitique et induit par des sanctions internationale s, est couvert par les Agen ces de crédit export , allemande et autrichienne en l’occurrence. Le défaut de s personnes publiques pourrait avoir un effet défavorable sur la capacité de la Société à rembourser les Obligations Foncières souscrites par les investisseurs. Il convient cependant de noter que l’ensemble des expositions sur d"
+      },
+      {
+        "doc_id": "18dbdce9a5f181c5",
+        "text": "RAPPORT FINANCIER ANNUEL 2021 │ 13 En termes de stratégie, Société Générale SCF a fait le choix stratégique de se spécialiser dans les émis sions souscrites par le Groupe offrant une source de liquidité contingente et un collatéral éligible au refinancement en Banque Centrale et permettant d’optimiser sa gestion ALM en adaptant la fréquence et la taille des émissions à celles du collatéral dis ponible. Elle peut néanmoins également opter pour le lancement d’émissions publiques ayant des caractér"
+      }
+    ]
+  },
+  {
+    "corpus": "sujet",
+    "qid": "test-00531",
+    "query": "**Analyse des résultats** : Quel est le Résultat net part du Groupe pour T1-24 2023 et comment cela se compare-t-il aux résultats des années précédentes ?",
+    "expected": [
+      {
+        "doc_id": "13db0686cd260832",
+        "text": "18 6 - Actif net et Actif net tangible L’Actif net et l’Actif net tangible sont définis dans la méthodologie, page 4 5 du Document d’enregistrement universel 202 4 du Groupe. Les éléments permettant de les déterminer sont présentés ci-après : Fin de période (en M EUR) T1-24 2023 2022 Capitaux propres part du Groupe 67 342 65 975 66 970 Titres super subordonnés (TSS) et Titres subordonnés à durée indéterminée (TSDI) (10 166) (9 095) (10 017) Intérêts à verser aux porteurs de TSS & TSDI, amortisse"
+      }
+    ],
+    "returned": [
+      {
+        "doc_id": "06d0b1681537a71e",
+        "text": "2 1. RÉSULTATS CONSOLIDÉS DU GROUPE En M EUR T1-24 T1-23 Variation Produit net bancaire 6 645 6 671 -0,4% -4,8%* Frais de gestion (4 980) (5 057) -1,5% -6,3%* Résultat brut d'exploitation 1 665 1 614 +3,2% +0,0%* Coût net du risque (400) (182) x 2,2 x 2,1* Résultat d'exploitation 1 265 1 432 -11,7% -15,1%* Gains ou pertes nets sur autres actifs (80) (17) n/s n/s Impôts sur les bénéfices (274) (328) -16,4% -12,2%* Résultat net 917 1 092 -16,0% -22,8%* Dont participations ne donnant pas le contrôl"
+      },
+      {
+        "doc_id": "cd034eefe5cb5191",
+        "text": "32/32 Résultats T1 -24 & T4 -23 : passage des données publiées aux indicateurs alternatifs de performance M€ Produit net bancaire Frais de gestion Coût du risque Gains ou pertes sur autres actifs Résultat avant impôt Résultat net - part du groupe Résultats T1 -24 publié 5 753 (4 151) (382) 0 1 233 875 Coûts de transformation et de restructuration Métiers / Hors métiers 1 (38) (37) (28) Cessions Métiers (1) (1) (1) Résultats T1 -24 hors éléments exceptionnels 5 752 (4 113) 382 1 1 272 904 M€ Prod"
+      },
+      {
+        "doc_id": "70ccf350f6733888",
+        "text": "8 4. BANQUE DE GRANDE CLIENTÈLE ET SOLUTIONS INVESTISSEURS En M EUR T1-24 T1-23 Variation Produit net bancaire 2 623 2 764 -5,1% -5,0%* Frais de gestion (1 757) (2 072) -15,2% -15,0%* Résultat brut d'exploitation 866 692 +25,1% +24,9%* Coût net du risque 19 (5) n/s n/s Résultat d'exploitation 885 687 +28,8% +28,4%* Résultat net part du Groupe 690 546 +26,4% +25,9%* RONE 18,6% 13,8% Coefficient d'exploitation 67,0% 75,0% Produit net bancaire La Banque de Grande Clientèle et Solutions Investisseur"
+      }
+    ]
+  },
+  {
+    "corpus": "sujet",
+    "qid": "test-00508",
+    "query": "Quelle est la variation en pourcentage des fonds propres alloués aux métiers de la Banque de Grande Clientèle et Solutions Investisseurs entre T1-23 et T1-24 ?",
+    "expected": [
+      {
+        "doc_id": "db076c02dd41a2e4",
+        "text": "Le RONE (Return on Normative Equity) détermine le rendement sur capitaux pr opres normatifs moyens alloués aux métiers du Groupe, selon les principes présentés en page 4 4 du Document d’enregistrement universel 202 4 de Société Générale. Le résultat net part du Groupe retenu pour le numérateur du ratio est le résultat net part du Gr oupe comptable ajusté des « intérêts versés et à verser aux porteurs de TSS & TSDI, amortissement des primes d’émission ». Pour le ROTE, le résultat est également re"
+      }
+    ],
+    "returned": [
+      {
+        "doc_id": "70ccf350f6733888",
+        "text": "8 4. BANQUE DE GRANDE CLIENTÈLE ET SOLUTIONS INVESTISSEURS En M EUR T1-24 T1-23 Variation Produit net bancaire 2 623 2 764 -5,1% -5,0%* Frais de gestion (1 757) (2 072) -15,2% -15,0%* Résultat brut d'exploitation 866 692 +25,1% +24,9%* Coût net du risque 19 (5) n/s n/s Résultat d'exploitation 885 687 +28,8% +28,4%* Résultat net part du Groupe 690 546 +26,4% +25,9%* RONE 18,6% 13,8% Coefficient d'exploitation 67,0% 75,0% Produit net bancaire La Banque de Grande Clientèle et Solutions Investisseur"
+      },
+      {
+        "doc_id": "e2ac8e29baf5236c",
+        "text": "14 8. ANNEXE 1 : DONNÉES CHIFFRÉE S RÉSULTAT NET PART DU GROUPE PAR MÉTIER En M EUR T1-24 T1-23 Variation Banque de détail en France, Banque Privée et Assurances 27 121 -77,7% Banque de Grande Clientèle et Solutions Investisseurs 690 546 +26,4% Banque de détail à l’international, Services de mobilité et leasing 272 476 -42,9% Total Métier 989 1 143 -13,5% Hors Pôles (309) (275) -12,4% Groupe 680 868 -21,7% PRINCIPAUX ÉLÉMENTS EXCEPTIONNELS En M EUR T1-24 T1-23 Frais de gestion - Total éléments e"
+      },
+      {
+        "doc_id": "3895254cd59c50d2",
+        "text": "9 Le métier Global Transaction & Payment Services a réalisé une très bonne performance par rapport à l’an dernier avec des revenus en hausse de +7,8%, portés par une forte d ynamique commerciale et des conditions de marché qui restent favorables . Frais de gestion Les frais de gestion ressortent à 1 757 millions d’euros sur le trimestre dont environ 150 millions d’euros de charges de transformation . Ils sont en forte baisse de -15,2% par rapport au T1-23 du fait notamment de la fin de la contri"
+      }
+    ]
+  },
+  {
+    "corpus": "sujet",
+    "qid": "test-00937",
+    "query": "Quel est le montant des revenus du métier Wealth Management et quel est le pourcentage de croissance par rapport à l'année précédente ?",
+    "expected": [
+      {
+        "doc_id": "23c506e82dc62132",
+        "text": "15 À 883 millions d’euros, les frais de gestion sont en baisse de 0,1%, maitrisés avec des investissements sur des projets ciblés. L’effet de ciseaux est positif (+0,9 point) et fortement positif hors l’impact conjoncturel lié aux métiers Real Estate et Principal Investments (+3,9 points). Le résultat brut d’exploitation progresse de +2,2% pour s’établir à 537 millions d’euros . À 573 millions d’euros, le résultat avant impôt est en baisse de 3,2% (+5,6% hors la contribution des métiers Real Est"
+      }
+    ],
+    "returned": [
+      {
+        "doc_id": "06bef4414b86be1d",
+        "text": "20 RESULTATS AU 31 DECEMBRE 2023 INVESTMENT & PROTECTION SERVICES (IPS) Sur l’ensemble de l’année 2023 , IPS, acteur de référence dans la protection, l’épargne et l’investissement responsable , continue de déployer son plan et poursuit ses initiatives stratégiques. Les résultats du métier Assurance progressent , portés par les activités de Protection et une contribution des partenariats en hausse . Wealth Management enregistre une forte croissance des revenus et une bonne collecte nette (+ 17,1 "
+      },
+      {
+        "doc_id": "20f80b14a298592a",
+        "text": "14 Les frais de gestion28, à 185 millions d’euros, augmentent de 7,9%, en lien avec la stratégie de développement des métiers. Le résultat brut d’exploitation28 s’établit à 72 millions d’euros (+1,3% par rapport au premier trimestre 2023). Le coût du risque28 s’établit à 24 millions d’euros (23 millions d’euros au premier trimestre 2023). Le résultat avant impôt29 des Nouveaux Métiers Digitaux et de Personal Investors après attribution d’un ti ers du résultat de la Banque Privée en Allemagne au "
+      },
+      {
+        "doc_id": "827ce4fdfea251c7",
+        "text": "22 RESULTATS AU 31 DECEMBRE 2023 Le résultat avant impôt de la Gestion Institutionnelle et Privée s’élève ainsi à 765 millions d’euros, en retrait de 35,8%. Il se compare à une base élevée en 2022 qui enregistrait l’effet des plus-values de cession liées à une cession en Wealth Management et une création de joint- venture du métier Asset Management. Au quatrième trimestre 2023 , à 858 millions d’euros, les revenus de la Gestion Institutionnelle et Privée sont en recul de 16,6% mais progressent h"
+      }
+    ]
+  }
+]
