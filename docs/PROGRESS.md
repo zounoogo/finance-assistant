@@ -30,7 +30,7 @@ mais leurs résultats de test manquent. Prochaine étape : **évaluer 1.4 (dense
 - [x] 1.1 Préparer les données
 - [x] 1.2 Module d'évaluation
 - [x] 1.3 Baseline BM25
-- [ ] 1.4 Dense (profil local)
+- [x] 1.4 Dense (profil local) (`617e489` ; encodage complet sur CPU : environ 2 h pour FiQA à 8,3 passages/s)
 - [ ] 1.5 Hybride RRF
 - [ ] 1.6 Référence externe (Sujet-FR)
 - [x] 1.7 Fine-tuning (préparation, exécuté sur Kaggle) (`141bae5`)
@@ -90,6 +90,11 @@ Détails et limites : [`data_card.md`](data_card.md).
 ### BM25 (`eval/results/local__*__bm25.json`, test)
 
 Voir le tableau du README. Stemming choisi sur validation : [`decisions/0004-bm25-stemming.md`](decisions/0004-bm25-stemming.md).
+
+### Dense e5-small (`eval/results/local__*__dense.json`, test)
+
+Voir le tableau du README. Sur Sujet-FR, le modèle de base est très en dessous de BM25.
+La validation Sujet locale (nDCG@10 0.4301) reproduit la valeur de base mesurée sur Kaggle.
 
 ### Fine-tuning (`artifacts/models/e5-small-sujet-ft/val_metrics.json`, hors Git)
 

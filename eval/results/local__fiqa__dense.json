@@ -1,0 +1,27 @@
+{
+  "run_name": "dense",
+  "profile": "local",
+  "corpus": "fiqa",
+  "split": "test",
+  "mode": "dense",
+  "model": "intfloat/multilingual-e5-small",
+  "metrics": {
+    "ndcg@10": 0.33297548327575666,
+    "recall@10": 0.3911721551767847,
+    "recall@100": 0.6577766283784799,
+    "mrr@10": 0.40857828728199097
+  },
+  "latency": {
+    "p50_ms": 47.72315002628602,
+    "p95_ms": 54.82816501462366,
+    "queries": 200,
+    "k": 10
+  },
+  "peak_rss_mib": 1090.25,
+  "n_queries": 648,
+  "limit": null,
+  "artifacts_version": null,
+  "git_sha": "ba457c69199b935d6a6c91ec74a72a63d553db9f",
+  "git_dirty": false,
+  "timestamp": "2026-12-14T12:54:24+00:00"
+}
