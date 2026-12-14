@@ -1,0 +1,73 @@
+"""Search over the built corpora, with the latency of every stage."""
+
+import time
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from typing import Literal
+
+from fa.retrieval.bm25 import BM25Index
+from fa.retrieval.dense import DenseRetriever
+from fa.retrieval.hybrid import CANDIDATES, RRF_K, rrf_fuse
+from fa.retrieval.store import PassageStore
+
+Mode = Literal["bm25", "dense", "hybrid"]
+
+
+@dataclass
+class CorpusResources:
+    bm25: BM25Index
+    dense: DenseRetriever
+    store: PassageStore
+
+
+@dataclass(frozen=True)
+class Hit:
+    rank: int
+    doc_id: str
+    score: float
+    text: str
+
+
+@dataclass(frozen=True)
+class SearchResult:
+    hits: list[Hit]
+    latency_ms: dict[str, float]
+
+
+def _timed[T](latency: dict[str, float], stage: str, call: Callable[[], T]) -> T:
+    start = time.perf_counter()
+    value = call()
+    latency[stage] = (time.perf_counter() - start) * 1000
+    return value
+
+
+class SearchService:
+    def __init__(
+        self,
+        corpora: Mapping[str, CorpusResources],
+        rrf_k: int = RRF_K,
+        candidates: int = CANDIDATES,
+    ) -> None:
+        self.corpora = dict(corpora)
+        self.rrf_k = rrf_k
+        self.candidates = candidates
+
+    def search(self, q: str, corpus: str, mode: Mode, k: int) -> SearchResult:
+        resources = self.corpora[corpus]
+        latency: dict[str, float] = {}
+        depth = self.candidates if mode == "hybrid" else k
+        rankings = []
+        if mode in ("bm25", "hybrid"):
+            rankings.append(_timed(latency, "bm25", lambda: resources.bm25.search(q, depth)))
+        if mode in ("dense", "hybrid"):
+            dense = resources.dense
+            vector = _timed(latency, "encode", lambda: dense.encoder.encode_queries([q])[0])
+            rankings.append(_timed(latency, "dense", lambda: dense.search_vector(vector, depth)))
+        if mode == "hybrid":
+            ranking = _timed(latency, "fusion", lambda: rrf_fuse(rankings, self.rrf_k))[:k]
+        else:
+            ranking = rankings[0][:k]
+        texts = _timed(latency, "texts", lambda: resources.store.texts([d for d, _ in ranking]))
+        latency["total"] = sum(latency.values())
+        hits = [Hit(i, d, score, texts[d]) for i, (d, score) in enumerate(ranking, start=1)]
+        return SearchResult(hits, latency)
