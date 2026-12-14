@@ -12,16 +12,16 @@
     "mrr@10": 0.48282425459844813
   },
   "latency": {
-    "p50_ms": 111.35824999655597,
-    "p95_ms": 180.046549992403,
+    "p50_ms": 80.5922000145074,
+    "p95_ms": 101.69377000420354,
     "queries": 200,
     "k": 10
   },
-  "peak_rss_mib": 1865.9921875,
+  "peak_rss_mib": 1115.04296875,
   "n_queries": 1209,
   "limit": null,
   "artifacts_version": null,
-  "git_sha": "a9042abe45072a9078206c8f8ade514635e05515",
+  "git_sha": "f8dcf213b4e9ee6903d2afd6bc24cc163396144a",
   "git_dirty": false,
-  "timestamp": "2026-12-14T15:42:11+00:00"
+  "timestamp": "2026-12-14T15:47:13+00:00"
 }

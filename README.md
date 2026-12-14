@@ -70,7 +70,7 @@ Generated from `eval/results/*.json` by `uv run poe report`. Do not edit by hand
 | sujet | local | dense-ft | dense | artifacts/models/e5-small-sujet-ft | 0.5631 | 0.7750 | 0.9603 | 0.4957 | 35.8 | 48.1 | 1298 |
 | sujet | local | hybrid | hybrid | intfloat/multilingual-e5-small | 0.5729 | 0.7742 | 0.9777 | 0.5091 | 34.2 | 50.6 | 1597 |
 | sujet | local | hybrid-ft | hybrid | artifacts/models/e5-small-sujet-ft | 0.6746 | 0.8784 | 0.9892 | 0.6096 | 36.2 | 55.3 | 1866 |
-| sujet | local | marsilia | dense | sujet-ai/Marsilia-Embeddings-FR-Base | 0.5563 | 0.7874 | 0.9760 | 0.4828 | 111.4 | 180.0 | 1866 |
+| sujet | local | marsilia | dense | sujet-ai/Marsilia-Embeddings-FR-Base | 0.5563 | 0.7874 | 0.9760 | 0.4828 | 80.6 | 101.7 | 1115 |
 <!-- RESULTS:END -->
 
 ## Roadmap
