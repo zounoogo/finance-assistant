@@ -19,5 +19,6 @@ eval
 docs
 notebooks
 pipelines
-artifacts/_release
+artifacts/models
+artifacts/serve/_release
 **/*.part

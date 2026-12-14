@@ -87,11 +87,11 @@ lint = { sequence = ["ruff check .", "ruff format --check ."], default_item_type
 format = { sequence = ["ruff format .", "ruff check --fix ."], default_item_type = "cmd", help = "Auto-fix lint and format" }
 test = { cmd = "pytest -m \"not ml and not slow and not network\"", help = "Fast tests (no torch, no network)" }
 data = { cmd = "python pipelines/prepare_data.py", help = "Download, prepare and freeze datasets (data/processed, DVC)" }
-artifacts = { script = "fa._stub:not_implemented('artifacts')", help = "Build indexes, ONNX model and SQLite (step 1.9)" }
+artifacts = { cmd = "python -m pipelines.build_artifacts", help = "Build the served indexes and passage stores" }
 eval = { cmd = "python pipelines/evaluate.py", help = "Evaluate an experiment: poe eval -- --experiment bm25" }
 report = { cmd = "python pipelines/report.py", help = "Regenerate the README results table from eval/results" }
 gate = { cmd = "python pipelines/gate.py", help = "Compare demo results to eval/baseline.json (skips until it exists)" }
-serve = { cmd = "uvicorn --factory fa.api.main:create_app --host 127.0.0.1 --port 10000 --no-access-log", help = "Run the API locally on http://127.0.0.1:10000" }
+serve = { cmd = "uvicorn --factory fa.api.main:create_app --host 127.0.0.1 --port 10000 --no-access-log", env = { PROFILE = "demo" }, help = "Run the API locally on http://127.0.0.1:10000" }
 docker-build = { cmd = "docker build -f docker/Dockerfile -t finance-assistant:local .", help = "Build the runtime image (ARTIFACTS_SOURCE=release)" }
 docker-test = { cmd = "python pipelines/docker_test.py", help = "Build + run the image at 512 MB / 0.1 CPU, smoke test, report" }
 smoke = { cmd = "python -m fa.smoke", help = "Smoke test a running API: poe smoke --base-url URL" }

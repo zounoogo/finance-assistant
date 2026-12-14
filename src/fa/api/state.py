@@ -25,6 +25,7 @@ class ArtifactState:
     status: Status = "loading"
     reason: str | None = "loading artifacts"
     info: dict[str, Any] = field(default_factory=dict)
+    service: Any = None
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def set(self, status: Status, reason: str | None, info: dict[str, Any] | None = None) -> None:
@@ -32,6 +33,7 @@ class ArtifactState:
             self.status, self.reason = status, reason
             if info is not None:
                 self.info = info
+                self.service = info.pop("service", None)
 
     def snapshot(self) -> tuple[Status, str | None, dict[str, Any]]:
         with self._lock:
@@ -51,14 +53,21 @@ def load_artifacts(settings: Settings) -> dict[str, Any]:
     """Check that every locked artifact is on disk and return what /version reports.
 
     Hashes are checked when the Docker image is built (``python -m fa.artifacts download``), not at
-    startup, which would be slow on 0.1 CPU. Loading the indexes and the encoder in memory is added
-    with the search endpoint (step 1.10).
+    startup, which would be slow on 0.1 CPU.
     """
     lock = read_lock(settings.artifacts_lock)
     missing = [f.path for f in lock.files if not (settings.artifacts_dir / f.path).is_file()]
     if missing:
         raise FileNotFoundError(f"missing artifacts in {settings.artifacts_dir}: {missing}")
     return {"version": lock.version, "files": {f.name: f.sha256 for f in lock.files}}
+
+
+def load_runtime(settings: Settings) -> dict[str, Any]:
+    """The default loader: the artifact check, then the indexes and the encoder in memory."""
+    info = load_artifacts(settings)
+    from fa.retrieval.loading import load_service
+
+    return info | {"service": load_service(settings)}
 
 
 def run_loader(state: ArtifactState, loader: Loader, settings: Settings) -> None:

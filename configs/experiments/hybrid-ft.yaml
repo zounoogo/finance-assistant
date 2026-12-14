@@ -5,3 +5,4 @@ stemming:
   en: true
   fr: false
 report: true
+profiles: [local]
