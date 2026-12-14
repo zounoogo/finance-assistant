@@ -27,6 +27,6 @@ def load_service(settings: Settings) -> SearchService:
     for corpus in settings.corpora:
         store = PassageStore(root / corpus / STORE_FILE)
         dense = DenseRetriever(encoder, load_index(root / corpus / DENSE_FILE), store.doc_ids())
-        bm25 = BM25Index.load(root / corpus / BM25_DIR)
+        bm25 = BM25Index.load(root / corpus / BM25_DIR, mmap=True)
         corpora[corpus] = CorpusResources(bm25, dense, store)
     return SearchService(corpora, settings.rrf_k, settings.top_k_candidates)

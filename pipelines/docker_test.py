@@ -95,7 +95,25 @@ def memory_report() -> dict[str, Any]:
     peak = docker("exec", CONTAINER, "cat", "/sys/fs/cgroup/memory.peak", check=False)
     if peak.returncode == 0 and peak.stdout.strip().isdigit():
         report["mem_peak_mib"] = round(int(peak.stdout) / 1024**2, 1)
+    status = docker("exec", CONTAINER, "cat", "/proc/1/status", check=False).stdout
+    for key, name in (("VmRSS", "rss_mib"), ("RssAnon", "rss_anon_mib")):
+        if match := re.search(rf"{key}:\s+(\d+) kB", status):
+            report[name] = round(int(match.group(1)) / 1024, 1)
     return report
+
+
+def search_latency(base_url: str) -> dict[str, Any]:
+    """One hybrid query per corpus, as served under the CPU limit."""
+    latency = {}
+    for corpus, query in (
+        ("fiqa", "How are dividends taxed?"),
+        ("sujet", "Quel est le résultat net ?"),
+    ):
+        response = httpx.get(
+            f"{base_url}/v1/search", params={"q": query, "corpus": corpus}, timeout=60
+        )
+        latency[corpus] = response.raise_for_status().json()["latency_ms"]
+    return latency
 
 
 def run_test(args: argparse.Namespace, report: dict[str, Any]) -> None:
@@ -139,6 +157,8 @@ def run_test(args: argparse.Namespace, report: dict[str, Any]) -> None:
     if not report["smoke_ok"]:
         raise AssertionError("smoke test failed")
 
+    if not no_artifacts:
+        report["search_latency_ms"] = search_latency(base_url)
     report.update(memory_report())
     state = json.loads(docker("inspect", "--format", "{{json .State}}", CONTAINER).stdout)
     report["oom_killed"] = state["OOMKilled"]
