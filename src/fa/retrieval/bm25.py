@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import bm25s
+import numpy as np
 import Stemmer
 
 _STOPWORDS = {"en": "english", "fr": "french"}
@@ -58,13 +59,17 @@ class BM25Index:
         tokenizer = BM25Tokenizer(**json.loads((folder / _TOKENIZER).read_text(encoding="utf-8")))
         return cls(model, doc_ids, tokenizer)
 
-    def search(self, query: str, k: int) -> list[tuple[str, float]]:
-        """Top `k` documents with a positive score (a query with no known term returns nothing)."""
+    def search(self, query: str, k: int, mask: np.ndarray | None = None) -> list[tuple[str, float]]:
+        """Top `k` documents with a positive score (a query with no known term returns nothing).
+
+        `mask` (one boolean per row, True = allowed) removes the other rows before ranking.
+        """
         tokens = [t for t in self.tokenizer([query])[0] if t in self._model.vocab_dict]
         if not tokens:
             return []
+        weights = None if mask is None else mask.astype(np.float32)
         rows, scores = self._model.retrieve(
-            [tokens], k=min(k, len(self.doc_ids)), show_progress=False
+            [tokens], k=min(k, len(self.doc_ids)), show_progress=False, weight_mask=weights
         )
         return [
             (self.doc_ids[int(row)], float(score))
