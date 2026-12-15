@@ -1,0 +1,6 @@
+# Multilingual cross-encoder (en + fr). License apache-2.0 per the model card (read in step 2.5).
+name: mmarco
+model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
+revision: 1427fd652930e4ba29e8149678df786c240d8825
+max_length: 512
+corpora: [financebench, qonto, sujet]
