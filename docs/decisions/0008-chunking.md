@@ -69,6 +69,16 @@ imparfait. Les deux variantes sont comparées sur dev plutôt que présumées.
   dépenses d'investissement d'Intel). Ces deux questions restent des cas sans réponse valides, mais plus
   difficiles (les passages cités existent, la réponse non).
 
-## 5. Choix de la variante (à compléter après 2.4)
+## 5. Choix de la variante
 Critère écrit avant de voir les chiffres, sur dev uniquement : la variante au plus haut `PageHit@5`
 en mode hybride, corpus complet ; si l'écart est inférieur à 2 points, la variante plain (plus simple).
+
+### Résultat (2.4, dev, 50 questions ; `eval/results/p2__financebench__*__hybrid__full__dev.json`)
+`PageHit@5`, hybride, corpus complet : **plain 0.220, table 0.320** (écart 10.0 points, au-dessus des
+2 points du critère). **Variante retenue : `table`.** Le tableau complet (3 modes, 2 portées) est dans le
+README (bloc P2). Réserves : 50 questions, une question vaut 2 points, donc l'écart de 10 points
+représente 5 questions ; en corpus complet le dense seul fait 0.420 avec `table`, plus que l'hybride (0.320),
+et le critère ne regardait que l'hybride : je ne change pas de critère après coup, mais le reranker (2.5)
+et la fusion RRF non réglée (k = 60) restent des pistes pour la suite. Qonto : 169 réponses sur 310
+dépassent 2 000 caractères, donc l'encodeur dense en tronque une partie à 512 tokens ; BM25 voit tout le
+texte.

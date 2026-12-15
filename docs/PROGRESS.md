@@ -3,7 +3,7 @@
 Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.3 faites, 2.4 suivante.
+**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.4 faites, 2.5 suivante.
 
 ## Phase 0 : mise en place
 
@@ -60,7 +60,7 @@ Branche `p2-rag`. Plan des étapes 2.0 à 2.5 validé ; écarts avec la spec : v
 - [x] 2.1 Étendre la configuration (champs `corpora`, `reranker`, `llm`, `generation` ; `LLM_MODEL` devient `LLM__MODEL`)
 - [x] 2.2 Données (FinanceBench, Qonto, sans réponse ; paraphrases `qonto-para` après le CHECKPOINT A)
 - [x] 2.3 Ingestion des PDF et chunking (choix de la variante : 2.4)
-- [ ] 2.4 Recherche sur les nouveaux corpus
+- [x] 2.4 Recherche sur les nouveaux corpus (variante retenue : `table`)
 - [ ] 2.5 Reranker
 - [ ] 2.6 Client LLM durci
 - [ ] 2.7 Pipeline RAG
@@ -146,6 +146,12 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
 - Noms absents de `unanswerable.yaml` vérifiés : Tesla, ExxonMobil, Fortuneo, Shine absents ; Goldman Sachs et Intel cités
   comme tiers seulement, jamais avec la mesure demandée.
 - Les pages extraites sont en cache dans `data/` : `poe ingest-pdfs -- --skip-extract` ne refait que le découpage.
+
+### 2.4 : recherche sur dev (`eval/results/p2__*.json`, tableaux dans le README)
+- Chunking retenu : `table` (`PageHit@5` hybride corpus complet 0.320 contre 0.220 pour plain ; critère écrit avant, voir 0008).
+- Qonto dev, hybride : nDCG@10 0.8025 ; Sujet val, hybride : 0.6076 (BM25 0.7146, dense 0.4301).
+- Débit d'encodage dense local : environ 7 passages/s sur les chunks de FinanceBench (~280 tokens), tâche de fond, rien envoyé à Kaggle.
+- Correction en route : la tâche `eval-retrieval` ne pouvait pas importer `pipelines` (lancée en script) ; elle passe par `python -m`.
 
 ## Mesures
 

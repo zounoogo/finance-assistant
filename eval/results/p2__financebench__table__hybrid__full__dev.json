@@ -1,0 +1,39 @@
+{
+  "suite": "p2",
+  "run_name": "hybrid",
+  "profile": "local",
+  "corpus": "financebench",
+  "variant": "table",
+  "mode": "hybrid",
+  "scope": "full",
+  "split": "dev",
+  "reranker": null,
+  "metrics": {
+    "page_hit@1": 0.12,
+    "page_recall@1": 0.12,
+    "doc_hit@1": 0.54,
+    "page_hit@3": 0.24,
+    "page_recall@3": 0.21,
+    "doc_hit@3": 0.7,
+    "page_hit@5": 0.32,
+    "page_recall@5": 0.27,
+    "doc_hit@5": 0.8,
+    "page_hit@10": 0.42,
+    "page_recall@10": 0.36,
+    "doc_hit@10": 0.9,
+    "page_hit@20": 0.54,
+    "page_recall@20": 0.47,
+    "doc_hit@20": 0.94
+  },
+  "latency": {
+    "p50_ms": 83.14770003198646,
+    "p95_ms": 122.52034001867287,
+    "queries": 50
+  },
+  "peak_rss_mib": 1904.5859375,
+  "n_queries": 50,
+  "limit": null,
+  "git_sha": "e7e255e2dc173e651eb7dcc1dcdaf82a1d117991",
+  "git_dirty": true,
+  "timestamp": "2026-12-15T15:00:10+00:00"
+}

@@ -1,0 +1,28 @@
+{
+  "suite": "p2",
+  "run_name": "hybrid",
+  "profile": "local",
+  "corpus": "sujet",
+  "variant": null,
+  "mode": "hybrid",
+  "scope": "-",
+  "split": "val",
+  "reranker": null,
+  "metrics": {
+    "ndcg@10": 0.6075707875172128,
+    "recall@10": 0.7709219858156028,
+    "recall@100": 0.9695035460992908,
+    "mrr@10": 0.5554531126871557
+  },
+  "latency": {
+    "p50_ms": 37.157999991904944,
+    "p95_ms": 54.84586498350836,
+    "queries": 1410
+  },
+  "peak_rss_mib": 1305.74609375,
+  "n_queries": 1410,
+  "limit": null,
+  "git_sha": "e7e255e2dc173e651eb7dcc1dcdaf82a1d117991",
+  "git_dirty": true,
+  "timestamp": "2026-12-15T10:17:38+00:00"
+}
