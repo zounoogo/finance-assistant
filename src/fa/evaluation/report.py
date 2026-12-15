@@ -37,6 +37,8 @@ def load_results(results_dir: Path) -> list[dict[str, Any]]:
             isinstance(data, dict)
             and {"run_name", "profile", "corpus", "split", "metrics"} <= data.keys()
         ):
+            if data.get("suite") == "p2":  # P2 results have their own tables (report_p2.py)
+                continue
             if data["split"] == "test" and data.get("limit") is None:
                 results.append(data)
     return sorted(results, key=lambda r: (r["corpus"], r["profile"], r["run_name"]))
