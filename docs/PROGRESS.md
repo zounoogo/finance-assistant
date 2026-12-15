@@ -3,7 +3,7 @@
 Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 et 2.1 faites, 2.2 suivante.
+**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.2 faites, 2.3 suivante.
 
 ## Phase 0 : mise en place
 
@@ -58,7 +58,7 @@ Branche `p2-rag`. Plan des étapes 2.0 à 2.5 validé ; écarts avec la spec : v
 
 - [x] 2.0 Vérifier le point de départ
 - [x] 2.1 Étendre la configuration (champs `corpora`, `reranker`, `llm`, `generation` ; `LLM_MODEL` devient `LLM__MODEL`)
-- [ ] 2.2 Données (FinanceBench, Qonto, sans réponse ; paraphrases `qonto-para` après le CHECKPOINT A)
+- [x] 2.2 Données (FinanceBench, Qonto, sans réponse ; paraphrases `qonto-para` après le CHECKPOINT A)
 - [ ] 2.3 Ingestion des PDF et chunking
 - [ ] 2.4 Recherche sur les nouveaux corpus
 - [ ] 2.5 Reranker
@@ -101,6 +101,29 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
 - Les 10 questions « document retiré » viennent du split dev.
 - Les JSON de résultats P2 portent `"suite": "p2"`, pour ne pas casser le tableau et le gate de v0.1.
 - Les chunks ne sont pas publiables avant validation de la licence (bloquant pour 2.11 et le CHECKPOINT B).
+
+### 2.2 : données (`manifest_p2.json`, 2026-12-15)
+
+| Mesure | FinanceBench | Qonto (fr) |
+|---|---:|---:|
+| Questions / entrées | 150 (84 documents) | 310 |
+| Dev / test | 50 / 100 | 93 / 217 |
+| Éléments de preuve | 189 (35 questions en ont 2 ou 3) | – |
+| PDF | 84 présents, 165 519 500 octets, 0 indisponible | – |
+| Réponses de plus de 2 000 caractères | – | 169 (médiane 2 217, max 9 970) |
+
+- **Liens morts** : 13 PDF sur 84 n'ont pas pu être pris sur `doc_link` (404, 401, hôte introuvable, ou réponse qui n'est pas un PDF).
+  Tous ont été récupérés dans la copie officielle `patronus-ai/financebench` (commit épinglé `cc39aeb…`, indiquée par la fiche du dataset).
+  Aucune question n'est donc exclue ; liste dans le manifeste.
+- **Faux positif corrigé** : la vérification « taille = content-length » rejetait des PDF servis en gzip (5 PDF AMD et JPMorgan
+  basculés à tort sur GitHub). Elle est désactivée quand `content-encoding` est présent ; ces 5 fichiers ont été retéléchargés
+  (4 reviennent à `doc_link`, `AMD_2015_10K` reste sur GitHub : son `doc_link` ne sert pas un PDF).
+- **Qonto** : le fichier est en UTF-8 (l'affichage « � » venait de la console, pas des données). Pas de colonne identifiant
+  ni de titre : split par `sha1(url)`, et on n'indexe que la réponse.
+- **Sans réponse** : 8 / 6 / 6 au lieu de 10 / 5 / 5, voir [`decisions/0012-unanswerable-set.md`](decisions/0012-unanswerable-set.md).
+  La règle de sélection (dev seulement) n'en donne que 8.
+- `data/processed.dvc` mis à jour (`dvc add`, aucun `dvc push`).
+- Reste : `qonto-para` (après le CHECKPOINT A), relecture des 20 questions par le propriétaire.
 
 ## Mesures
 

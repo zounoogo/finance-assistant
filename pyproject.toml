@@ -87,6 +87,7 @@ lint = { sequence = ["ruff check .", "ruff format --check ."], default_item_type
 format = { sequence = ["ruff format .", "ruff check --fix ."], default_item_type = "cmd", help = "Auto-fix lint and format" }
 test = { cmd = "pytest -m \"not ml and not slow and not network\"", help = "Fast tests (no torch, no network)" }
 data = { cmd = "python pipelines/prepare_data.py", help = "Download, prepare and freeze datasets (data/processed, DVC)" }
+data-p2 = { cmd = "python pipelines/prepare_p2_data.py", help = "Prepare the P2 datasets (FinanceBench, Qonto) and download the PDFs" }
 artifacts = { cmd = "python -m pipelines.build_artifacts", help = "Build the served indexes and passage stores" }
 eval = { cmd = "python pipelines/evaluate.py", help = "Evaluate an experiment: poe eval -- --experiment bm25" }
 report = { cmd = "python pipelines/report.py", help = "Regenerate the README results table from eval/results" }
