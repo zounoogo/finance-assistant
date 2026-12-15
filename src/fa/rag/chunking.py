@@ -168,6 +168,19 @@ def chunk_table(
     return ["\n".join([header, *head, *lines]) for lines in chunks]
 
 
+def table_fits(
+    table: Table, header: str, count: Count, max_tokens: int = MAX_TABLE_TOKENS, title: str = ""
+) -> bool:
+    """False when one row alone overflows a chunk (a cell that holds a whole column or a paragraph):
+    grouping by rows cannot cut it, so the caller keeps its text as plain windows instead."""
+    header = f"{header}\n{title}" if title else header
+    head = [_markdown_row(table[0]), _separator(len(table[0]))]
+    fixed = count(header) + count("\n".join(head))
+    return all(count(_markdown_row(row)) + fixed <= max_tokens for row in table[1:]) and (
+        count(_markdown_row(table[0])) + fixed <= max_tokens
+    )
+
+
 # --- page ----------------------------------------------------------------------------------------
 
 TITLE_LINES = 5
@@ -202,7 +215,11 @@ def chunk_page(page: PageContent, header: str, variant: str, count: Count) -> li
         raise ValueError(f"unknown chunking variant {variant!r}")
     chunks = [("text", t) for t in chunk_plain(page.body, header, count)]
     for table in page.tables:
-        chunks += [("table", t) for t in chunk_table(table, header, count, title=page.title)]
+        if table and table_fits(table, header, count, title=page.title):
+            chunks += [("table", t) for t in chunk_table(table, header, count, title=page.title)]
+        else:  # a row too big to be cut: the text of the table is kept as plain windows
+            flat = "\n".join(" ".join(cell for cell in row if cell) for row in table)
+            chunks += [("text", t) for t in chunk_plain(flat, header, count)]
     return chunks
 
 

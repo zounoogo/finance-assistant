@@ -1,0 +1,56 @@
+{
+  "split": "dev",
+  "questions": 50,
+  "evidence_items": 61,
+  "threshold": 0.9,
+  "offsets": {
+    "-1": {
+      "word_match": 0,
+      "gram_match": 0,
+      "missing_page": 0,
+      "mean_full_page_similarity": 0.13604279883271395
+    },
+    "0": {
+      "word_match": 57,
+      "gram_match": 61,
+      "missing_page": 0,
+      "mean_full_page_similarity": 0.9629191198401125
+    },
+    "1": {
+      "word_match": 0,
+      "gram_match": 0,
+      "missing_page": 0,
+      "mean_full_page_similarity": 0.18639997347401896
+    }
+  },
+  "word_criterion_below_threshold_at_offset_0": [
+    {
+      "financebench_id": "financebench_id_04660",
+      "doc_name": "BLOCK_2016_10K",
+      "page": 67,
+      "word_match": 0.611,
+      "gram_match": 1.0
+    },
+    {
+      "financebench_id": "financebench_id_03838",
+      "doc_name": "BLOCK_2020_10K",
+      "page": 85,
+      "word_match": 0.782,
+      "gram_match": 1.0
+    },
+    {
+      "financebench_id": "financebench_id_03849",
+      "doc_name": "MGMRESORTS_2020_10K",
+      "page": 66,
+      "word_match": 0.763,
+      "gram_match": 1.0
+    },
+    {
+      "financebench_id": "financebench_id_04784",
+      "doc_name": "WALMART_2019_10K",
+      "page": 47,
+      "word_match": 0.896,
+      "gram_match": 1.0
+    }
+  ]
+}

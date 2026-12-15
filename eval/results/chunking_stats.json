@@ -1,0 +1,16 @@
+{
+  "plain": {
+    "chunks": 45487,
+    "table_chunks": 0,
+    "tokens_median": 279,
+    "tokens_max": 292,
+    "over_512_tokens": 0
+  },
+  "table": {
+    "chunks": 51983,
+    "table_chunks": 11852,
+    "tokens_median": 279,
+    "tokens_max": 400,
+    "over_512_tokens": 0
+  }
+}

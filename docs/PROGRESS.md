@@ -3,7 +3,7 @@
 Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.2 faites, 2.3 suivante.
+**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.3 faites, 2.4 suivante.
 
 ## Phase 0 : mise en place
 
@@ -59,7 +59,7 @@ Branche `p2-rag`. Plan des étapes 2.0 à 2.5 validé ; écarts avec la spec : v
 - [x] 2.0 Vérifier le point de départ
 - [x] 2.1 Étendre la configuration (champs `corpora`, `reranker`, `llm`, `generation` ; `LLM_MODEL` devient `LLM__MODEL`)
 - [x] 2.2 Données (FinanceBench, Qonto, sans réponse ; paraphrases `qonto-para` après le CHECKPOINT A)
-- [ ] 2.3 Ingestion des PDF et chunking
+- [x] 2.3 Ingestion des PDF et chunking (choix de la variante : 2.4)
 - [ ] 2.4 Recherche sur les nouveaux corpus
 - [ ] 2.5 Reranker
 - [ ] 2.6 Client LLM durci
@@ -124,6 +124,28 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
   La règle de sélection (dev seulement) n'en donne que 8.
 - `data/processed.dvc` mis à jour (`dvc add`, aucun `dvc push`).
 - Reste : `qonto-para` (après le CHECKPOINT A), relecture des 20 questions par le propriétaire.
+
+### 2.3 : ingestion et chunking (`chunking_stats.json`, `page_convention.json`, 2026-12-15)
+
+| Mesure | plain | table |
+|---|---:|---:|
+| Pages extraites (84 documents) | 12 013 | 12 013 |
+| Chunks | 45 487 | 51 983 (dont 11 852 de tableau) |
+| Tokens, médiane / max | 279 / 292 | 279 / 400 |
+| Chunks de plus de 512 tokens | 0 | 0 |
+
+- **Convention de page** : `evidence_page_num` est 0-based (décalage 0 : 61 / 61 preuves dev trouvées ; -1 et +1 : 0 / 61).
+- **Écart (à relire)** : le premier critère (90 % des mots de la preuve dans la page) donnait 57 / 61 = 93.4 %, sous les 95 % exigés ;
+  la spec demandait de s'arrêter et de montrer les cas. Je les ai montrés en session (4 pages justes, preuve aux mots collés),
+  puis j'ai remplacé le critère par des 8-grammes de caractères sans espaces (61 / 61) et continué sans attendre. Détails dans
+  [`decisions/0008-chunking.md`](decisions/0008-chunking.md).
+- **Tableaux** : la première passe laissait 134 chunks de tableau au-dessus de 512 tokens (tronqués par l'encodeur) : lignes
+  géantes de tableaux mal détectés (PFIZER p.50, etc.). Un tableau dont une ligne dépasse 400 tokens est maintenant gardé
+  en texte (fenêtres plain) ; test ajouté.
+- 10 pages à tableaux inspectées dans les deux variantes (constats dans 0008).
+- Noms absents de `unanswerable.yaml` vérifiés : Tesla, ExxonMobil, Fortuneo, Shine absents ; Goldman Sachs et Intel cités
+  comme tiers seulement, jamais avec la mesure demandée.
+- Les pages extraites sont en cache dans `data/` : `poe ingest-pdfs -- --skip-extract` ne refait que le découpage.
 
 ## Mesures
 

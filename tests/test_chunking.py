@@ -173,6 +173,16 @@ def test_chunk_page_variants() -> None:
         chunk_page(page, HEADER, "other", count)
 
 
+def test_table_with_a_row_too_big_to_cut_becomes_plain_windows() -> None:
+    giant = " ".join(f"g{i}" for i in range(900))  # a cell that holds a whole column
+    table = [["label", "value"], [giant, "1"], ["other", "2"]]
+    page = PageContent(text="x", body="", tables=[table], title="")
+    chunks = chunk_page(page, HEADER, "table", count)
+    assert {kind for kind, _ in chunks} == {"text"}
+    assert all(count(text) <= 300 for _, text in chunks)
+    assert "g899" in " ".join(text for _, text in chunks)  # nothing is lost
+
+
 def test_page_title_skips_table_of_contents() -> None:
     body = "Table of Contents\n3M Company\nConsolidated Statement of Cash Flows\nYears ended\nmore"
     assert page_title(body) == "3M Company Consolidated Statement of Cash Flows Years ended more"
