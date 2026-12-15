@@ -6,6 +6,11 @@ corpora:
     language: en
   sujet:
     language: fr
+  financebench:
+    language: en
+    chunking: plain  # provisional: the variant is chosen on dev in step 2.4 (decision 0008)
+  qonto:
+    language: fr
 encoder:
   type: st
   model: intfloat/multilingual-e5-small
@@ -16,3 +21,19 @@ top_k_candidates: 100
 rate_limit: 30/minute
 log_level: INFO
 port: 10000
+# Reranker: provisional, compared on dev in step 2.5 (decision 0009).
+reranker:
+  type: st
+  model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
+  top_n_in: 50
+  top_k_out: 5
+# LLM: the model name comes from the environment (LLM__MODEL), never from this file.
+# rpm and daily_budget are provisional: they are set from the real project quotas at checkpoint A.
+llm:
+  backend: ollama
+  rpm: 5
+  daily_budget: 100
+  timeout_s: 60
+generation:
+  k_context: 5
+  max_context_chars: 12000

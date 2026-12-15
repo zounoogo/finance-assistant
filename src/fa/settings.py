@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -23,7 +23,7 @@ from pydantic_settings import (
 )
 
 Profile = Literal["local", "demo"]
-CorpusName = Literal["fiqa", "sujet"]
+CorpusName = Literal["fiqa", "sujet", "financebench", "qonto"]
 
 PROFILES: tuple[str, ...] = ("local", "demo")
 DEFAULT_PROFILE = "local"
@@ -34,6 +34,10 @@ class CorpusConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     language: Literal["en", "fr"]
+    rerank: bool = Field(default=True, description="Apply the reranker on this corpus")
+    chunking: Literal["plain", "table"] | None = Field(
+        default=None, description="Chunking variant of the PDF corpora (financebench only)"
+    )
 
 
 class EncoderConfig(BaseModel):
@@ -42,6 +46,50 @@ class EncoderConfig(BaseModel):
     type: Literal["st", "onnx"]
     model: str = Field(description="Hugging Face model id (st) or model directory (onnx)")
     max_length: int = Field(default=512, gt=0)
+
+
+class RerankerConfig(BaseModel):
+    """Cross-encoder applied to the hybrid top ``top_n_in``; ``top_k_out`` passages are kept.
+
+    ``model`` is a Hugging Face id (type ``st``) or a directory relative to ``artifacts_dir``
+    (type ``onnx``).
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["none", "st", "onnx"] = "none"
+    model: str | None = None
+    top_n_in: int = Field(default=50, gt=0)
+    top_k_out: int = Field(default=5, gt=0)
+
+    @model_validator(mode="after")
+    def _check(self) -> "RerankerConfig":
+        if self.top_k_out > self.top_n_in:
+            raise ValueError(
+                f"top_k_out ({self.top_k_out}) must not exceed top_n_in ({self.top_n_in})"
+            )
+        if self.type != "none" and not self.model:
+            raise ValueError(f"reranker type {self.type!r} needs a model")
+        return self
+
+
+class LLMConfig(BaseModel):
+    """LLM backend. The model has no default and is read from the environment (LLM__MODEL)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    backend: Literal["ollama", "gemini", "fake"] = "ollama"
+    model: str | None = None
+    rpm: int = Field(default=5, gt=0, description="Requests per minute, shared by the process")
+    daily_budget: int = Field(default=100, gt=0, description="Calls per day before BudgetExceeded")
+    timeout_s: float = Field(default=60.0, gt=0)
+
+
+class GenerationConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    k_context: int = Field(default=5, gt=0, le=8)
+    max_context_chars: int = Field(default=12000, gt=0)
 
 
 class Settings(BaseSettings):
@@ -65,10 +113,11 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     port: int = Field(default=10000, gt=0, lt=65536)
 
-    # LLM client (used from P2 on). The model has no default: it must be chosen explicitly.
-    llm_backend: Literal["ollama", "gemini", "fake"] = "ollama"
-    llm_model: str | None = None
-    llm_timeout_s: float = Field(default=60.0, gt=0)
+    reranker: RerankerConfig = Field(default_factory=RerankerConfig)
+    generation: GenerationConfig = Field(default_factory=GenerationConfig)
+
+    # LLM client (P2): backend, model, rate and budget live in `llm`; the rest is plumbing.
+    llm: LLMConfig = Field(default_factory=LLMConfig)
     llm_max_retries: int = Field(default=3, ge=0)
     llm_cache_path: Path | None = Path("data/cache/llm.sqlite")
     ollama_url: str = "http://localhost:11434"

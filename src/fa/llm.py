@@ -157,17 +157,16 @@ class LLMClient:
 
 
 def build_backend(settings: Settings) -> Backend:
-    if settings.llm_backend == "fake":
-        return FakeBackend(model=settings.llm_model or "fake-model")
-    if not settings.llm_model:
-        raise LLMError(f"LLM_MODEL must be set for the {settings.llm_backend!r} backend")
-    if settings.llm_backend == "ollama":
-        return OllamaBackend(settings.llm_model, settings.ollama_url, settings.llm_timeout_s)
+    llm = settings.llm
+    if llm.backend == "fake":
+        return FakeBackend(model=llm.model or "fake-model")
+    if not llm.model:
+        raise LLMError(f"LLM__MODEL must be set for the {llm.backend!r} backend")
+    if llm.backend == "ollama":
+        return OllamaBackend(llm.model, settings.ollama_url, llm.timeout_s)
     if settings.gemini_api_key is None:
         raise LLMError("GEMINI_API_KEY must be set for the 'gemini' backend")
-    return GeminiBackend(
-        settings.llm_model, settings.gemini_api_key.get_secret_value(), settings.llm_timeout_s
-    )
+    return GeminiBackend(llm.model, settings.gemini_api_key.get_secret_value(), llm.timeout_s)
 
 
 def client_from_settings(settings: Settings) -> LLMClient:

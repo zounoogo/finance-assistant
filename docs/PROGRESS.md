@@ -3,7 +3,7 @@
 Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étape 2.0 faite, 2.1 suivante.
+**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 et 2.1 faites, 2.2 suivante.
 
 ## Phase 0 : mise en place
 
@@ -57,7 +57,7 @@ Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.m
 Branche `p2-rag`. Plan des étapes 2.0 à 2.5 validé ; écarts avec la spec : voir les notes ci-dessous.
 
 - [x] 2.0 Vérifier le point de départ
-- [ ] 2.1 Étendre la configuration
+- [x] 2.1 Étendre la configuration (champs `corpora`, `reranker`, `llm`, `generation` ; `LLM_MODEL` devient `LLM__MODEL`)
 - [ ] 2.2 Données (FinanceBench, Qonto, sans réponse ; paraphrases `qonto-para` après le CHECKPOINT A)
 - [ ] 2.3 Ingestion des PDF et chunking
 - [ ] 2.4 Recherche sur les nouveaux corpus

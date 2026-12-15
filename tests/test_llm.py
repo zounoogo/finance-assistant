@@ -163,19 +163,21 @@ def test_gemini_error_mapping(code: int, transient: bool) -> None:
 # --- backend selection from settings ----------------------------------------------------------
 
 
-def _settings(**overrides) -> Settings:
-    return Settings(profile="local", llm_cache_path=None, **overrides)
+def _settings(backend: str, model: str | None = None, **overrides) -> Settings:
+    return Settings(
+        profile="local", llm_cache_path=None, llm={"backend": backend, "model": model}, **overrides
+    )
 
 
 def test_build_fake_backend() -> None:
-    assert isinstance(build_backend(_settings(llm_backend="fake")), FakeBackend)
+    assert isinstance(build_backend(_settings("fake")), FakeBackend)
 
 
 def test_model_is_required_for_real_backends() -> None:
-    with pytest.raises(LLMError, match="LLM_MODEL"):
-        build_backend(_settings(llm_backend="ollama", llm_model=None))
+    with pytest.raises(LLMError, match="LLM__MODEL"):
+        build_backend(_settings("ollama", None))
 
 
 def test_gemini_requires_api_key() -> None:
     with pytest.raises(LLMError, match="GEMINI_API_KEY"):
-        build_backend(_settings(llm_backend="gemini", llm_model="m", gemini_api_key=None))
+        build_backend(_settings("gemini", "m", gemini_api_key=None))

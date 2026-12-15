@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- LLM settings are now one nested block (`llm.backend`, `llm.model`, `llm.rpm`, `llm.daily_budget`,
+  `llm.timeout_s`). The environment variables `LLM_BACKEND`, `LLM_MODEL` and `LLM_TIMEOUT_S` become
+  `LLM__BACKEND`, `LLM__MODEL` and `LLM__TIMEOUT_S`.
+
+### Added
+
+- Profile fields for P2: corpora `financebench` and `qonto`, `reranker`, `llm`, `generation`.
+
 ## [0.1.0]
 
 ### Added

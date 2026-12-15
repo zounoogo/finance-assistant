@@ -17,3 +17,15 @@ top_k_candidates: 100
 rate_limit: 30/minute
 log_level: INFO
 port: 10000
+# P2 provisional values. The corpora stay fiqa and sujet until the P2 artifacts exist (step 2.11),
+# and the reranker is decided there from memory and CPU measurements (decision 0009).
+reranker:
+  type: none
+llm:
+  backend: gemini
+  rpm: 5
+  daily_budget: 100
+  timeout_s: 30
+generation:
+  k_context: 5
+  max_context_chars: 12000
