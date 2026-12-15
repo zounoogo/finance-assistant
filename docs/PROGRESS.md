@@ -1,10 +1,9 @@
-# Avancement : Phase 0 + P1 (v0.1)
+# Avancement : Phase 0, P1 (v0.1) et P2 (v0.2)
 
-Spec : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
+Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : 1.8, 1.10, 1.11 et le README de 1.12 sont faits. 1.9 attend une décision :
-la mémoire dépasse le budget de 450 Mo. Ensuite : CHECKPOINT HUMAIN C.
+**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étape 2.0 faite, 2.1 suivante.
 
 ## Phase 0 : mise en place
 
@@ -52,6 +51,56 @@ la mémoire dépasse le budget de 450 Mo. Ensuite : CHECKPOINT HUMAIN C.
 - [x] La CI est verte, y compris le contrôle des seuils de qualité.
 - [x] Aucun choix (modèle, k de RRF, seuils) n'a été fait en regardant un split test.
 - [x] PROGRESS.md, CHANGELOG et les décisions sont à jour.
+
+## P2 : RAG avec citations (v0.2)
+
+Branche `p2-rag`. Plan des étapes 2.0 à 2.5 validé ; écarts avec la spec : voir les notes ci-dessous.
+
+- [x] 2.0 Vérifier le point de départ
+- [ ] 2.1 Étendre la configuration
+- [ ] 2.2 Données (FinanceBench, Qonto, sans réponse ; paraphrases `qonto-para` après le CHECKPOINT A)
+- [ ] 2.3 Ingestion des PDF et chunking
+- [ ] 2.4 Recherche sur les nouveaux corpus
+- [ ] 2.5 Reranker
+- [ ] 2.6 Client LLM durci
+- [ ] 2.7 Pipeline RAG
+- [ ] CHECKPOINT HUMAIN A : clé Gemini, quotas, étiquettes du juge
+- [ ] 2.8 Juge LLM et calibration
+- [ ] 2.9 Évaluation de la génération
+- [ ] 2.10 Analyse d'erreurs
+- [ ] 2.11 Profil demo et mémoire
+- [ ] 2.12 API `/v1/ask`, mode dégradé, page de démo
+- [ ] 2.13 Test post-déploiement, seuils, CI
+- [ ] 2.14 README et release
+- [ ] CHECKPOINT HUMAIN B : publication
+
+### 2.0 : point de départ (vérifié le 2026-12-15)
+
+- Tag `v0.1.0` = `d405212`. CI verte sur `main` (commit `74511a6`).
+- Service Render : `/version` renvoie `d405212…` (le sha du tag), `/ready` renvoie `ready`, artefacts `0.1.0`.
+- `poe lint` et `poe test` verts sur `p2-rag` avant tout changement (152 tests passés, 4 désélectionnés).
+
+**Budget mémoire de P2** (source : `eval/results/docker_test.json`, mode avec artefacts v0.1, 512 Mo / 0,1 CPU) :
+
+| Mesure | Valeur |
+|---|---|
+| RSS du serveur | 344.3 MiB (dont anonyme : 283.6 MiB) |
+| `docker stats` | 287.8 MiB |
+| Pic cgroup (`memory.peak`) | 317.4 MiB |
+| Budget visé (spec) | 450 MiB |
+| **Marge restante** | **450 − 344.3 = 105.7 MiB** |
+
+Cette marge doit couvrir les corpus financebench et qonto, et le reranker. Le fichier enregistre `git_sha` `8b1c0cf`,
+antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dépôt : le RSS sera re-mesuré en 2.11.
+
+### Écarts avec la spec P2 (décidés au plan)
+
+- Décisions numérotées **0008 chunking, 0009 reranker, 0010 llm-backend, 0011 licenses** : 0004 à 0007 existent déjà (P1).
+- P2 écrit `data/processed/manifest_p2.json` : `manifest.json` est réécrit en entier par `poe data` (P1).
+- Split FinanceBench exactement 50 dev / 100 test, par rang de `sha1(financebench_id)`.
+- Les 10 questions « document retiré » viennent du split dev.
+- Les JSON de résultats P2 portent `"suite": "p2"`, pour ne pas casser le tableau et le gate de v0.1.
+- Les chunks ne sont pas publiables avant validation de la licence (bloquant pour 2.11 et le CHECKPOINT B).
 
 ## Mesures
 
