@@ -1,0 +1,38 @@
+{
+  "suite": "p2",
+  "run_name": "hybrid+mmarco-n20",
+  "profile": "local",
+  "corpus": "qonto",
+  "variant": null,
+  "mode": "hybrid",
+  "scope": "-",
+  "split": "dev",
+  "reranker": {
+    "name": "mmarco",
+    "model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+    "top_n_in": 20,
+    "top_k_out": 5,
+    "rerank_p50_ms": 6129.694200004451,
+    "rerank_p95_ms": 7304.224600002635,
+    "pairs": 2790,
+    "truncated_pairs": 1580
+  },
+  "metrics": {
+    "ndcg@10": 0.7855423545222976,
+    "recall@10": 0.8709677419354839,
+    "recall@100": 0.989247311827957,
+    "mrr@10": 0.7567204301075269
+  },
+  "latency": {
+    "p50_ms": 6174.233500030823,
+    "p95_ms": 7363.02426001057,
+    "queries": 93
+  },
+  "peak_rss_mib": 1385.62109375,
+  "n_queries": 93,
+  "limit": null,
+  "git_sha": "06e3891365c051794e9b2813968b595f6c19639c",
+  "git_dirty": true,
+  "timestamp": "2026-12-15T15:49:46+00:00"
+}

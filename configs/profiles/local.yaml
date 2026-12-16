@@ -4,13 +4,16 @@ data_dir: data
 corpora:
   fiqa:
     language: en
+    rerank: false  # not evaluated with a reranker
   sujet:
     language: fr
+    rerank: false  # no gain on validation (decision 0009)
   financebench:
     language: en
-    chunking: plain  # provisional: the variant is chosen on dev in step 2.4 (decision 0008)
+    chunking: table  # chosen on dev (decision 0008)
   qonto:
     language: fr
+    rerank: false  # no gain on dev (decision 0009)
 encoder:
   type: st
   model: intfloat/multilingual-e5-small
@@ -21,11 +24,11 @@ top_k_candidates: 100
 rate_limit: 30/minute
 log_level: INFO
 port: 10000
-# Reranker: provisional, compared on dev in step 2.5 (decision 0009).
+# Reranker: chosen on dev (decision 0009).
 reranker:
   type: st
   model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
-  top_n_in: 50
+  top_n_in: 20
   top_k_out: 5
 # LLM: the model name comes from the environment (LLM__MODEL), never from this file.
 # rpm and daily_budget are provisional: they are set from the real project quotas at checkpoint A.

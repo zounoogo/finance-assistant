@@ -114,9 +114,9 @@ def test_unknown_yaml_key_fails(monkeypatch: pytest.MonkeyPatch, tmp_path: Path)
 def test_local_profile_p2_fields() -> None:
     settings = Settings(profile="local")
     assert settings.corpora["financebench"].language == "en"
-    assert settings.corpora["financebench"].chunking == "plain"
+    assert settings.corpora["financebench"].chunking == "table"
     assert settings.corpora["qonto"].language == "fr"
-    assert settings.corpora["qonto"].rerank is True
+    assert settings.corpora["qonto"].rerank is False
     assert settings.corpora["fiqa"].chunking is None
     assert settings.reranker.type == "st"
     assert settings.reranker.model
@@ -155,8 +155,8 @@ def test_env_beats_dotenv_for_nested_llm_fields(
 
 
 def test_init_kwargs_beat_env_for_reranker(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("RERANKER__TOP_N_IN", "20")
-    assert Settings(profile="local").reranker.top_n_in == 20
+    monkeypatch.setenv("RERANKER__TOP_N_IN", "30")
+    assert Settings(profile="local").reranker.top_n_in == 30
     explicit = Settings(profile="local", reranker={"type": "none", "top_n_in": 10})
     assert explicit.reranker.top_n_in == 10
     assert explicit.reranker.type == "none"

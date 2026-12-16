@@ -3,7 +3,7 @@
 Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.4 faites, 2.5 suivante.
+**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.5 faites, 2.6 suivante (hors du plan validé).
 
 ## Phase 0 : mise en place
 
@@ -61,7 +61,7 @@ Branche `p2-rag`. Plan des étapes 2.0 à 2.5 validé ; écarts avec la spec : v
 - [x] 2.2 Données (FinanceBench, Qonto, sans réponse ; paraphrases `qonto-para` après le CHECKPOINT A)
 - [x] 2.3 Ingestion des PDF et chunking (choix de la variante : 2.4)
 - [x] 2.4 Recherche sur les nouveaux corpus (variante retenue : `table`)
-- [ ] 2.5 Reranker
+- [x] 2.5 Reranker (FinanceBench : mmarco, `top_n_in` 20 ; Qonto et Sujet : aucun)
 - [ ] 2.6 Client LLM durci
 - [ ] 2.7 Pipeline RAG
 - [ ] CHECKPOINT HUMAIN A : clé Gemini, quotas, étiquettes du juge
@@ -152,6 +152,12 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
 - Qonto dev, hybride : nDCG@10 0.8025 ; Sujet val, hybride : 0.6076 (BM25 0.7146, dense 0.4301).
 - Débit d'encodage dense local : environ 7 passages/s sur les chunks de FinanceBench (~280 tokens), tâche de fond, rien envoyé à Kaggle.
 - Correction en route : la tâche `eval-retrieval` ne pouvait pas importer `pipelines` (lancée en script) ; elle passe par `python -m`.
+
+### 2.5 : reranker sur dev (détail et latences dans [`decisions/0009-reranker.md`](decisions/0009-reranker.md))
+- FinanceBench, corpus complet : `PageHit@5` 0.320 sans reranker, 0.400 avec mmarco (`top_n_in` 20), p95 du rerank 7 178 ms sur cette machine.
+- **Le reranker dégrade le mode « document donné »** (0.500 sans, 0.400 avec) : à trancher en 2.7 / 2.9.
+- Qonto et Sujet : aucune configuration ne dépasse l'hybride (nDCG@10) ; beaucoup de paires tronquées à 512 tokens.
+- Demo (0.1 CPU) : reranker très probablement coupé ; décision en 2.11 après mesure dans le conteneur.
 
 ## Mesures
 
