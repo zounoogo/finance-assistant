@@ -19,7 +19,7 @@ import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import httpx
 from pydantic import BaseModel, ValidationError
@@ -33,7 +33,7 @@ from fa.llm_limits import (
     RateLimiter,
     limiter_for,
 )
-from fa.settings import Settings, get_settings
+from fa.settings import LLMConfig, Settings, get_settings
 
 __all__ = [
     "BudgetExceeded",
@@ -45,6 +45,8 @@ __all__ = [
     "OllamaBackend",
     "RateLimited",
     "Reply",
+    "Role",
+    "ServerRateLimited",
     "Structured",
     "TransientLLMError",
     "build_backend",
@@ -57,11 +59,21 @@ logger = logging.getLogger(__name__)
 
 Schema = type[BaseModel]
 JITTER = 0.5  # the backoff delay is stretched by a random 0-50 %
+MIN_429_DELAY_S = 20.0  # without advice from the service: three retries then cover a minute
+_RETRY_DELAY = re.compile(r"retryDelay\W+(\d+(?:\.\d+)?)s")
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
 
 
 class TransientLLMError(LLMError):
     """Retryable failure: timeout, connection error, HTTP 429 or 5xx."""
+
+
+class ServerRateLimited(TransientLLMError):
+    """HTTP 429 on a per-minute quota; `retry_after` is the delay the service asked for."""
+
+    def __init__(self, message: str, retry_after: float | None = None) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
 
 
 def _is_transient_status(code: int) -> bool:
@@ -189,6 +201,22 @@ class GeminiBackend:
     def _redact(self, text: str) -> str:
         return text.replace(self._api_key, "***")
 
+    def count_tokens(self, text: str) -> int:
+        """Size of `text` for this model; does not use the generation quota."""
+        return self._client.models.count_tokens(model=self.model, contents=text).total_tokens
+
+    def _api_error(self, exc: Any) -> LLMError:
+        error = self._redact(f"gemini HTTP {exc.code}: {exc.message}")
+        if not _is_transient_status(exc.code):
+            return LLMError(error)
+        if exc.code != 429:
+            return TransientLLMError(error)
+        details = str(getattr(exc, "details", ""))
+        if "PerDay" in details:  # the quotaId of the daily quota: retrying is pointless
+            return BudgetExceeded(f"daily quota of {self.model} reached ({error})")
+        advice = _RETRY_DELAY.search(details)
+        return ServerRateLimited(error, float(advice[1]) if advice else None)
+
     def complete(
         self, prompt: str, system: str | None, params: dict[str, Any], schema: Schema | None = None
     ) -> Reply:
@@ -200,9 +228,8 @@ class GeminiBackend:
                 model=self.model, contents=prompt, config=config
             )
         except self._errors.APIError as exc:
-            error = self._redact(f"gemini HTTP {exc.code}: {exc.message}")
-            kind = TransientLLMError if _is_transient_status(exc.code) else LLMError
-            raise kind(error) from None  # no chain: the SDK error may carry request details
+            # `from None`: the SDK error may carry request details.
+            raise self._api_error(exc) from None
         except (httpx.TimeoutException, httpx.TransportError) as exc:
             raise TransientLLMError(self._redact(f"gemini unreachable: {exc!r}")) from None
         if response.text is None:
@@ -220,6 +247,11 @@ def _parse[Model: BaseModel](text: str, schema: type[Model]) -> Model | None:
         return schema.model_validate_json(_FENCE.sub("", text.strip()))
     except ValidationError:
         return None
+
+
+def _estimate_tokens(prompt: str, system: str | None) -> int:
+    """A high guess (3 characters per token), replaced by the reported count after the call."""
+    return (len(prompt) + len(system or "")) // 3 + 1
 
 
 def _meta(completion: Completion) -> dict[str, Any]:
@@ -339,40 +371,49 @@ class LLMClient:
     ) -> Completion:
         wait = self.wait if wait is None else wait
         retries = self.max_retries if wait else 0
+        tokens = _estimate_tokens(prompt, system)
         for attempt in range(retries + 1):
-            self._reserve(wait)
+            slot = self._reserve(wait, tokens)
             start = time.perf_counter()
             try:
                 reply = self.backend.complete(prompt, system, params, schema)
             except TransientLLMError as exc:
                 if attempt == retries:
                     raise
-                delay = self.backoff_base_s * 2**attempt * (1 + JITTER * self._rand())
+                delay = self.backoff_base_s * 2**attempt
+                if isinstance(exc, ServerRateLimited):
+                    delay = max(delay, exc.retry_after or MIN_429_DELAY_S)
+                delay *= 1 + JITTER * self._rand()
                 logger.warning(
                     "LLM attempt %d failed (%s), retry in %.1fs", attempt + 1, exc, delay
                 )
                 self._sleep(delay)
                 continue
             latency = (time.perf_counter() - start) * 1000
+            if slot is not None and reply.input_tokens is not None:
+                self.limiter.settle(slot, reply.input_tokens)
             return Completion(reply.text, reply.input_tokens, reply.output_tokens, latency, 1)
         raise AssertionError("unreachable")
 
-    def _reserve(self, wait: bool) -> None:
+    def _reserve(self, wait: bool, tokens: int) -> list[float] | None:
         """One slot of the daily budget and of the minute, for every attempt (retries included)."""
         if self.budget is not None:
             self.budget.ensure_available()  # do not wait a minute to then refuse
-        if self.limiter is not None:
-            self.limiter.acquire(wait)
+        slot = None if self.limiter is None else self.limiter.acquire(wait, tokens)
         if self.budget is not None:
             self.budget.consume()
+        return slot
 
 
-def build_backend(settings: Settings) -> Backend:
-    llm = settings.llm
+Role = Literal["llm", "judge", "judge_fallback"]
+
+
+def build_backend(settings: Settings, role: Role = "llm") -> Backend:
+    llm: LLMConfig = getattr(settings, role)
     if llm.backend == "fake":
         return FakeBackend(model=llm.model or "fake-model")
     if not llm.model:
-        raise LLMError(f"LLM__MODEL must be set for the {llm.backend!r} backend")
+        raise LLMError(f"{role.upper()}__MODEL must be set for the {llm.backend!r} backend")
     if llm.backend == "ollama":
         return OllamaBackend(llm.model, settings.ollama_url, llm.timeout_s)
     if settings.gemini_api_key is None:
@@ -380,13 +421,16 @@ def build_backend(settings: Settings) -> Backend:
     return GeminiBackend(llm.model, settings.gemini_api_key.get_secret_value(), llm.timeout_s)
 
 
-def client_from_settings(settings: Settings, wait: bool = True) -> LLMClient:
-    backend = build_backend(settings)
+def client_from_settings(settings: Settings, wait: bool = True, role: Role = "llm") -> LLMClient:
+    config: LLMConfig = getattr(settings, role)
+    if role != "llm" and config.model is not None and config.model == settings.llm.model:
+        raise LLMError("the judge must be another model than the generator")
+    backend = build_backend(settings, role)
     path = settings.llm_cache_path
     limiter = budget = None
     if backend.name != "fake":
-        limiter = limiter_for(backend.name, backend.model, settings.llm.rpm)
-        budget = DailyBudget(settings.llm.daily_budget, backend.model, path)
+        limiter = limiter_for(backend.name, backend.model, config.rpm, config.tpm)
+        budget = DailyBudget(config.daily_budget, backend.model, path)
     return LLMClient(
         backend,
         cache=LLMCache(path) if path else None,

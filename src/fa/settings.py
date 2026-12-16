@@ -77,13 +77,18 @@ class RerankerConfig(BaseModel):
 
 
 class LLMConfig(BaseModel):
-    """LLM backend. The model has no default and is read from the environment (LLM__MODEL)."""
+    """One LLM role (generator, judge, fallback judge) with the quotas of its model.
+
+    The model has no default and is read from the environment (LLM__MODEL, JUDGE__MODEL,
+    JUDGE_FALLBACK__MODEL).
+    """
 
     model_config = ConfigDict(extra="forbid")
 
     backend: Literal["ollama", "gemini", "fake"] = "ollama"
     model: str | None = None
     rpm: int = Field(default=5, gt=0, description="Requests per minute, shared by the process")
+    tpm: int | None = Field(default=None, gt=0, description="Input tokens per minute")
     daily_budget: int = Field(default=100, gt=0, description="Calls per day before BudgetExceeded")
     timeout_s: float = Field(default=60.0, gt=0)
 
@@ -119,8 +124,10 @@ class Settings(BaseSettings):
     reranker: RerankerConfig = Field(default_factory=RerankerConfig)
     generation: GenerationConfig = Field(default_factory=GenerationConfig)
 
-    # LLM client (P2): backend, model, rate and budget live in `llm`; the rest is plumbing.
+    # LLM client (P2): `llm` generates, `judge` grades; backend, model and quotas live there.
     llm: LLMConfig = Field(default_factory=LLMConfig)
+    judge: LLMConfig = Field(default_factory=lambda: LLMConfig(backend="gemini"))
+    judge_fallback: LLMConfig = Field(default_factory=lambda: LLMConfig(backend="gemini"))
     llm_max_retries: int = Field(default=3, ge=0)
     llm_cache_path: Path | None = Path("data/cache/llm.sqlite")
     ollama_url: str = "http://localhost:11434"

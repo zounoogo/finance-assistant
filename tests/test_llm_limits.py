@@ -3,6 +3,7 @@
 import logging
 import sqlite3
 from contextlib import closing
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -16,10 +17,11 @@ from fa.llm import (
     LLMClient,
     LLMError,
     RateLimited,
+    ServerRateLimited,
     TransientLLMError,
     client_from_settings,
 )
-from fa.llm_limits import DailyBudget, RateLimiter, limiter_for
+from fa.llm_limits import DailyBudget, RateLimiter, limiter_for, quota_day
 from fa.settings import Settings
 
 
@@ -101,6 +103,35 @@ def test_backoff_has_jitter() -> None:
     assert slept == [1.5, 3.0]
 
 
+def test_limiter_waits_for_tokens_to_leave_the_window() -> None:
+    clock = FakeClock()
+    limiter = RateLimiter(10, clock=clock, sleep=clock.sleep, tpm=1000)
+    limiter.acquire(wait=True, tokens=600)
+    clock.now = 10.0
+    limiter.acquire(wait=True, tokens=400)
+    limiter.acquire(wait=True, tokens=500)  # the 600 leave at t = 60
+    assert clock.now == 60.0
+    with pytest.raises(RateLimited):
+        limiter.acquire(wait=False, tokens=200)
+
+
+def test_a_call_larger_than_the_token_limit_passes_alone() -> None:
+    clock = FakeClock()
+    limiter = RateLimiter(10, clock=clock, sleep=clock.sleep, tpm=100)
+    limiter.acquire(wait=True, tokens=500)
+    assert clock.slept == []
+    limiter.acquire(wait=True, tokens=500)
+    assert clock.slept == [60.0]
+
+
+def test_the_reported_token_count_replaces_the_estimate() -> None:
+    clock = FakeClock()
+    limiter = RateLimiter(10, clock=clock, sleep=clock.sleep, tpm=100)
+    client = LLMClient(FakeBackend(), limiter=limiter, wait=False)
+    client.generate("x" * 270)  # estimated at 91 tokens; the fake backend reports 1
+    client.generate("y" * 270)
+
+
 # --- daily budget ----------------------------------------------------------------------------
 
 
@@ -131,6 +162,19 @@ def test_budget_in_memory_without_cache_file() -> None:
     budget.consume()
     with pytest.raises(BudgetExceeded):
         budget.consume()
+
+
+@pytest.mark.parametrize(
+    ("utc", "day"),
+    [
+        (datetime(2026, 12, 16, 7, 59, tzinfo=UTC), "2026-12-15"),  # winter: UTC-8
+        (datetime(2026, 12, 16, 8, 1, tzinfo=UTC), "2026-12-16"),
+        (datetime(2026, 7, 16, 6, 59, tzinfo=UTC), "2026-07-15"),  # summer: UTC-7
+        (datetime(2026, 7, 16, 7, 1, tzinfo=UTC), "2026-07-16"),
+    ],
+)
+def test_the_quota_day_turns_at_pacific_midnight(utc: datetime, day: str) -> None:
+    assert quota_day(utc) == day
 
 
 def test_cached_answers_cost_nothing(tmp_path: Path) -> None:
@@ -265,3 +309,92 @@ def test_client_from_settings_applies_the_limits(tmp_path: Path) -> None:
     )
     client = client_from_settings(settings, wait=False)
     assert (client.limiter.rpm, client.budget.limit, client.wait) == (3, 9, False)
+
+    judge = Settings(
+        profile="local",
+        llm_cache_path=tmp_path / "c.sqlite",
+        llm={"backend": "ollama", "model": "m-limits"},
+        judge={"backend": "ollama", "model": "m-judge", "rpm": 4, "tpm": 50, "daily_budget": 8},
+    )
+    client = client_from_settings(judge, role="judge")
+    assert (client.backend.model, client.limiter.rpm, client.limiter.tpm) == ("m-judge", 4, 50)
+    assert client.budget.limit == 8
+
+
+def test_the_judge_cannot_be_the_generator() -> None:
+    same = {"backend": "ollama", "model": "m-same"}
+    with pytest.raises(LLMError, match="another model"):
+        client_from_settings(Settings(profile="local", llm=same, judge=same), role="judge")
+
+
+def _api_error(details: list[dict]) -> Exception:
+    errors = pytest.importorskip("google.genai.errors")
+    body = {"error": {"message": "quota", "status": "RESOURCE_EXHAUSTED", "details": details}}
+    return errors.APIError(429, body)
+
+
+def test_the_delay_asked_by_the_service_is_respected() -> None:
+    error = _api_error([{"@type": "RetryInfo", "retryDelay": "37s"}])
+    slept: list[float] = []
+    answers = [error, None]
+
+    def generate_content(**kwargs):
+        if (failure := answers.pop(0)) is not None:
+            raise failure
+        return type("Response", (), {"text": "ok"})()
+
+    client = LLMClient(_gemini(generate_content), sleep=slept.append, rand=lambda: 0.0)
+    assert client.generate("q") == "ok"
+    assert slept == [37.0]
+
+
+def test_a_429_without_advice_waits_long_enough_for_the_minute() -> None:
+    slept: list[float] = []
+    error = _api_error([])
+
+    def generate_content(**kwargs):
+        raise error
+
+    client = LLMClient(_gemini(generate_content), sleep=slept.append, rand=lambda: 0.0)
+    with pytest.raises(ServerRateLimited):
+        client.generate("q")
+    assert slept == [20.0, 20.0, 20.0]
+
+
+def test_the_daily_quota_of_the_service_stops_without_retrying() -> None:
+    error = _api_error([{"violations": [{"quotaId": "GenerateRequestsPerDayPerProject"}]}])
+    calls: list[int] = []
+
+    def generate_content(**kwargs):
+        calls.append(1)
+        raise error
+
+    client = LLMClient(_gemini(generate_content), sleep=lambda _: None)
+    with pytest.raises(BudgetExceeded, match="daily quota"):
+        client.generate("q")
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("quota", ["PerMinute", "PerDay"])
+def test_a_run_stopped_by_a_429_resumes_without_paying_again(tmp_path: Path, quota: str) -> None:
+    error = _api_error([{"violations": [{"quotaId": f"GenerateRequests{quota}PerProject"}]}])
+    served: list[str] = []
+    available = [2]
+
+    def generate_content(**kwargs):
+        if available[0] == 0:
+            raise error
+        available[0] -= 1
+        served.append(kwargs["contents"])
+        return type("Response", (), {"text": GOOD})()
+
+    def run() -> list[Answer]:
+        cache = LLMCache(tmp_path / "c.sqlite")
+        client = LLMClient(_gemini(generate_content), cache=cache, sleep=lambda _: None)
+        return [client.generate_structured(q, Answer).value for q in ["a", "b", "c", "d"]]
+
+    with pytest.raises(LLMError):
+        run()
+    available[0] = 10
+    assert len(run()) == 4
+    assert served == ["a", "b", "c", "d"]  # each prompt was paid once

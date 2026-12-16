@@ -7,7 +7,15 @@ from pydantic import ValidationError
 from fa.settings import Settings, config_dir
 
 _FIELD_ENV_VARS = [name.upper() for name in Settings.model_fields]
-_NESTED_PREFIXES = ("LLM__", "RERANKER__", "GENERATION__", "ENCODER__", "CORPORA__")
+_NESTED_PREFIXES = (
+    "LLM__",
+    "JUDGE__",
+    "JUDGE_FALLBACK__",
+    "RERANKER__",
+    "GENERATION__",
+    "ENCODER__",
+    "CORPORA__",
+)
 
 
 @pytest.fixture(autouse=True)
@@ -190,3 +198,23 @@ def test_unknown_llm_key_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LLM__MODL", "typo")
     with pytest.raises(ValidationError):
         Settings(profile="local")
+
+
+def test_each_llm_role_has_its_model_and_limits(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("JUDGE__MODEL", "judge-model")
+    monkeypatch.setenv("JUDGE_FALLBACK__MODEL", "spare-model")
+    settings = Settings(profile="local")
+    assert (settings.llm.rpm, settings.llm.tpm, settings.llm.daily_budget) == (12, 200000, 480)
+    judge, spare = settings.judge, settings.judge_fallback
+    assert (judge.model, judge.rpm, judge.tpm, judge.daily_budget) == (
+        "judge-model",
+        25,
+        14000,
+        14000,
+    )
+    assert (spare.model, spare.rpm, spare.tpm, spare.daily_budget) == (
+        "spare-model",
+        12,
+        200000,
+        480,
+    )

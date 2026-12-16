@@ -809,6 +809,7 @@ dependencies = [
     { name = "pyyaml" },
     { name = "sentencepiece" },
     { name = "slowapi" },
+    { name = "tzdata", marker = "sys_platform == 'win32'" },
     { name = "uvicorn" },
 ]
 
@@ -851,6 +852,7 @@ requires-dist = [
     { name = "pyyaml" },
     { name = "sentencepiece" },
     { name = "slowapi" },
+    { name = "tzdata", marker = "sys_platform == 'win32'", specifier = ">=2026.6" },
     { name = "uvicorn" },
 ]
 

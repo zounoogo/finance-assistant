@@ -33,12 +33,26 @@ reranker:
   model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
   top_n_in: 20
   top_k_out: 5
-# LLM: the model name comes from the environment (LLM__MODEL), never from this file.
-# rpm and daily_budget are provisional: they are set from the real project quotas at checkpoint A.
+# LLM roles. Model names come from the environment (LLM__MODEL, JUDGE__MODEL,
+# JUDGE_FALLBACK__MODEL), never from this file. The limits keep a margin under the project quotas
+# of the models chosen at checkpoint A (decision 0010): change them with the models.
 llm:
   backend: ollama
-  rpm: 5
-  daily_budget: 100
+  rpm: 12
+  tpm: 200000
+  daily_budget: 480
+  timeout_s: 60
+judge:
+  backend: gemini
+  rpm: 25
+  tpm: 14000
+  daily_budget: 14000
+  timeout_s: 120
+judge_fallback:
+  backend: gemini
+  rpm: 12
+  tpm: 200000
+  daily_budget: 480
   timeout_s: 60
 generation:
   k_context: 5

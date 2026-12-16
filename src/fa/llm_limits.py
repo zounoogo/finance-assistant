@@ -1,10 +1,11 @@
-"""Limits shared by every LLM call of the process: requests per minute and calls per day.
+"""Limits shared by every LLM call of the process: requests and tokens per minute, calls per day.
 
-Gemini quotas are per project and per model, so both limits are kept per (backend, model).
-The limiter is a sliding window (never more than `rpm` calls in any 60 s), which is stricter than
-a token bucket: a bucket that starts full can let twice the rate through in its first minute.
-The daily counter is a local safety net persisted in SQLite, so that an interrupted and restarted
-evaluation keeps counting; the day is the UTC date.
+Gemini quotas are per project and per model, so every limit is kept per (backend, model).
+The limiter is a sliding window (never more than `rpm` calls, nor `tpm` input tokens, in any
+60 s), which is stricter than a token bucket: a bucket that starts full can let twice the rate
+through in its first minute. The daily counter is a local safety net persisted in SQLite, so that
+an interrupted and restarted evaluation keeps counting; like the Gemini quota, the day starts at
+midnight Pacific time.
 """
 
 import sqlite3
@@ -13,10 +14,12 @@ import time
 from collections import deque
 from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 WINDOW_S = 60.0
+QUOTA_TIMEZONE = "America/Los_Angeles"
 
 
 class LLMError(RuntimeError):
@@ -37,41 +40,60 @@ class RateLimiter:
         rpm: int,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
+        tpm: int | None = None,
     ) -> None:
         self.rpm = rpm
+        self.tpm = tpm
         self._clock = clock
         self._sleep = sleep
-        self._calls: deque[float] = deque()
+        self._calls: deque[list[float]] = deque()  # [time, tokens]
         self._lock = threading.Lock()
 
-    def acquire(self, wait: bool) -> None:
-        """Take one slot. With `wait`, sleep until one is free; else raise `RateLimited`."""
+    def acquire(self, wait: bool, tokens: int = 0) -> list[float]:
+        """Take one slot for a call of `tokens` input tokens, and return it for `settle`.
+
+        With `wait`, sleep until there is room; else raise `RateLimited`. A call larger than
+        `tpm` by itself passes alone rather than never.
+        """
         while True:
             with self._lock:
                 now = self._clock()
-                while self._calls and now - self._calls[0] >= WINDOW_S:
+                while self._calls and now - self._calls[0][0] >= WINDOW_S:
                     self._calls.popleft()
-                if len(self._calls) < self.rpm:
-                    self._calls.append(now)
-                    return
-                delay = WINDOW_S - (now - self._calls[0])
+                if not self._calls or self._fits(tokens):
+                    slot = [now, tokens]
+                    self._calls.append(slot)
+                    return slot
+                delay = WINDOW_S - (now - self._calls[0][0])
             if not wait:
-                raise RateLimited(f"{self.rpm} requests per minute reached, free in {delay:.0f}s")
+                raise RateLimited(f"per-minute limit reached, free in {delay:.0f}s")
             self._sleep(delay)
+
+    def _fits(self, tokens: int) -> bool:
+        if len(self._calls) >= self.rpm:
+            return False
+        return self.tpm is None or sum(used for _, used in self._calls) + tokens <= self.tpm
+
+    def settle(self, slot: list[float], tokens: int) -> None:
+        """Replace the estimate of a slot by the count the service reported."""
+        with self._lock:
+            slot[1] = tokens
 
 
 _limiters: dict[tuple[str, str], RateLimiter] = {}
 _limiters_lock = threading.Lock()
 
 
-def limiter_for(backend: str, model: str, rpm: int) -> RateLimiter:
-    """The process-wide limiter of one model (the first `rpm` given wins)."""
+def limiter_for(backend: str, model: str, rpm: int, tpm: int | None = None) -> RateLimiter:
+    """The process-wide limiter of one model (the first limits given win)."""
     with _limiters_lock:
-        return _limiters.setdefault((backend, model), RateLimiter(rpm))
+        return _limiters.setdefault((backend, model), RateLimiter(rpm, tpm=tpm))
 
 
-def utc_day() -> str:
-    return datetime.now(UTC).date().isoformat()
+def quota_day(now: datetime | None = None) -> str:
+    """The date in Pacific time, when the daily quota resets."""
+    zone = ZoneInfo(QUOTA_TIMEZONE)
+    return (now.astimezone(zone) if now else datetime.now(zone)).date().isoformat()
 
 
 _USAGE_SCHEMA = """
@@ -88,7 +110,7 @@ class DailyBudget:
     """At most `limit` calls per day for one model; in memory when `path` is None."""
 
     def __init__(
-        self, limit: int, model: str, path: Path | None = None, today: Callable[[], str] = utc_day
+        self, limit: int, model: str, path: Path | None = None, today: Callable[[], str] = quota_day
     ) -> None:
         self.limit = limit
         self.model = model

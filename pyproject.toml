@@ -21,6 +21,7 @@ dependencies = [
     "httpx",
     "pyyaml",
     "pystemmer>=3",
+    "tzdata>=2026.6 ; sys_platform == 'win32'",
 ]
 
 [dependency-groups]
