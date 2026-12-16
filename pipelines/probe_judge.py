@@ -22,6 +22,9 @@ N_JUDGED = 5
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--role", default="judge", choices=["judge", "judge_fallback"])
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["--"]:  # poe forwards the separator
+        argv = argv[1:]
     args = parser.parse_args(argv)
     settings = Settings(profile="local")
     with CSV_PATH.open(encoding="utf-8-sig", newline="") as handle:

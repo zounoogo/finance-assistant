@@ -1,6 +1,8 @@
+import pytest
+
 from fa.evaluation.rag_scores import summarize
 from fa.rag.schemas import Citation, Passage, RagResult
-from pipelines.eval_rag import estimate, gold_url_cited, page_hit, report
+from pipelines.eval_rag import estimate, gold_url_cited, main, page_hit, report
 from pipelines.rag_eval import Case
 
 
@@ -69,3 +71,9 @@ def test_sujet_is_not_judged_and_the_report_counts_calls() -> None:
     summary = report("dense", "dev", [row("answerable", "correct")], models, judge_calls=1)
     assert summary["calls"] == {"generation": 1, "judge": 1}
     assert set(summary["by_corpus"]) == {"financebench"}
+
+
+def test_the_separator_that_poe_forwards_is_ignored() -> None:
+    with pytest.raises(SystemExit) as stop:
+        main(["--", "--help"])
+    assert stop.value.code == 0
