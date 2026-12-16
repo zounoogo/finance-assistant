@@ -135,6 +135,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--split", default="dev", choices=["dev", "test"])
     parser.add_argument("--limit", type=int, help="chain check: first N questions, no file")
     parser.add_argument("--estimate", action="store_true", help="print the calls and stop")
+    parser.add_argument(
+        "--no-judge", action="store_true", help="only generate, to fill the cache; no file"
+    )
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["--"]:  # poe forwards the separator
         argv = argv[1:]
@@ -161,11 +164,14 @@ def main(argv: list[str] | None = None) -> int:
         for name, config in plan.items():
             rows, judge_calls = [], 0
             for number, case in enumerate(cases[name], 1):
-                row, calls = answer_row(runner, judge_client, config, case)
-                rows.append(row)
-                judge_calls += calls
+                if args.no_judge:
+                    runner.run(config, case)
+                else:
+                    row, calls = answer_row(runner, judge_client, config, case)
+                    rows.append(row)
+                    judge_calls += calls
                 log.info("%s %d/%d", name, number, len(cases[name]))
-            if args.limit is None:
+            if args.limit is None and not args.no_judge:
                 _write(report(name, args.split, rows, models, judge_calls), rows, settings.data_dir)
     except LLMError as exc:  # paid answers are cached: the same command resumes
         print(f"stopped: {exc}", file=sys.stderr)
