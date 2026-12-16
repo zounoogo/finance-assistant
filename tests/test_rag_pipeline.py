@@ -170,3 +170,13 @@ def test_passage_text_cannot_leave_its_tags() -> None:
 def test_hit_without_header_is_kept_as_is() -> None:
     passage = to_passage(Hit(1, "q", 0.5, "Une réponse de FAQ.", url="https://q"))
     assert (passage.text, passage.company, passage.page) == ("Une réponse de FAQ.", None, None)
+
+
+def test_closed_book_sends_no_passage_and_grounds_no_number(search: SearchService) -> None:
+    rag, backend = pipeline(search, reply("It was 1,577.", [1]))
+    result = rag.closed_book("How much?", "financebench")
+    prompt, system = backend.prompts[0]
+    assert prompt == "Question: How much?"
+    assert "no document" in system
+    assert (result.passages, result.citations, result.invalid_citations) == ([], [], [1])
+    assert result.ungrounded_numbers and not result.grounded

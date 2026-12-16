@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from fa.llm import LLMClient
 from fa.rag.grounding import ungrounded_numbers
-from fa.rag.prompts import SYSTEM_PROMPTS, build_context, build_prompt
+from fa.rag.prompts import CLOSED_BOOK_PROMPTS, SYSTEM_PROMPTS, build_context, build_prompt
 from fa.rag.schemas import Citation, LLMAnswer, Passage, RagResult
 from fa.retrieval.rerank import Reranker, rerank
 from fa.retrieval.service import Hit, Mode, SearchService
@@ -110,19 +110,32 @@ class RagPipeline:
         language = self.corpora[corpus].language
         start = time.perf_counter()
         context, used = build_context(passages, self.max_context_chars)
-        built = time.perf_counter()
+        latency = {"context": (time.perf_counter() - start) * 1000}
+        prompt = build_prompt(question, context)
+        return self._ask(prompt, SYSTEM_PROMPTS[language], language, used, latency, wait)
+
+    def closed_book(self, question: str, corpus: str, wait: bool | None = None) -> RagResult:
+        """Baseline without any passage; an explicit call, never the result of an empty search."""
+        language = self.corpora[corpus].language
+        system = CLOSED_BOOK_PROMPTS[language]
+        result = self._ask(f"Question: {question}", system, language, [], {}, wait)
+        result.latency_ms["total"] = sum(result.latency_ms.values())
+        return result
+
+    def _ask(
+        self,
+        prompt: str,
+        system: str,
+        language: str,
+        used: list[Passage],
+        latency: dict[str, float],
+        wait: bool | None,
+    ) -> RagResult:
         reply = self.llm.generate_structured(
-            build_prompt(question, context),
-            LLMAnswer,
-            system=SYSTEM_PROMPTS[language],
-            params=GENERATION_PARAMS,
-            wait=wait,
+            prompt, LLMAnswer, system=system, params=GENERATION_PARAMS, wait=wait
         )
-        latency = {
-            "context": (built - start) * 1000,
-            "generation": reply.completion.latency_ms,
-        }
         done = reply.completion
+        latency["generation"] = done.latency_ms
         common = {
             "passages": used,
             "latency_ms": latency,

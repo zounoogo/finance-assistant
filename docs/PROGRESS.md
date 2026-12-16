@@ -3,7 +3,7 @@
 Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.7 faites, arrêt au CHECKPOINT A (clé Gemini, modèles, quotas).
+**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.7 faites, arrêt au CHECKPOINT A (étiquetage de `judge_labels.csv`).
 
 ## Phase 0 : mise en place
 
@@ -179,6 +179,19 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
 - **Limite** : la règle est stricte. Un ratio calculé ou une conversion d'unité est signalé `grounded: false`.
   L'en-tête indexé porte la page 0-based ; l'API affiche la page 1-based.
 - Essai sur les trois index réels avec le faux modèle (aucun appel réseau).
+
+### CHECKPOINT A : modèles, sonde du juge, étiquettes
+- Générateur `gemini-3.5-flash-lite`, juge `gemma-4-31b-it`, secours `gemini-3.1-flash-lite` (identifiants dans `.env`).
+  Limites du code avec marge sur l'offre gratuite (décision [`0010`](decisions/0010-llm-backend.md)).
+- Sonde du juge (`eval/results/judge_probe.json`, prompt `v1`) : 30 prompts, médiane 321 jetons, moyenne 459.5,
+  max 1075 ; JSON valide dès le premier essai 5/5, donc pas de passage au secours. En moyenne le TPM permettrait
+  30 appels/min : c'est la limite de 25 RPM qui agit ; le TPM ne limite que sur les prompts longs.
+- Des erreurs HTTP 503 (« high demand ») ont été absorbées par les reprises pendant la sonde. Si les essais
+  s'épuisent, relancer la même commande reprend depuis le cache.
+- 2.8 (partie faite) : juge `src/fa/evaluation/judge.py`. 2.9 (partie faite) : six configurations
+  `configs/experiments/p2_*.yaml`, exécuteur `pipelines/rag_eval.py`. Évaluation complète non lancée.
+- `poe judge-labels` : 30 réponses à étiqueter (`eval/datasets/judge_labels.csv`, sans verdict ni configuration),
+  dont 15 refus. Le CSV et sa clé seront committés après étiquetage.
 
 ## Mesures
 

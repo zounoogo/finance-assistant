@@ -1,0 +1,8 @@
+# Generation config of step 2.9 (one row of the ablation table).
+name: hybrid_rerank
+retrieval: search
+rerank: true  # reranker of the profile
+corpora:
+  financebench: {mode: hybrid, chunking: plain}
+  qonto: {mode: hybrid}
+  sujet: {mode: hybrid}

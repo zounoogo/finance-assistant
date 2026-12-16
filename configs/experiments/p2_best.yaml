@@ -1,0 +1,8 @@
+# Generation config of step 2.9 (one row of the ablation table).
+# Winners on dev (decisions 0008 and 0009).
+name: best
+retrieval: search
+corpora:
+  financebench: {mode: dense, chunking: table}
+  qonto: {mode: hybrid}
+  sujet: {mode: bm25}

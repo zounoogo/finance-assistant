@@ -43,6 +43,23 @@ def _attribute(value: str) -> str:
     return value.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
 
 
+# Baseline without any document (`closed_book`): what the model knows by itself.
+CLOSED_BOOK_PROMPTS = {
+    "en": (
+        "You answer a question from your own knowledge: no document is given. If you do not know "
+        "the answer with confidence, set refused to true. Give figures with their unit and period. "
+        'Reply with a JSON object: {"answer": string, "citations": [], "refused": boolean}.'
+    ),
+    "fr": (
+        "Vous répondez à une question avec vos propres connaissances : "
+        "aucun document n'est fourni. "
+        "Si vous ne connaissez pas la réponse avec certitude, mettez refused à true. Donnez les "
+        "chiffres avec leur unité et leur période. Répondez par un objet JSON : "
+        '{"answer": chaîne, "citations": [], "refused": booléen}.'
+    ),
+}
+
+
 def format_passage(n: int, passage: Passage) -> str:
     attributes = [f'id="{n}"']
     if passage.company:

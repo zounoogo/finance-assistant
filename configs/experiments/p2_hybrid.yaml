@@ -1,0 +1,7 @@
+# Generation config of step 2.9 (one row of the ablation table).
+name: hybrid
+retrieval: search
+corpora:
+  financebench: {mode: hybrid, chunking: plain}
+  qonto: {mode: hybrid}
+  sujet: {mode: hybrid}
