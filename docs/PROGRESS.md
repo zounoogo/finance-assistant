@@ -156,6 +156,7 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
 ### 2.5 : reranker sur dev (détail et latences dans [`decisions/0009-reranker.md`](decisions/0009-reranker.md))
 - FinanceBench, corpus complet : `PageHit@5` 0.320 sans reranker, 0.400 avec mmarco (`top_n_in` 20), p95 du rerank 7 178 ms sur cette machine.
 - **Le reranker dégrade le mode « document donné »** (0.500 sans, 0.400 avec) : à trancher en 2.7 / 2.9.
+- **À trancher avant 2.9** : le dense seul fait mieux (0.420 corpus complet, 0.540 document donné) que la configuration retenue.
 - Qonto et Sujet : aucune configuration ne dépasse l'hybride (nDCG@10) ; beaucoup de paires tronquées à 512 tokens.
 - Demo (0.1 CPU) : reranker très probablement coupé ; décision en 2.11 après mesure dans le conteneur.
 

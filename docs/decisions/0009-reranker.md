@@ -54,6 +54,9 @@ Les latences sont mesurées sur la machine de développement, pas à 0.1 CPU.
 - **Qonto et Sujet : pas de reranker.** Aucune des six configurations ne dépasse l'hybride en nDCG@10.
 
 ## Ce que ces chiffres ne disent pas
+- **Le dense seul, sans reranker, fait mieux que la configuration retenue** : `PageHit@5` 0.420 en corpus complet
+  (contre 0.400) et 0.540 en document donné (contre 0.400). Le critère ne comparait qu'à l'hybride ; je ne le
+  change pas après coup. À trancher avant 2.9, sur dev : dense seul, ou dense puis reranker (non mesuré).
 - En mode « document donné », le reranker **dégrade** `PageHit@5` sur FinanceBench à toutes les profondeurs (voir le
   tableau). Le critère portait sur le corpus complet ; l'API 2.7 / 2.12 devra décider si elle reranke quand un
   document est imposé. À réexaminer en 2.9 avec la génération, sur dev.
