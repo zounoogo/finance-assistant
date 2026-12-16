@@ -1,0 +1,57 @@
+{
+  "suite": "p2",
+  "model": "gemma-4-31b-it",
+  "prompt_version": "v1",
+  "threshold": 0.85,
+  "passed": false,
+  "hand_labelled": {
+    "n": 30,
+    "agreed": 25,
+    "agreement": 0.8333,
+    "confusion_human_by_judge": {
+      "correct": {
+        "correct": 20,
+        "incorrect": 2,
+        "refused": 0,
+        "parse_error": 0
+      },
+      "incorrect": {
+        "correct": 2,
+        "incorrect": 4,
+        "refused": 0,
+        "parse_error": 0
+      },
+      "refused": {
+        "correct": 0,
+        "incorrect": 1,
+        "refused": 1,
+        "parse_error": 0
+      }
+    }
+  },
+  "all_rows": {
+    "n": 45,
+    "agreed": 32,
+    "agreement": 0.7111,
+    "confusion_human_by_judge": {
+      "correct": {
+        "correct": 20,
+        "incorrect": 2,
+        "refused": 0,
+        "parse_error": 0
+      },
+      "incorrect": {
+        "correct": 2,
+        "incorrect": 4,
+        "refused": 0,
+        "parse_error": 0
+      },
+      "refused": {
+        "correct": 8,
+        "incorrect": 1,
+        "refused": 8,
+        "parse_error": 0
+      }
+    }
+  }
+}

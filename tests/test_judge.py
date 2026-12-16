@@ -5,9 +5,10 @@ from collections import Counter
 
 import pytest
 
-from fa.evaluation.judge import JUDGE_SYSTEM, Verdict, build_judge_prompt, judge
+from fa.evaluation.judge import JUDGE_SYSTEM, Verdict, agreement, build_judge_prompt, judge
 from fa.llm import FakeBackend, LLMClient
 from fa.rag.schemas import RagResult
+from pipelines.judge_calibrate import read_labels, report
 from pipelines.make_judge_labels import MIX, extra_candidates, sample, shown_answer
 from pipelines.rag_eval import CONFIG_NAMES, Case, load_config
 
@@ -104,3 +105,30 @@ def test_extra_questions_are_new_answerable_and_cover_each_config() -> None:
     extras = extra_candidates(cases, picked)
     assert cases[0].question not in {case.question for _, case in extras}
     assert len({(name, case.corpus) for name, case in extras[:12]}) == 12
+
+
+def test_agreement_counts_an_unreadable_verdict_as_a_disagreement() -> None:
+    result = agreement(
+        [("correct", "correct"), ("incorrect", "correct"), ("refused", "parse_error")]
+    )
+    assert (result["n"], result["agreed"], result["agreement"]) == (3, 1, 0.3333)
+    assert result["confusion_human_by_judge"]["incorrect"]["correct"] == 1
+    assert result["confusion_human_by_judge"]["refused"]["parse_error"] == 1
+
+
+def test_the_threshold_ignores_the_prefilled_refusals() -> None:
+    rows = [
+        {"id": "1", "human_label": "refused", "judge_verdict": "refused"},
+        {"id": "2", "human_label": "correct", "judge_verdict": "incorrect"},
+    ]
+    summary = report(rows, prefilled={1}, model="m")
+    assert summary["hand_labelled"]["agreement"] == 0.0
+    assert summary["all_rows"]["agreement"] == 0.5
+    assert not summary["passed"]
+
+
+def test_a_missing_label_is_refused_with_its_id(tmp_path) -> None:
+    path = tmp_path / "labels.csv"
+    path.write_text("id;human_label\n1; Correct \n2;\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="'2'"):
+        read_labels(path)

@@ -3,7 +3,7 @@
 Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.7 faites, arrêt au CHECKPOINT A (étiquetage de `judge_labels.csv`).
+**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.7 faites, 2.8 en cours (accord du juge sous le seuil, corrections à valider).
 
 ## Phase 0 : mise en place
 
@@ -192,7 +192,15 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
   `configs/experiments/p2_*.yaml`, exécuteur `pipelines/rag_eval.py`. Évaluation complète non lancée.
 - `poe judge-labels` : 45 réponses (`eval/datasets/judge_labels.csv`, sans verdict ni configuration), dont
   15 refus pré-remplis et 30 à étiqueter à la main (décision [`0013`](decisions/0013-judge-calibration.md)).
-  Le CSV et sa clé seront committés après étiquetage.
+  CSV étiqueté et clé committés.
+
+### 2.8 : calibration du juge, prompt `v1` (`eval/results/judge_calibration__v1.json`)
+- Accord sur les 30 lignes étiquetées à la main : 25/30, soit 0.8333, sous le seuil de 0.85. Sur les 45 lignes :
+  32/45 (0.7111).
+- Gemma a noté `correct` 8 refus pré-remplis, contre la consigne du prompt. Autres écarts : refus non signalé
+  par le pipeline, arrondi, points essentiels manquants. Détail local : `data/judge/disagreements__v1.csv`.
+- Arrêt prévu par la spec : corrections du prompt à valider avant `v2`.
+- Erreurs 503 répétées sur Gemma ; la calibration a abouti avec `LLM_MAX_RETRIES=7`.
 
 ## Mesures
 

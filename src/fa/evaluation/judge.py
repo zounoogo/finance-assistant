@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from fa.llm import LLMClient, Structured
 
 JUDGE_PROMPT_VERSION = "v1"
+VERDICTS = ("correct", "incorrect", "refused")
 JUDGE_PARAMS = {"temperature": 0, "seed": 42}
 JUDGE_SYSTEM = """You grade the answer of a question answering system against a reference answer.
 Verdicts:
@@ -30,6 +31,22 @@ _TAG = re.compile(r"<(?=\s*/?\s*(?:question|reference_answer|system_answer)\b)",
 class Verdict(BaseModel):
     verdict: Literal["correct", "incorrect", "refused"]
     reason: str
+
+
+def agreement(pairs: list[tuple[str, str]]) -> dict:
+    """Raw agreement and confusion matrix of (human label, judge verdict) pairs.
+
+    A judge answer that could not be read is a disagreement, under `parse_error`."""
+    confusion = {human: dict.fromkeys((*VERDICTS, "parse_error"), 0) for human in VERDICTS}
+    for human, verdict in pairs:
+        confusion[human][verdict] += 1
+    agreed = sum(human == verdict for human, verdict in pairs)
+    return {
+        "n": len(pairs),
+        "agreed": agreed,
+        "agreement": round(agreed / len(pairs), 4) if pairs else None,
+        "confusion_human_by_judge": confusion,
+    }
 
 
 def build_judge_prompt(question: str, reference: str, answer: str) -> str:
