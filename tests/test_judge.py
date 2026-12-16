@@ -1,7 +1,6 @@
-import hashlib
-
 """Judge prompt and the labelling sample. No network: fake backend only."""
 
+import hashlib
 import json
 from collections import Counter
 
