@@ -12,7 +12,7 @@ import logging
 import sys
 from pathlib import Path
 
-from fa.evaluation.judge import JUDGE_PROMPT_VERSION, VERDICTS, agreement, judge
+from fa.evaluation.judge import JUDGE_PROMPT_VERSION, VERDICTS, agreement, grade
 from fa.llm import LLMError, client_from_settings
 from fa.settings import Settings
 
@@ -77,9 +77,9 @@ def main(argv: list[str] | None = None) -> int:
         rows = read_labels()
         client = client_from_settings(settings, role=args.role)
         for number, row in enumerate(rows, 1):
-            result = judge(client, *(row[field] for field in TEXT_FIELDS))
-            row["judge_verdict"] = result.value.verdict if result.value else "parse_error"
-            row["judge_reason"] = result.value.reason if result.value else result.completion.text
+            texts = (row[field] for field in TEXT_FIELDS)
+            graded = grade(client, *texts, refused=int(row["id"]) in prefilled)
+            row["judge_verdict"], row["judge_reason"], _ = graded
             log.info("%d/%d judged", number, len(rows))
     except (LLMError, ValueError) as exc:
         print(exc, file=sys.stderr)

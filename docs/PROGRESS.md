@@ -3,7 +3,7 @@
 Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.7 faites, 2.8 en cours (accord du juge sous le seuil, corrections à valider).
+**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.7 faites, 2.8 faite, 2.9 en cours (évaluation dev).
 
 ## Phase 0 : mise en place
 
@@ -65,7 +65,7 @@ Branche `p2-rag`. Plan des étapes 2.0 à 2.5 validé ; écarts avec la spec : v
 - [x] 2.6 Client LLM durci
 - [x] 2.7 Pipeline RAG
 - [ ] CHECKPOINT HUMAIN A : clé Gemini, quotas, étiquettes du juge
-- [ ] 2.8 Juge LLM et calibration
+- [x] 2.8 Juge LLM et calibration
 - [ ] 2.9 Évaluation de la génération
 - [ ] 2.10 Analyse d'erreurs
 - [ ] 2.11 Profil demo et mémoire
@@ -199,7 +199,16 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
   32/45 (0.7111).
 - Gemma a noté `correct` 8 refus pré-remplis, contre la consigne du prompt. Autres écarts : refus non signalé
   par le pipeline, arrondi, points essentiels manquants. Détail local : `data/judge/disagreements__v1.csv`.
-- Arrêt prévu par la spec : corrections du prompt à valider avant `v2`.
+- Arrêt prévu par la spec, corrections validées. Prompt `v2` (`judge_calibration__v2.json`) : 27/30, soit 0.90
+  (42/45 sur toutes les lignes), désaccords restants : lignes 11, 34, 42. Prompt figé ; chiffre optimiste, car
+  ajusté sur ces mêmes cas.
+
+### 2.9 : évaluation de la génération (`poe eval-rag`)
+- `pipelines/eval_rag.py`, métriques `src/fa/evaluation/rag_scores.py` ; 30 questions Sujet-FR (val, seed 42) non
+  notées dans les configurations avec recherche. Chaîne vérifiée sur 2 questions par configuration.
+- Dev : au plus 1058 appels de génération et 930 de jugement (`--estimate`), donc environ 3 jours de quota.
+  Après un arrêt de quota, relancer `uv run poe eval-rag -- --split dev` reprend depuis le cache.
+- Split test non lancé.
 - Erreurs 503 répétées sur Gemma ; la calibration a abouti avec `LLM_MAX_RETRIES=7`.
 
 ## Mesures

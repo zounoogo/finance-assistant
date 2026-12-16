@@ -1,3 +1,5 @@
+import hashlib
+
 """Judge prompt and the labelling sample. No network: fake backend only."""
 
 import json
@@ -5,7 +7,15 @@ from collections import Counter
 
 import pytest
 
-from fa.evaluation.judge import JUDGE_SYSTEM, Verdict, agreement, build_judge_prompt, judge
+from fa.evaluation.judge import (
+    JUDGE_PROMPT_VERSION,
+    JUDGE_SYSTEM,
+    Verdict,
+    agreement,
+    build_judge_prompt,
+    grade,
+    judge,
+)
 from fa.llm import FakeBackend, LLMClient
 from fa.rag.schemas import RagResult
 from pipelines.judge_calibrate import read_labels, report
@@ -132,3 +142,13 @@ def test_a_missing_label_is_refused_with_its_id(tmp_path) -> None:
     path.write_text("id;human_label\n1; Correct \n2;\n", encoding="utf-8")
     with pytest.raises(ValueError, match="'2'"):
         read_labels(path)
+
+
+def test_a_flagged_refusal_is_not_sent_to_the_judge() -> None:
+    assert grade(None, "q", "r", "[REFUS]", refused=True)[0] == "refused"
+
+
+def test_the_calibrated_prompt_is_frozen() -> None:
+    """Step 2.8: no change after the calibration. A new prompt needs a new calibration."""
+    digest = hashlib.sha256(JUDGE_SYSTEM.encode()).hexdigest()
+    assert (JUDGE_PROMPT_VERSION, digest[:16]) == ("v2", "964a2a2bc1d92ab0")

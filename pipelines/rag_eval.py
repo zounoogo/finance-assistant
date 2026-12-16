@@ -61,10 +61,10 @@ def load_config(name: str) -> RagConfig:
     return RagConfig(**yaml.safe_load(text))
 
 
-def _financebench_cases(data_dir: Path) -> list[Case]:
+def _financebench_cases(data_dir: Path, split: str) -> list[Case]:
     rows = pd.read_parquet(data_dir / "processed/financebench/questions.parquet")
     cases = []
-    for row in rows[rows["split"] == "dev"].to_dict("records"):
+    for row in rows[rows["split"] == split].to_dict("records"):
         evidence = json.loads(row["evidence"])
         pages = tuple(dict.fromkeys((e["doc_name"], int(e["evidence_page_num"])) for e in evidence))
         cases.append(
@@ -80,10 +80,10 @@ def _financebench_cases(data_dir: Path) -> list[Case]:
     return cases
 
 
-def _qonto_cases(data_dir: Path) -> list[Case]:
+def _qonto_cases(data_dir: Path, split: str) -> list[Case]:
     folder = data_dir / "processed/qonto"
     texts = pd.read_parquet(folder / "corpus.parquet").set_index("doc_id")["text"].to_dict()
-    qrels = pd.read_parquet(folder / "qrels_dev.parquet")
+    qrels = pd.read_parquet(folder / f"qrels_{split}.parquet")
     gold = qrels[qrels["score"] > 0].groupby("qid")["doc_id"].agg(tuple).to_dict()
     return [
         Case(
@@ -94,12 +94,15 @@ def _qonto_cases(data_dir: Path) -> list[Case]:
             "\n".join(texts[doc_id] for doc_id in gold[q["qid"]]),
             gold_ids=gold[q["qid"]],
         )
-        for q in pd.read_parquet(folder / "queries_dev.parquet").to_dict("records")
+        for q in pd.read_parquet(folder / f"queries_{split}.parquet").to_dict("records")
     ]
 
 
-def _unanswerable_cases() -> list[Case]:
+def _unanswerable_cases(split: str) -> list[Case]:
+    """The removed-document questions come from FinanceBench dev: they are not used on test."""
     questions = yaml.safe_load(UNANSWERABLE.read_text(encoding="utf-8"))["questions"]
+    if split == "test":
+        questions = [q for q in questions if q["kind"] != "removed_document"]
     return [
         Case(
             q["id"],
@@ -113,9 +116,21 @@ def _unanswerable_cases() -> list[Case]:
     ]
 
 
-def load_cases(data_dir: Path) -> list[Case]:
-    """The dev questions: FinanceBench, Qonto and the unanswerable set."""
-    return _financebench_cases(data_dir) + _qonto_cases(data_dir) + _unanswerable_cases()
+def load_cases(data_dir: Path, split: str = "dev") -> list[Case]:
+    """The questions of a split: FinanceBench, Qonto and the unanswerable set."""
+    financebench = _financebench_cases(data_dir, split)
+    return financebench + _qonto_cases(data_dir, split) + _unanswerable_cases(split)
+
+
+def sujet_cases(data_dir: Path, split: str = "dev", n: int = 30, seed: int = 42) -> list[Case]:
+    """A seeded sample of Sujet-FR questions: no reference answer, so they are not judged.
+    Its validation split plays the part of dev."""
+    name = "val" if split == "dev" else split
+    queries = pd.read_parquet(data_dir / f"processed/sujet/queries_{name}.parquet")
+    queries = queries.sort_values("qid").sample(min(n, len(queries)), random_state=seed)
+    return [
+        Case(q["qid"], "sujet", "answerable", q["text"], "") for q in queries.to_dict("records")
+    ]
 
 
 class OraclePassages:
