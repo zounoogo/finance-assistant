@@ -107,18 +107,24 @@ class Searchers:
         return lambda query, mask: retriever.search(query, 100, mask)
 
 
+def load_encoder(settings: Settings) -> tuple[STEncoder, str | None]:
+    revision = load_experiments(["dense"])[0].get("revision")
+    return STEncoder(settings.encoder.model, settings.encoder.max_length, revision), revision
+
+
 def build_searchers(
-    settings: Settings, corpus: Corpus, language: str, label: str, modes: list[str]
+    settings: Settings,
+    corpus: Corpus,
+    language: str,
+    label: str,
+    modes: list[str],
+    encoder: tuple[STEncoder, str | None] | None = None,
 ) -> Searchers:
     need_dense = bool({"dense", "hybrid"} & set(modes))
     need_bm25 = bool({"bm25", "hybrid"} & set(modes))
-    revision = load_experiments(["dense"])[0].get("revision")
-    encoder = (
-        STEncoder(settings.encoder.model, settings.encoder.max_length, revision)
-        if need_dense
-        else None
-    )
-    dense = dense_retriever(settings, corpus, label, encoder, revision) if need_dense else None
+    dense = None
+    if need_dense:
+        dense = dense_retriever(settings, corpus, label, *(encoder or load_encoder(settings)))
     return Searchers(bm25_index(corpus, language) if need_bm25 else None, dense)
 
 
@@ -136,12 +142,13 @@ class Rerank:
     config: dict[str, Any]
     model: STReranker
     top_ns: list[int]
+    first_stage: str = "hybrid"
 
 
-def load_rerank(name: str, top_ns: list[int]) -> Rerank:
+def load_rerank(name: str, top_ns: list[int], first_stage: str = "hybrid") -> Rerank:
     config = yaml.safe_load((RERANKER_DIR / f"{name}.yaml").read_text(encoding="utf-8"))
     model = STReranker(config["model"], config["max_length"], config["revision"])
-    return Rerank(config, model, top_ns)
+    return Rerank(config, model, top_ns, first_stage)
 
 
 @dataclass
@@ -160,17 +167,21 @@ def _percentiles(values: list[float]) -> tuple[float, float]:
 
 
 def make_plans(searchers: Searchers, modes: list[str], corpus: Corpus, rerank: Rerank | None):
-    """Plain runs for each mode, or, with a reranker, one hybrid run per candidate depth."""
+    """Plain runs for each mode, or, with a reranker, one run per candidate depth."""
     if rerank is None:
         return [Plan(mode, mode, searchers.get(mode), lambda: None) for mode in modes]
     texts = dict(zip(corpus.doc_ids, corpus.texts, strict=True))
     plans = []
+    seen = [rerank.model.pairs, rerank.model.truncated]  # counters at the end of the last run
     for top_n_in in rerank.top_ns:
-        search = RerankedSearch(searchers.get("hybrid"), texts, rerank.model, top_n_in)
-        before = (rerank.model.pairs, rerank.model.truncated)
+        search = RerankedSearch(searchers.get(rerank.first_stage), texts, rerank.model, top_n_in)
 
-        def describe(search=search, top_n_in=top_n_in, before=before) -> dict[str, Any]:
+        def describe(search=search, top_n_in=top_n_in) -> dict[str, Any]:
+            """Figures of the run that just ended (a plan runs once per scope)."""
             p50, p95 = _percentiles(search.rerank_ms)
+            pairs, truncated = rerank.model.pairs - seen[0], rerank.model.truncated - seen[1]
+            seen[:] = rerank.model.pairs, rerank.model.truncated
+            search.rerank_ms.clear()
             return {
                 "name": rerank.config["name"],
                 "model": rerank.config["model"],
@@ -179,13 +190,12 @@ def make_plans(searchers: Searchers, modes: list[str], corpus: Corpus, rerank: R
                 "top_k_out": TOP_K_OUT,
                 "rerank_p50_ms": p50,
                 "rerank_p95_ms": p95,
-                "pairs": rerank.model.pairs - before[0],
-                "truncated_pairs": rerank.model.truncated - before[1],
+                "pairs": pairs,
+                "truncated_pairs": truncated,
             }
 
-        plans.append(
-            Plan(f"hybrid+{rerank.config['name']}-n{top_n_in}", "hybrid", search, describe)
-        )
+        run_name = f"{rerank.first_stage}+{rerank.config['name']}-n{top_n_in}"
+        plans.append(Plan(run_name, rerank.first_stage, search, describe))
     return plans
 
 
@@ -293,8 +303,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--reranker",
         choices=sorted(p.stem for p in RERANKER_DIR.glob("*.yaml")),
-        help="rerank the hybrid ranking (hybrid mode only)",
+        help="rerank the ranking of --first-stage",
     )
+    parser.add_argument("--first-stage", default="hybrid", choices=["dense", "hybrid"])
     parser.add_argument(
         "--top-n-in", type=int, action="append", help="candidates reranked (default 10, 20, 50)"
     )
@@ -307,12 +318,12 @@ def main(argv: list[str] | None = None) -> int:
         logging.getLogger(name).setLevel(logging.INFO)
 
     settings = Settings(profile=args.profile)
-    modes = ["hybrid"] if args.reranker else args.mode or list(MODES)
+    modes = [args.first_stage] if args.reranker else args.mode or list(MODES)
     rerank = None
     if args.reranker:
         top_ns = sorted(args.top_n_in or DEFAULT_TOP_N_IN)
         assert all(n >= TOP_K_OUT for n in top_ns), f"top_n_in must be >= {TOP_K_OUT}"
-        rerank = load_rerank(args.reranker, top_ns)
+        rerank = load_rerank(args.reranker, top_ns, args.first_stage)
     variants = ["plain", "table"] if args.variant == "both" else [args.variant]
     scopes = ["full", "doc"] if args.scope == "both" else [args.scope]
     for corpus in args.corpus or list(CORPORA):

@@ -1,7 +1,10 @@
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
 from fa.retrieval.rerank import FakeReranker, RerankedSearch, rerank
+from pipelines.eval_retrieval import Rerank, make_plans
 
 TEXTS = {
     "a": "the cash flow statement of 2018",
@@ -53,3 +56,24 @@ def test_reranked_search_keeps_the_tail_and_times_the_rerank():
     ranking = search("cash flow", None)
     assert [doc for doc, _ in ranking] == ["b", "c", "a", "d"]  # top 3 reranked, then the tail
     assert len(search.rerank_ms) == 1
+
+
+def test_rerank_figures_are_those_of_one_run_only() -> None:
+    class Counting(FakeReranker):
+        pairs = truncated = 0
+
+        def score(self, query, passages):
+            self.pairs += len(passages)
+            return super().score(query, passages)
+
+    ids = [f"d{i}" for i in range(30)]
+    ranking = [(doc_id, 1.0) for doc_id in ids]
+    searchers = SimpleNamespace(get=lambda mode: lambda query, mask: ranking)
+    corpus = SimpleNamespace(doc_ids=ids, texts=[f"text {i}" for i in ids])
+    config = {"name": "fake", "model": "fake", "revision": None}
+    plans = make_plans(searchers, ["hybrid"], corpus, Rerank(config, Counting(), [10, 20]))
+
+    for plan, depth in zip(plans, (10, 20), strict=True):
+        for _scope in ("full", "doc"):
+            plan.search("question", None)
+            assert plan.describe()["pairs"] == depth
