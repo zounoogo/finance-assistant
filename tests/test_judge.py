@@ -8,7 +8,7 @@ import pytest
 from fa.evaluation.judge import JUDGE_SYSTEM, Verdict, build_judge_prompt, judge
 from fa.llm import FakeBackend, LLMClient
 from fa.rag.schemas import RagResult
-from pipelines.make_judge_labels import MIX, sample, shown_answer
+from pipelines.make_judge_labels import MIX, extra_candidates, sample, shown_answer
 from pipelines.rag_eval import CONFIG_NAMES, Case, load_config
 
 GOOD = '{"verdict": "incorrect", "reason": "wrong year"}'
@@ -92,3 +92,15 @@ def test_the_key_file_is_the_only_place_with_the_config(tmp_path, monkeypatch) -
     keys = json.loads((tmp_path / "key.json").read_text(encoding="utf-8"))
     assert [k["id"] for k in keys] == [1, 2, 3, 4]
     assert {k["config"] for k in keys} == {"c0", "c1", "c2", "c3"}
+
+
+def test_extra_questions_are_new_answerable_and_cover_each_config() -> None:
+    cases = [
+        Case(f"{corpus}-{i}", corpus, "answerable", f"{corpus} question {i}", "ref")
+        for corpus in ("financebench", "qonto")
+        for i in range(20)
+    ]
+    picked = [("dense", cases[0])]
+    extras = extra_candidates(cases, picked)
+    assert cases[0].question not in {case.question for _, case in extras}
+    assert len({(name, case.corpus) for name, case in extras[:12]}) == 12

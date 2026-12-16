@@ -1,0 +1,16 @@
+# 0013 : jeu de calibration du juge
+
+## Contexte
+La spec P2 demande 30 cas étiquetés à la main. Le premier tirage contenait 15 refus : la distinction
+correct / incorrect, la plus difficile pour le juge, n'aurait été testée que sur 15 réponses.
+
+## Décision
+- 45 lignes : les 30 réparties entre les configurations, plus 15 réponses non refusées (questions répondables).
+- Les 15 refus arrivent pré-remplis avec `refused`, d'après l'indicateur de refus du pipeline (règle mécanique,
+  modifiable à la relecture). Les 30 autres sont étiquetées par un humain.
+- Le seuil d'accord de 85 % (étape 2.8) s'applique aux 30 lignes étiquetées à la main. L'accord sur les 45
+  est aussi rapporté : les refus pré-remplis le gonfleraient.
+
+## Conséquence
+L'échantillon de calibration sur-représente les réponses non refusées : l'accord mesuré n'est pas un taux
+attendu sur l'ensemble de l'évaluation.

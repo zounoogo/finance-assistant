@@ -1,6 +1,8 @@
-"""Write `eval/datasets/judge_labels.csv`: 30 dev answers to label by hand (calibration, step 2.8).
+"""Write `eval/datasets/judge_labels.csv`: 45 dev answers to label by hand (calibration, step 2.8).
 
-The CSV holds no verdict and no config name; which config wrote which answer is in the key file.
+30 answers spread over the configs, plus 15 that are not refusals. The CSV holds no verdict and no
+config name; which config wrote which answer is in the key file. Refusals come pre-labelled
+`refused` (a rule, not a judgement): only the other answers need a human.
 """
 
 import argparse
@@ -40,12 +42,13 @@ UNANSWERABLE_KINDS = (
     "off_topic",
 )
 SEED = 42
+EXTRA_ANSWERS = 15  # non-refused: the rows where right and wrong can differ
 
 log = logging.getLogger("make_judge_labels")
 
 
 def sample(cases: list[Case], seed: int = SEED) -> list[tuple[str, Case]]:
-    """(config, case) pairs, no question twice."""
+    """(config, case) pairs, no case twice."""
     rng = random.Random(seed)
     pools: dict[str, list[Case]] = {}
     for case in cases:
@@ -62,6 +65,22 @@ def sample(cases: list[Case], seed: int = SEED) -> list[tuple[str, Case]]:
         chosen += [pools[next(kinds)].pop() for _ in range(unanswerable)]
         picked += [(name, case) for case in chosen]
     return picked
+
+
+def extra_candidates(
+    cases: list[Case], picked: list[tuple[str, Case]], seed: int = SEED
+) -> list[tuple[str, Case]]:
+    """Unused answerable questions; each config in turn gets one of each corpus."""
+    rng = random.Random(seed)
+    used = {case.question for _, case in picked}
+    pools = []
+    for corpus in ("financebench", "qonto"):
+        pool = [c for c in cases if c.kind == "answerable" and c.corpus == corpus]
+        pool = [c for c in pool if c.question not in used]
+        rng.shuffle(pool)
+        pools.append(pool)
+    ordered = [case for pair in zip(*pools, strict=False) for case in pair]
+    return [(CONFIG_NAMES[(i // 2) % len(CONFIG_NAMES)], case) for i, case in enumerate(ordered)]
 
 
 def shown_answer(result: RagResult) -> str:
@@ -83,11 +102,42 @@ def write_files(rows: list[dict], keys: list[dict], seed: int = SEED) -> None:
         writer = csv.DictWriter(handle, COLUMNS, delimiter=";")
         writer.writeheader()
         for number, index in enumerate(order, 1):
-            writer.writerow({"id": number, **rows[index], "human_label": ""})
+            label = "refused" if keys[index].get("refused") else ""
+            writer.writerow({"id": number, **rows[index], "human_label": label})
     numbered = [{"id": number, **keys[index]} for number, index in enumerate(order, 1)]
     KEY_PATH.write_text(
         json.dumps(numbered, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
     )
+
+
+def answer(runner: Runner, name: str, case: Case) -> tuple[dict, dict]:
+    """One CSV row and its key entry."""
+    result = runner.run(load_config(name), case)
+    log.info(
+        "%s %s %s cached=%s tokens=%s refused=%s",
+        name,
+        case.corpus,
+        case.kind,
+        result.cached,
+        result.input_tokens,
+        result.refused,
+    )
+    row = {
+        "question": case.question,
+        "reference_answer": case.reference,
+        "system_answer": shown_answer(result),
+    }
+    key = {
+        "config": name,
+        "case_id": case.case_id,
+        "corpus": case.corpus,
+        "kind": case.kind,
+        "refused": result.refused,
+        "parse_error": result.parse_error,
+        "grounded": None if name == "closed_book" else result.grounded,
+        "invalid_citations": result.invalid_citations,
+    }
+    return row, key
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -103,41 +153,24 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{CSV_PATH} exists (it may hold your labels): use --force", file=sys.stderr)
         return 1
     settings = Settings(profile="local")
-    picked = sample(load_cases(settings.data_dir))[: args.limit]
+    cases = load_cases(settings.data_dir)
+    base = sample(cases)
     rows, keys = [], []
     try:
         runner = Runner(settings, client_from_settings(settings))
-        for number, (name, case) in enumerate(picked, 1):
-            result = runner.run(load_config(name), case)
-            log.info(
-                "%d/%d %s %s %s cached=%s tokens=%s",
-                number,
-                len(picked),
-                name,
-                case.corpus,
-                case.kind,
-                result.cached,
-                result.input_tokens,
-            )
-            rows.append(
-                {
-                    "question": case.question,
-                    "reference_answer": case.reference,
-                    "system_answer": shown_answer(result),
-                }
-            )
-            keys.append(
-                {
-                    "config": name,
-                    "case_id": case.case_id,
-                    "corpus": case.corpus,
-                    "kind": case.kind,
-                    "refused": result.refused,
-                    "parse_error": result.parse_error,
-                    "grounded": None if name == "closed_book" else result.grounded,
-                    "invalid_citations": result.invalid_citations,
-                }
-            )
+        for name, case in base[: args.limit]:
+            row, key = answer(runner, name, case)
+            rows.append(row)
+            keys.append(key)
+        wanted = EXTRA_ANSWERS if args.limit is None else 0
+        for name, case in extra_candidates(cases, base):
+            if not wanted:
+                break
+            row, key = answer(runner, name, case)
+            if not (key["refused"] or key["parse_error"]):
+                rows.append(row)
+                keys.append(key)
+                wanted -= 1
     except LLMError as exc:  # answers already paid are cached: the same command resumes
         print(f"stopped after {len(rows)} answers: {exc}", file=sys.stderr)
         return 1

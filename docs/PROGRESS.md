@@ -190,8 +190,9 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
   s'épuisent, relancer la même commande reprend depuis le cache.
 - 2.8 (partie faite) : juge `src/fa/evaluation/judge.py`. 2.9 (partie faite) : six configurations
   `configs/experiments/p2_*.yaml`, exécuteur `pipelines/rag_eval.py`. Évaluation complète non lancée.
-- `poe judge-labels` : 30 réponses à étiqueter (`eval/datasets/judge_labels.csv`, sans verdict ni configuration),
-  dont 15 refus. Le CSV et sa clé seront committés après étiquetage.
+- `poe judge-labels` : 45 réponses (`eval/datasets/judge_labels.csv`, sans verdict ni configuration), dont
+  15 refus pré-remplis et 30 à étiqueter à la main (décision [`0013`](decisions/0013-judge-calibration.md)).
+  Le CSV et sa clé seront committés après étiquetage.
 
 ## Mesures
 
