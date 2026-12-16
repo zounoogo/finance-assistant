@@ -3,7 +3,7 @@
 Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.5 faites, 2.6 suivante (hors du plan validé).
+**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.6 faites, 2.7 suivante (puis arrêt au CHECKPOINT A).
 
 ## Phase 0 : mise en place
 
@@ -62,7 +62,7 @@ Branche `p2-rag`. Plan des étapes 2.0 à 2.5 validé ; écarts avec la spec : v
 - [x] 2.3 Ingestion des PDF et chunking (choix de la variante : 2.4)
 - [x] 2.4 Recherche sur les nouveaux corpus (variante retenue : `table`)
 - [x] 2.5 Reranker (FinanceBench : mmarco, `top_n_in` 20 ; Qonto et Sujet : aucun)
-- [ ] 2.6 Client LLM durci
+- [x] 2.6 Client LLM durci
 - [ ] 2.7 Pipeline RAG
 - [ ] CHECKPOINT HUMAIN A : clé Gemini, quotas, étiquettes du juge
 - [ ] 2.8 Juge LLM et calibration
@@ -159,6 +159,11 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
 - **À trancher avant 2.9** : le dense seul fait mieux (0.420 corpus complet, 0.540 document donné) que la configuration retenue.
 - Qonto et Sujet : aucune configuration ne dépasse l'hybride (nDCG@10) ; beaucoup de paires tronquées à 512 tokens.
 - Demo (0.1 CPU) : reranker très probablement coupé ; décision en 2.11 après mesure dans le conteneur.
+
+### 2.6 : client LLM (décision [`0010`](decisions/0010-llm-backend.md))
+- Limite par minute et budget quotidien par modèle, reprise par le cache, sortie JSON validée, `parse_error`,
+  backoff avec jitter, clé masquée ; tâche `poe llm-models`. Testé avec le backend `fake` et des bouchons, sans réseau.
+- Aucun appel réel à un LLM : le premier aura lieu au CHECKPOINT A.
 
 ## Mesures
 

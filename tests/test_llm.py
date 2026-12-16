@@ -57,7 +57,7 @@ def test_different_params_are_cache_misses(tmp_path: Path) -> None:
 def test_retries_with_exponential_backoff() -> None:
     sleep = SleepRecorder()
     backend = FakeBackend(fail_times=2)
-    client = LLMClient(backend, max_retries=3, backoff_base_s=0.5, sleep=sleep)
+    client = LLMClient(backend, max_retries=3, backoff_base_s=0.5, sleep=sleep, rand=lambda: 0.0)
     assert client.generate("q") == "echo: q"
     assert backend.calls == 3
     assert sleep.delays == [0.5, 1.0]
@@ -66,7 +66,7 @@ def test_retries_with_exponential_backoff() -> None:
 def test_gives_up_after_max_retries() -> None:
     sleep = SleepRecorder()
     backend = FakeBackend(fail_times=10)
-    client = LLMClient(backend, max_retries=2, sleep=sleep)
+    client = LLMClient(backend, max_retries=2, sleep=sleep, rand=lambda: 0.0)
     with pytest.raises(TransientLLMError):
         client.generate("q")
     assert backend.calls == 3

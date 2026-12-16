@@ -93,6 +93,7 @@ artifacts = { cmd = "python -m pipelines.build_artifacts", help = "Build the ser
 eval = { cmd = "python pipelines/evaluate.py", help = "Evaluate an experiment: poe eval -- --experiment bm25" }
 ingest-pdfs = { cmd = "python pipelines/ingest_pdfs.py", help = "Extract FinanceBench PDF pages and build the chunks (offline, needs group ml)" }
 eval-retrieval = { cmd = "python -m pipelines.eval_retrieval", help = "P2 retrieval evaluation on dev: poe eval-retrieval -- --corpus financebench --split dev" }
+llm-models = { cmd = "python pipelines/list_models.py", help = "List the models available to the LLM backend (needs GEMINI_API_KEY in .env)" }
 report = { cmd = "python pipelines/report.py", help = "Regenerate the README results table from eval/results" }
 gate = { cmd = "python pipelines/gate.py", help = "Compare demo results to eval/baseline.json (skips until it exists)" }
 serve = { cmd = "uvicorn --factory fa.api.main:create_app --host 127.0.0.1 --port 10000 --no-access-log", env = { PROFILE = "demo" }, help = "Run the API locally on http://127.0.0.1:10000" }
