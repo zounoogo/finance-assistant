@@ -208,6 +208,8 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
   notées dans les configurations avec recherche. Chaîne vérifiée sur 2 questions par configuration.
 - Dev : au plus 1058 appels de génération et 930 de jugement (`--estimate`), donc environ 3 jours de quota.
   Après un arrêt de quota, relancer `uv run poe eval-rag -- --split dev` reprend depuis le cache.
+- Gemma souvent en 503/504 le 2026-12-16 : la génération et le jugement sont séparés (`--no-judge` remplit le
+  cache, puis la même commande sans l'option juge). Les reprises comptent dans le budget quotidien.
 - Split test non lancé.
 - Erreurs 503 répétées sur Gemma ; la calibration a abouti avec `LLM_MAX_RETRIES=7`.
 
