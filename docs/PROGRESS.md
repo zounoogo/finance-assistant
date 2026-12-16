@@ -210,6 +210,10 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
   Après un arrêt de quota, relancer `uv run poe eval-rag -- --split dev` reprend depuis le cache.
 - Gemma souvent en 503/504 le 2026-12-16 : la génération et le jugement sont séparés (`--no-judge` remplit le
   cache, puis la même commande sans l'option juge). Les reprises comptent dans le budget quotidien.
+- 2026-12-16 : quota du générateur épuisé (480 appels) après 408 cas générés sur dev ; aucun fichier
+  `rag__*.json` encore écrit, le jugement étant bloqué par Gemma (503) dès `closed_book` 67/143.
+- Juge de secours mesuré sur les mêmes étiquettes (`judge_calibration__v2__fallback.json`) : 26/30, soit 0.8667
+  (41/45). Il accepte 3 des 6 réponses `incorrect`, contre 2 pour Gemma. Pas de changement de juge sans accord.
 - Split test non lancé.
 - Erreurs 503 répétées sur Gemma ; la calibration a abouti avec `LLM_MAX_RETRIES=7`.
 

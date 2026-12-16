@@ -88,9 +88,12 @@ def main(argv: list[str] | None = None) -> int:
         print(exc, file=sys.stderr)
         return 1
     summary = report(rows, prefilled, getattr(settings, args.role).model)
-    out = RESULTS_DIR / f"judge_calibration__{JUDGE_PROMPT_VERSION}.json"
+    suffix = "" if args.role == "judge" else "__fallback"  # one file per judge model
+    out = RESULTS_DIR / f"judge_calibration__{JUDGE_PROMPT_VERSION}{suffix}.json"
     out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
-    disagreements = settings.data_dir / "judge" / f"disagreements__{JUDGE_PROMPT_VERSION}.csv"
+    disagreements = (
+        settings.data_dir / "judge" / f"disagreements__{JUDGE_PROMPT_VERSION}{suffix}.csv"
+    )
     count = write_disagreements(rows, disagreements)
     print(json.dumps(summary))
     log.info("%d disagreements in %s", count, disagreements)

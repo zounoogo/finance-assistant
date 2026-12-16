@@ -1,0 +1,57 @@
+{
+  "suite": "p2",
+  "model": "gemini-3.1-flash-lite",
+  "prompt_version": "v2",
+  "threshold": 0.85,
+  "passed": true,
+  "hand_labelled": {
+    "n": 30,
+    "agreed": 26,
+    "agreement": 0.8667,
+    "confusion_human_by_judge": {
+      "correct": {
+        "correct": 21,
+        "incorrect": 1,
+        "refused": 0,
+        "parse_error": 0
+      },
+      "incorrect": {
+        "correct": 3,
+        "incorrect": 3,
+        "refused": 0,
+        "parse_error": 0
+      },
+      "refused": {
+        "correct": 0,
+        "incorrect": 0,
+        "refused": 2,
+        "parse_error": 0
+      }
+    }
+  },
+  "all_rows": {
+    "n": 45,
+    "agreed": 41,
+    "agreement": 0.9111,
+    "confusion_human_by_judge": {
+      "correct": {
+        "correct": 21,
+        "incorrect": 1,
+        "refused": 0,
+        "parse_error": 0
+      },
+      "incorrect": {
+        "correct": 3,
+        "incorrect": 3,
+        "refused": 0,
+        "parse_error": 0
+      },
+      "refused": {
+        "correct": 0,
+        "incorrect": 0,
+        "refused": 17,
+        "parse_error": 0
+      }
+    }
+  }
+}
