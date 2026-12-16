@@ -115,6 +115,12 @@ def test_local_profile_p2_fields() -> None:
     settings = Settings(profile="local")
     assert settings.corpora["financebench"].language == "en"
     assert settings.corpora["financebench"].chunking == "table"
+    assert {name: c.mode for name, c in settings.corpora.items() if name != "fiqa"} == {
+        "financebench": "dense",
+        "qonto": "hybrid",
+        "sujet": "bm25",
+    }
+    assert not any(settings.corpora[name].rerank for name in ("financebench", "qonto", "sujet"))
     assert settings.corpora["qonto"].language == "fr"
     assert settings.corpora["qonto"].rerank is False
     assert settings.corpora["fiqa"].chunking is None

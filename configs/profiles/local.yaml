@@ -7,10 +7,13 @@ corpora:
     rerank: false  # not evaluated with a reranker
   sujet:
     language: fr
+    mode: bm25  # best of the three on validation (nDCG@10, eval/results/p2__sujet__*)
     rerank: false  # no gain on validation (decision 0009)
   financebench:
     language: en
     chunking: table  # chosen on dev (decision 0008)
+    mode: dense  # chosen on dev (decision 0009)
+    rerank: false  # no gain over dense alone on dev (decision 0009)
   qonto:
     language: fr
     rerank: false  # no gain on dev (decision 0009)
@@ -24,7 +27,7 @@ top_k_candidates: 100
 rate_limit: 30/minute
 log_level: INFO
 port: 10000
-# Reranker: chosen on dev (decision 0009).
+# Reranker: off on every corpus (decision 0009); kept for the `hybrid_rerank` ablation of 2.9.
 reranker:
   type: st
   model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1

@@ -3,7 +3,7 @@
 Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.6 faites, 2.7 suivante (puis arrêt au CHECKPOINT A).
+**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.7 faites, arrêt au CHECKPOINT A (clé Gemini, modèles, quotas).
 
 ## Phase 0 : mise en place
 
@@ -61,9 +61,9 @@ Branche `p2-rag`. Plan des étapes 2.0 à 2.5 validé ; écarts avec la spec : v
 - [x] 2.2 Données (FinanceBench, Qonto, sans réponse ; paraphrases `qonto-para` après le CHECKPOINT A)
 - [x] 2.3 Ingestion des PDF et chunking (choix de la variante : 2.4)
 - [x] 2.4 Recherche sur les nouveaux corpus (variante retenue : `table`)
-- [x] 2.5 Reranker (FinanceBench : mmarco, `top_n_in` 20 ; Qonto et Sujet : aucun)
+- [x] 2.5 Reranker (aucun corpus n'en garde un, voir 0009)
 - [x] 2.6 Client LLM durci
-- [ ] 2.7 Pipeline RAG
+- [x] 2.7 Pipeline RAG
 - [ ] CHECKPOINT HUMAIN A : clé Gemini, quotas, étiquettes du juge
 - [ ] 2.8 Juge LLM et calibration
 - [ ] 2.9 Évaluation de la génération
@@ -155,15 +155,30 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
 
 ### 2.5 : reranker sur dev (détail et latences dans [`decisions/0009-reranker.md`](decisions/0009-reranker.md))
 - FinanceBench, corpus complet : `PageHit@5` 0.320 sans reranker, 0.400 avec mmarco (`top_n_in` 20), p95 du rerank 7 178 ms sur cette machine.
-- **Le reranker dégrade le mode « document donné »** (0.500 sans, 0.400 avec) : à trancher en 2.7 / 2.9.
-- **À trancher avant 2.9** : le dense seul fait mieux (0.420 corpus complet, 0.540 document donné) que la configuration retenue.
+- Le reranker dégradait le mode « document donné », et le dense seul faisait mieux que la configuration retenue.
+  Mesure complémentaire « dense + mmarco » : au mieux `PageHit@5` 0.400 en corpus complet, contre 0.420 pour le
+  dense seul. **FinanceBench : dense seul, sans reranker** (critère écrit avant la mesure, voir 0009).
 - Qonto et Sujet : aucune configuration ne dépasse l'hybride (nDCG@10) ; beaucoup de paires tronquées à 512 tokens.
 - Demo (0.1 CPU) : reranker très probablement coupé ; décision en 2.11 après mesure dans le conteneur.
+- Correction en route (2.7) : les compteurs de paires des JSON se cumulaient d'une profondeur à l'autre ; code
+  corrigé et tableau de 0009 rectifié par différence.
 
 ### 2.6 : client LLM (décision [`0010`](decisions/0010-llm-backend.md))
 - Limite par minute et budget quotidien par modèle, reprise par le cache, sortie JSON validée, `parse_error`,
   backoff avec jitter, clé masquée ; tâche `poe llm-models`. Testé avec le backend `fake` et des bouchons, sans réseau.
 - Aucun appel réel à un LLM : le premier aura lieu au CHECKPOINT A.
+
+### 2.7 : pipeline RAG (`src/fa/rag/`, `pipelines/rag_local.py`)
+- Recherche par corpus, réglée dans le profil `local` : FinanceBench dense, Qonto hybride, Sujet-FR BM25
+  (validation, nDCG@10 0.7146 contre 0.6076 pour l'hybride) ; aucun reranker.
+- Contexte : passages entiers dans l'ordre du classement jusqu'à 12 000 caractères ; le premier est toujours gardé,
+  même plus long. Balises `</passage>` présentes dans un texte neutralisées (test).
+- Citations hors de 1..n rejetées et comptées. Vérification des nombres sur le corps des passages cités, sans
+  l'en-tête ; noms d'entreprise cités et mentions 10-K / 10-Q / 8-K ignorés ; un nombre positif de la réponse peut
+  correspondre à un négatif entre parenthèses, pas l'inverse.
+- **Limite** : la règle est stricte. Un ratio calculé ou une conversion d'unité est signalé `grounded: false`.
+  L'en-tête indexé porte la page 0-based ; l'API affiche la page 1-based.
+- Essai sur les trois index réels avec le faux modèle (aucun appel réseau).
 
 ## Mesures
 

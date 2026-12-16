@@ -34,6 +34,9 @@ class CorpusConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     language: Literal["en", "fr"]
+    mode: Literal["bm25", "dense", "hybrid"] = Field(
+        default="hybrid", description="Retrieval of /v1/ask"
+    )
     rerank: bool = Field(default=True, description="Apply the reranker on this corpus")
     chunking: Literal["plain", "table"] | None = Field(
         default=None, description="Chunking variant of the PDF corpora (financebench only)"
