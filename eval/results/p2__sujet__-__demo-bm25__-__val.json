@@ -1,0 +1,28 @@
+{
+  "suite": "p2",
+  "run_name": "bm25",
+  "profile": "demo",
+  "corpus": "sujet",
+  "variant": null,
+  "mode": "bm25",
+  "scope": "-",
+  "split": "val",
+  "reranker": null,
+  "metrics": {
+    "ndcg@10": 0.7146399191660635,
+    "recall@10": 0.8723404255319149,
+    "recall@100": 0.9744680851063829,
+    "mrr@10": 0.6639479905437364
+  },
+  "latency": {
+    "p50_ms": 0.32270001247525215,
+    "p95_ms": 0.42805499979294837,
+    "queries": 1410
+  },
+  "peak_rss_mib": 1630.5859375,
+  "n_queries": 1410,
+  "limit": null,
+  "git_sha": "f29c065f007c42d49b6305481cc2f5d975d39326",
+  "git_dirty": false,
+  "timestamp": "2026-12-17T07:28:14+00:00"
+}

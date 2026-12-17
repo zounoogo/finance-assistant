@@ -155,55 +155,67 @@ and Qonto `dev`, Sujet-FR validation. Profile `local`.
 <!-- P2-RETRIEVAL:START -->
 **FinanceBench, dev (50 questions)**
 
-| Chunking | Scope | Mode | Reranker | PageHit@1 | PageHit@5 | PageHit@10 | PageRecall@5 | DocHit@5 | DocHit@10 | p50 (ms) |
-| :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| plain | doc | bm25 | - | 0.220 | 0.400 | 0.460 | 0.350 | 1.000 | 1.000 | 3 |
-| plain | doc | dense | - | 0.180 | 0.360 | 0.480 | 0.320 | 1.000 | 1.000 | 56 |
-| plain | doc | hybrid | - | 0.220 | 0.400 | 0.480 | 0.370 | 1.000 | 1.000 | 47 |
-| plain | full | bm25 | - | 0.120 | 0.120 | 0.160 | 0.110 | 0.440 | 0.580 | 1 |
-| plain | full | dense | - | 0.140 | 0.240 | 0.320 | 0.220 | 0.900 | 0.960 | 78 |
-| plain | full | hybrid | - | 0.140 | 0.220 | 0.320 | 0.200 | 0.820 | 0.900 | 68 |
-| table | doc | bm25 | - | 0.220 | 0.420 | 0.520 | 0.370 | 1.000 | 1.000 | 7 |
-| table | doc | dense | - | 0.280 | 0.540 | 0.620 | 0.480 | 1.000 | 1.000 | 66 |
-| table | doc | hybrid | - | 0.300 | 0.500 | 0.660 | 0.450 | 1.000 | 1.000 | 64 |
-| table | doc | dense | mmarco (n=10) | 0.200 | 0.460 | 0.620 | 0.400 | 1.000 | 1.000 | 3237 |
-| table | doc | hybrid | mmarco (n=10) | 0.180 | 0.460 | 0.660 | 0.400 | 1.000 | 1.000 | 2961 |
-| table | doc | dense | mmarco (n=20) | 0.180 | 0.420 | 0.640 | 0.380 | 1.000 | 1.000 | 5255 |
-| table | doc | hybrid | mmarco (n=20) | 0.180 | 0.400 | 0.640 | 0.370 | 1.000 | 1.000 | 4841 |
-| table | doc | dense | mmarco (n=50) | 0.160 | 0.340 | 0.580 | 0.310 | 1.000 | 1.000 | 12171 |
-| table | doc | hybrid | mmarco (n=50) | 0.160 | 0.360 | 0.540 | 0.330 | 1.000 | 1.000 | 10293 |
-| table | full | bm25 | - | 0.100 | 0.140 | 0.180 | 0.130 | 0.480 | 0.640 | 1 |
-| table | full | dense | - | 0.240 | 0.420 | 0.460 | 0.350 | 0.880 | 0.900 | 86 |
-| table | full | hybrid | - | 0.120 | 0.320 | 0.420 | 0.270 | 0.800 | 0.900 | 83 |
-| table | full | dense | mmarco (n=10) | 0.160 | 0.400 | 0.460 | 0.350 | 0.900 | 0.900 | 4617 |
-| table | full | hybrid | mmarco (n=10) | 0.140 | 0.360 | 0.420 | 0.300 | 0.840 | 0.900 | 3697 |
-| table | full | dense | mmarco (n=20) | 0.160 | 0.360 | 0.500 | 0.310 | 0.900 | 0.940 | 5153 |
-| table | full | hybrid | mmarco (n=20) | 0.120 | 0.400 | 0.500 | 0.320 | 0.900 | 0.920 | 5402 |
-| table | full | dense | mmarco (n=50) | 0.140 | 0.340 | 0.500 | 0.300 | 0.940 | 0.940 | 11622 |
-| table | full | hybrid | mmarco (n=50) | 0.160 | 0.360 | 0.520 | 0.320 | 0.900 | 0.960 | 11014 |
+| Chunking | Scope | Mode | Profile | Reranker | PageHit@1 | PageHit@5 | PageHit@10 | PageRecall@5 | DocHit@5 | DocHit@10 | p50 (ms) |
+| :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| plain | doc | bm25 | local | - | 0.220 | 0.400 | 0.460 | 0.350 | 1.000 | 1.000 | 3 |
+| plain | doc | dense | local | - | 0.180 | 0.360 | 0.480 | 0.320 | 1.000 | 1.000 | 56 |
+| plain | doc | hybrid | local | - | 0.220 | 0.400 | 0.480 | 0.370 | 1.000 | 1.000 | 47 |
+| plain | full | bm25 | local | - | 0.120 | 0.120 | 0.160 | 0.110 | 0.440 | 0.580 | 1 |
+| plain | full | dense | local | - | 0.140 | 0.240 | 0.320 | 0.220 | 0.900 | 0.960 | 78 |
+| plain | full | hybrid | local | - | 0.140 | 0.220 | 0.320 | 0.200 | 0.820 | 0.900 | 68 |
+| table | doc | bm25 | local | - | 0.220 | 0.420 | 0.520 | 0.370 | 1.000 | 1.000 | 7 |
+| table | doc | bm25 | demo | - | 0.220 | 0.420 | 0.520 | 0.370 | 1.000 | 1.000 | 4 |
+| table | doc | dense | local | - | 0.280 | 0.540 | 0.620 | 0.480 | 1.000 | 1.000 | 66 |
+| table | doc | dense | demo | - | 0.260 | 0.500 | 0.660 | 0.450 | 1.000 | 1.000 | 50 |
+| table | doc | hybrid | local | - | 0.300 | 0.500 | 0.660 | 0.450 | 1.000 | 1.000 | 64 |
+| table | doc | hybrid | demo | - | 0.240 | 0.520 | 0.600 | 0.480 | 1.000 | 1.000 | 55 |
+| table | doc | dense | local | mmarco (n=10) | 0.200 | 0.460 | 0.620 | 0.400 | 1.000 | 1.000 | 3237 |
+| table | doc | hybrid | local | mmarco (n=10) | 0.180 | 0.460 | 0.660 | 0.400 | 1.000 | 1.000 | 2961 |
+| table | doc | dense | local | mmarco (n=20) | 0.180 | 0.420 | 0.640 | 0.380 | 1.000 | 1.000 | 5255 |
+| table | doc | hybrid | local | mmarco (n=20) | 0.180 | 0.400 | 0.640 | 0.370 | 1.000 | 1.000 | 4841 |
+| table | doc | dense | local | mmarco (n=50) | 0.160 | 0.340 | 0.580 | 0.310 | 1.000 | 1.000 | 12171 |
+| table | doc | hybrid | local | mmarco (n=50) | 0.160 | 0.360 | 0.540 | 0.330 | 1.000 | 1.000 | 10293 |
+| table | full | bm25 | local | - | 0.100 | 0.140 | 0.180 | 0.130 | 0.480 | 0.640 | 1 |
+| table | full | bm25 | demo | - | 0.100 | 0.140 | 0.180 | 0.130 | 0.480 | 0.640 | 1 |
+| table | full | dense | local | - | 0.240 | 0.420 | 0.460 | 0.350 | 0.880 | 0.900 | 86 |
+| table | full | dense | demo | - | 0.160 | 0.360 | 0.520 | 0.320 | 0.880 | 0.940 | 108 |
+| table | full | hybrid | local | - | 0.120 | 0.320 | 0.420 | 0.270 | 0.800 | 0.900 | 83 |
+| table | full | hybrid | demo | - | 0.140 | 0.280 | 0.380 | 0.250 | 0.840 | 0.900 | 111 |
+| table | full | dense | local | mmarco (n=10) | 0.160 | 0.400 | 0.460 | 0.350 | 0.900 | 0.900 | 4617 |
+| table | full | hybrid | local | mmarco (n=10) | 0.140 | 0.360 | 0.420 | 0.300 | 0.840 | 0.900 | 3697 |
+| table | full | dense | local | mmarco (n=20) | 0.160 | 0.360 | 0.500 | 0.310 | 0.900 | 0.940 | 5153 |
+| table | full | hybrid | local | mmarco (n=20) | 0.120 | 0.400 | 0.500 | 0.320 | 0.900 | 0.920 | 5402 |
+| table | full | dense | local | mmarco (n=50) | 0.140 | 0.340 | 0.500 | 0.300 | 0.940 | 0.940 | 11622 |
+| table | full | hybrid | local | mmarco (n=50) | 0.160 | 0.360 | 0.520 | 0.320 | 0.900 | 0.960 | 11014 |
 
 **Qonto (dev) and Sujet-FR (validation)**
 
-| Corpus | Split | Mode | Reranker | nDCG@10 | Recall@10 | Recall@100 | MRR@10 | p50 (ms) |
-| :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| qonto | dev | bm25 | - | 0.7039 | 0.8710 | 0.9785 | 0.6501 | 0 |
-| qonto | dev | dense | - | 0.7461 | 0.9140 | 0.9785 | 0.6907 | 39 |
-| qonto | dev | hybrid | - | 0.8025 | 0.9355 | 0.9892 | 0.7588 | 39 |
-| qonto | dev | hybrid | me5fr (n=10) | 0.5939 | 0.6452 | 0.9892 | 0.5772 | 2879 |
-| qonto | dev | hybrid | me5fr (n=20) | 0.5854 | 0.6237 | 0.9892 | 0.5726 | 5377 |
-| qonto | dev | hybrid | me5fr (n=50) | 0.5828 | 0.6237 | 0.9892 | 0.5694 | 13624 |
-| qonto | dev | hybrid | mmarco (n=10) | 0.7920 | 0.8817 | 0.9892 | 0.7622 | 2942 |
-| qonto | dev | hybrid | mmarco (n=20) | 0.7855 | 0.8710 | 0.9892 | 0.7567 | 6174 |
-| qonto | dev | hybrid | mmarco (n=50) | 0.7837 | 0.8817 | 0.9892 | 0.7513 | 14578 |
-| sujet | val | bm25 | - | 0.7146 | 0.8723 | 0.9745 | 0.6639 | 0 |
-| sujet | val | dense | - | 0.4301 | 0.5957 | 0.8454 | 0.3783 | 39 |
-| sujet | val | hybrid | - | 0.6076 | 0.7709 | 0.9695 | 0.5555 | 37 |
-| sujet | val | hybrid | me5fr (n=10) | 0.4830 | 0.6021 | 0.9695 | 0.4449 | 2973 |
-| sujet | val | hybrid | me5fr (n=20) | 0.4774 | 0.5887 | 0.9695 | 0.4417 | 5607 |
-| sujet | val | hybrid | me5fr (n=50) | 0.4650 | 0.5631 | 0.9695 | 0.4333 | 13550 |
-| sujet | val | hybrid | mmarco (n=10) | 0.5479 | 0.6730 | 0.9695 | 0.5079 | 3102 |
-| sujet | val | hybrid | mmarco (n=20) | 0.5465 | 0.6766 | 0.9695 | 0.5053 | 8132 |
-| sujet | val | hybrid | mmarco (n=50) | 0.5375 | 0.6610 | 0.9695 | 0.4981 | 12140 |
+| Corpus | Split | Mode | Profile | Reranker | nDCG@10 | Recall@10 | Recall@100 | MRR@10 | p50 (ms) |
+| :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| qonto | dev | bm25 | local | - | 0.7039 | 0.8710 | 0.9785 | 0.6501 | 0 |
+| qonto | dev | bm25 | demo | - | 0.7039 | 0.8710 | 0.9785 | 0.6501 | 0 |
+| qonto | dev | dense | local | - | 0.7461 | 0.9140 | 0.9785 | 0.6907 | 39 |
+| qonto | dev | dense | demo | - | 0.7345 | 0.9247 | 0.9892 | 0.6736 | 22 |
+| qonto | dev | hybrid | local | - | 0.8025 | 0.9355 | 0.9892 | 0.7588 | 39 |
+| qonto | dev | hybrid | demo | - | 0.7783 | 0.9462 | 0.9785 | 0.7249 | 22 |
+| qonto | dev | hybrid | local | me5fr (n=10) | 0.5939 | 0.6452 | 0.9892 | 0.5772 | 2879 |
+| qonto | dev | hybrid | local | me5fr (n=20) | 0.5854 | 0.6237 | 0.9892 | 0.5726 | 5377 |
+| qonto | dev | hybrid | local | me5fr (n=50) | 0.5828 | 0.6237 | 0.9892 | 0.5694 | 13624 |
+| qonto | dev | hybrid | local | mmarco (n=10) | 0.7920 | 0.8817 | 0.9892 | 0.7622 | 2942 |
+| qonto | dev | hybrid | local | mmarco (n=20) | 0.7855 | 0.8710 | 0.9892 | 0.7567 | 6174 |
+| qonto | dev | hybrid | local | mmarco (n=50) | 0.7837 | 0.8817 | 0.9892 | 0.7513 | 14578 |
+| sujet | val | bm25 | local | - | 0.7146 | 0.8723 | 0.9745 | 0.6639 | 0 |
+| sujet | val | bm25 | demo | - | 0.7146 | 0.8723 | 0.9745 | 0.6639 | 0 |
+| sujet | val | dense | local | - | 0.4301 | 0.5957 | 0.8454 | 0.3783 | 39 |
+| sujet | val | dense | demo | - | 0.6197 | 0.8135 | 0.9617 | 0.5583 | 34 |
+| sujet | val | hybrid | local | - | 0.6076 | 0.7709 | 0.9695 | 0.5555 | 37 |
+| sujet | val | hybrid | demo | - | 0.7018 | 0.8865 | 0.9943 | 0.6425 | 35 |
+| sujet | val | hybrid | local | me5fr (n=10) | 0.4830 | 0.6021 | 0.9695 | 0.4449 | 2973 |
+| sujet | val | hybrid | local | me5fr (n=20) | 0.4774 | 0.5887 | 0.9695 | 0.4417 | 5607 |
+| sujet | val | hybrid | local | me5fr (n=50) | 0.4650 | 0.5631 | 0.9695 | 0.4333 | 13550 |
+| sujet | val | hybrid | local | mmarco (n=10) | 0.5479 | 0.6730 | 0.9695 | 0.5079 | 3102 |
+| sujet | val | hybrid | local | mmarco (n=20) | 0.5465 | 0.6766 | 0.9695 | 0.5053 | 8132 |
+| sujet | val | hybrid | local | mmarco (n=50) | 0.5375 | 0.6610 | 0.9695 | 0.4981 | 12140 |
 <!-- P2-RETRIEVAL:END -->
 
 ### Generation on the P2 corpora

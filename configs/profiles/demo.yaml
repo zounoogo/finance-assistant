@@ -12,10 +12,11 @@ corpora:
   financebench:
     language: en
     chunking: table
-    mode: dense  # provisional: measured with the demo encoder in step 2.11
+    mode: dense  # best PageHit@5 on dev over the whole corpus with the demo encoder
     rerank: false
   qonto:
     language: fr
+    mode: hybrid  # best nDCG@10 on dev with the demo encoder
     rerank: false
 encoder:
   type: onnx

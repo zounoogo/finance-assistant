@@ -13,6 +13,7 @@ START = "<!-- P2-RETRIEVAL:START -->"
 END = "<!-- P2-RETRIEVAL:END -->"
 NO_RESULTS = "_No P2 retrieval results yet._"
 MODE_ORDER = {"bm25": 0, "dense": 1, "hybrid": 2}
+PROFILE_ORDER = {"local": 0, "demo": 1}
 PAGE_COLUMNS = [
     "page_hit@1",
     "page_hit@5",
@@ -49,6 +50,7 @@ def _sort_key(result: dict[str, Any]) -> tuple:
         result["scope"],
         _reranker_label(result),
         MODE_ORDER.get(result["mode"], 9),
+        PROFILE_ORDER.get(result.get("profile", "local"), 9),
     )
 
 
@@ -63,14 +65,15 @@ def render_page_table(results: Sequence[dict[str, Any]]) -> str:
             r["variant"],
             r["scope"],
             r["mode"],
+            r.get("profile", "local"),
             _reranker_label(r),
             *(f"{r['metrics'][c]:.3f}" for c in PAGE_COLUMNS),
             f"{r['latency']['p50_ms']:.0f}",
         ]
         for r in sorted(results, key=_sort_key)
     ]
-    headers = ["Chunking", "Scope", "Mode", "Reranker", *map(_display, PAGE_COLUMNS), "p50 (ms)"]
-    return _table(headers, rows, 4)
+    columns = [*map(_display, PAGE_COLUMNS), "p50 (ms)"]
+    return _table(["Chunking", "Scope", "Mode", "Profile", "Reranker", *columns], rows, 5)
 
 
 def render_ranking_table(results: Sequence[dict[str, Any]]) -> str:
@@ -79,6 +82,7 @@ def render_ranking_table(results: Sequence[dict[str, Any]]) -> str:
             r["corpus"],
             r["split"],
             r["mode"],
+            r.get("profile", "local"),
             _reranker_label(r),
             *(f"{r['metrics'][c]:.4f}" for c in RANK_COLUMNS),
             f"{r['latency']['p50_ms']:.0f}",
@@ -89,13 +93,14 @@ def render_ranking_table(results: Sequence[dict[str, Any]]) -> str:
         "Corpus",
         "Split",
         "Mode",
+        "Profile",
         "Reranker",
         "nDCG@10",
         "Recall@10",
         "Recall@100",
         "MRR@10",
     ]
-    return _table([*headers, "p50 (ms)"], rows, 4)
+    return _table([*headers, "p50 (ms)"], rows, 5)
 
 
 def _display(column: str) -> str:

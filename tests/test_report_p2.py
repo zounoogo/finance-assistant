@@ -91,7 +91,7 @@ def test_p2_report_tables_and_filters(tmp_path: Path) -> None:
     table = report_p2.render_p2_retrieval(results)
     assert "FinanceBench, dev (50 questions)" in table
     assert table.index("| plain | full | bm25 |") < table.index("| plain | full | hybrid |")
-    assert "PageHit@5" in table and "| qonto | dev | dense | - | 0.2500 |" in table
+    assert "PageHit@5" in table and "| qonto | dev | dense | local | - | 0.2500 |" in table
     assert report_p2.render_p2_retrieval([]) == report_p2.NO_RESULTS
 
 
