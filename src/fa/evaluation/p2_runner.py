@@ -128,7 +128,7 @@ def result_path(result: P2Result, results_dir: Path = Path("eval/results")) -> P
         "p2",
         result.corpus,
         result.variant or "-",
-        result.run_name,
+        result.run_name if result.profile == "local" else f"{result.profile}-{result.run_name}",
         result.scope,
         result.split,
     ]

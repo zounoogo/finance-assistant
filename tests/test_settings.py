@@ -140,7 +140,7 @@ def test_local_profile_p2_fields() -> None:
 
 def test_demo_profile_p2_fields() -> None:
     settings = Settings(profile="demo")
-    assert set(settings.corpora) == {"fiqa", "sujet"}  # P2 corpora arrive with the artifacts
+    assert set(settings.corpora) == {"fiqa", "sujet", "financebench", "qonto"}
     assert settings.reranker.type == "none"
     assert settings.llm.backend == "gemini"
     assert settings.llm.model is None  # never in the YAML

@@ -7,6 +7,16 @@ corpora:
     language: en
   sujet:
     language: fr
+    mode: bm25  # best of the three on validation; /v1/search still takes its own mode
+    rerank: false
+  financebench:
+    language: en
+    chunking: table
+    mode: dense  # provisional: measured with the demo encoder in step 2.11
+    rerank: false
+  qonto:
+    language: fr
+    rerank: false
 encoder:
   type: onnx
   model: encoder  # relative to artifacts_dir
@@ -17,8 +27,7 @@ top_k_candidates: 100
 rate_limit: 30/minute
 log_level: INFO
 port: 10000
-# P2 provisional values. The corpora stay fiqa and sujet until the P2 artifacts exist (step 2.11),
-# and the reranker is decided there from memory and CPU measurements (decision 0009).
+# No reranker: none was kept on any corpus on dev (decision 0009).
 reranker:
   type: none
 llm:

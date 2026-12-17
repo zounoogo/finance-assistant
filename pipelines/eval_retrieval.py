@@ -33,6 +33,8 @@ from fa.evaluation.p2_runner import (
 from fa.evaluation.runner import load_split
 from fa.retrieval.bm25 import BM25Index, BM25Tokenizer
 from fa.retrieval.dense import DenseRetriever, build_index
+from fa.retrieval.encoder import Encoder
+from fa.retrieval.encoder_onnx import OnnxEncoder
 from fa.retrieval.encoder_st import STEncoder
 from fa.retrieval.filters import doc_mask
 from fa.retrieval.hybrid import HybridRetriever
@@ -88,10 +90,13 @@ def bm25_index(corpus: Corpus, language: str) -> BM25Index:
 
 
 def dense_retriever(
-    settings: Settings, corpus: Corpus, label: str, encoder: STEncoder, revision: str | None
+    settings: Settings, corpus: Corpus, label: str, encoder: Encoder, revision: str | None
 ) -> DenseRetriever:
-    model = settings.encoder.model
-    embeddings = passage_embeddings(settings, label, corpus.texts, model, revision, encoder)
+    """Passages are always encoded by the float32 source model, as when the artifacts are built."""
+    onnx = isinstance(encoder, OnnxEncoder)
+    model = encoder.source_model if onnx else settings.encoder.model
+    passage_encoder = None if onnx else encoder
+    embeddings = passage_embeddings(settings, label, corpus.texts, model, revision, passage_encoder)
     return DenseRetriever(encoder, build_index(embeddings, settings.index_type), corpus.doc_ids)
 
 
@@ -107,7 +112,12 @@ class Searchers:
         return lambda query, mask: retriever.search(query, 100, mask)
 
 
-def load_encoder(settings: Settings) -> tuple[STEncoder, str | None]:
+def load_encoder(settings: Settings) -> tuple[Encoder, str | None]:
+    """The query encoder of the profile: int8 ONNX in `demo`, sentence-transformers in `local`."""
+    if settings.encoder.type == "onnx":
+        folder = settings.artifacts_dir / settings.encoder.model
+        encoder = OnnxEncoder(folder, settings.encoder.max_length)
+        return encoder, encoder.revision
     revision = load_experiments(["dense"])[0].get("revision")
     return STEncoder(settings.encoder.model, settings.encoder.max_length, revision), revision
 
@@ -118,7 +128,7 @@ def build_searchers(
     language: str,
     label: str,
     modes: list[str],
-    encoder: tuple[STEncoder, str | None] | None = None,
+    encoder: tuple[Encoder, str | None] | None = None,
 ) -> Searchers:
     need_dense = bool({"dense", "hybrid"} & set(modes))
     need_bm25 = bool({"bm25", "hybrid"} & set(modes))
@@ -293,7 +303,7 @@ def eval_ranking_corpus(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--profile", default="local", choices=["local"])
+    parser.add_argument("--profile", default="local", choices=["local", "demo"])
     parser.add_argument("--corpus", action="append", choices=CORPORA)
     parser.add_argument("--split", default="dev", choices=["dev"], help="the test split is refused")
     parser.add_argument("--variant", default="both", choices=["plain", "table", "both"])
