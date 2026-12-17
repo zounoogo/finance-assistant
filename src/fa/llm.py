@@ -9,8 +9,8 @@ Pydantic schema, retries an invalid answer once and reports `parse_error` otherw
 (API) never sleeps: it raises at once so that the caller can answer in degraded mode.
 
 ``params`` are passed to the backend as is (Ollama ``options``, Gemini ``GenerateContentConfig``
-fields), so their names are backend-specific. The google-genai SDK is imported lazily: it costs memory
-and only the gemini backend needs it. API keys never appear in logs or error messages.
+fields), so their names are backend-specific. The google-genai SDK is imported lazily: it costs
+memory and only the gemini backend needs it. API keys never appear in logs or error messages.
 """
 
 import logging
