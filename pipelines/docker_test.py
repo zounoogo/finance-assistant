@@ -172,7 +172,8 @@ def run_test(args: argparse.Namespace, report: dict[str, Any]) -> None:
     docker("rm", "-f", CONTAINER, check=False)
     llm_args = []
     if args.llm_env_file:  # nine timed answers: the demo's 5 per minute would turn some down
-        llm_args = ["--env-file", str(args.llm_env_file), "-e", "LLM__RPM=12"]
+        llm_args = ["--env-file", str(args.llm_env_file)]
+        llm_args += ["-e", "PROFILE=demo", "-e", "LLM__RPM=12"]  # the file may say otherwise
     docker(
         "run", "-d", "--name", CONTAINER,
         f"--memory={args.memory}", f"--cpus={args.cpus}",

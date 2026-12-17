@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0]
 
 ### Changed
 
@@ -15,6 +15,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Profile fields for P2: corpora `financebench` and `qonto`, `reranker`, `llm`, `generation`.
+- Data preparation for FinanceBench and Qonto, PDF ingestion with page-bounded and table-aware chunks.
+- Page-level retrieval metrics, evaluation on dev for both profiles, and a cross-encoder comparison
+  (no reranker kept).
+- LLM client with cache, rate limiter, daily budget and resume; RAG pipeline with citation and
+  number checks.
+- LLM judge calibrated on hand labels, generation evaluation and rule-based error analysis.
+- `POST /v1/ask` with citations and a degraded mode, `GET /v1/examples`, and the demo page section.
+- Artifacts for the new corpora, golden questions after deploy, P2 thresholds in the quality gate.
+
+### Deployment notes
+
+- The served image now contains the `google-genai` SDK. Set `GEMINI_API_KEY` and `LLM__MODEL` in the
+  Render environment; without them `/v1/ask` returns passages only.
 
 ## [0.1.0]
 
