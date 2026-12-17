@@ -135,3 +135,11 @@ def test_the_same_question_is_answered_from_the_cache(tmp_path: Path, monkeypatc
         for question in ("Revenue?", "  revenue?  "):
             client.post("/v1/ask", json={"question": question, "corpus": "qonto"})
     assert backend.calls == 1
+
+
+def test_the_examples_come_from_the_artifacts(tmp_path: Path, monkeypatch) -> None:
+    client = client_for(tmp_path, monkeypatch, None)
+    assert client.get("/v1/examples").json() == []
+    (tmp_path / "examples.json").write_text('[{"question": "q"}]', encoding="utf-8")
+    assert client.get("/v1/examples").json() == [{"question": "q"}]
+    assert "Gemini" in client.get("/").text

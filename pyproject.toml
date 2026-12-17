@@ -22,6 +22,7 @@ dependencies = [
     "pyyaml",
     "pystemmer>=3",
     "tzdata>=2026.6 ; sys_platform == 'win32'",
+    "google-genai>=3.9.0",
 ]
 
 [dependency-groups]
@@ -38,7 +39,6 @@ ml = [
     "huggingface-hub>=0.36.2",
     "pymupdf>=2.2",
 ]
-llm = ["google-genai"]
 dev = [
     "pytest",
     "ruff",

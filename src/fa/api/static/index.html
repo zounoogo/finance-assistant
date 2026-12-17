@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>finance-assistant search</title>
+<title>finance-assistant</title>
 <style>
   body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
   form { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -11,6 +11,10 @@
   select, button { padding: .4rem; font: inherit; }
   .muted { color: #666; font-size: .9rem; }
   li { margin-bottom: 1rem; }
+  textarea { flex: 1 1 100%; padding: .5rem; font: inherit; }
+  .warning { border: 1px solid #b45309; background: #fef3c7; color: #5c2e06; padding: .5rem .75rem; border-radius: .4rem; }
+  #examples { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0; }
+  #answer { white-space: pre-wrap; }
 </style>
 </head>
 <body>
@@ -18,6 +22,26 @@
 <p>Search financial passages in English (FiQA) or French (Sujet).</p>
 <p class="muted">The service may take about a minute to wake up after a quiet period.
   <a href="https://github.com/zounoogo/finance-assistant">Source code</a></p>
+<section>
+<h2>Ask (answers with citations)</h2>
+<p class="warning" lang="fr">Démo publique : ne saisissez aucune donnée personnelle, les questions sont envoyées à l'API Gemini (offre gratuite). Pas un conseil financier.</p>
+<p class="muted">Public demo: do not type any personal data; questions are sent to the Gemini API (free tier). Not financial advice.</p>
+<div id="examples"></div>
+<form id="ask">
+  <textarea id="question" rows="3" maxlength="600" required placeholder="Ask a question" aria-label="Question"></textarea>
+  <select id="ask-corpus" aria-label="Corpus">
+    <option value="financebench">FinanceBench, company filings (English)</option>
+    <option value="qonto">Qonto help center (French)</option>
+    <option value="sujet">Sujet (French)</option>
+  </select>
+  <button type="submit">Ask</button>
+</form>
+<p class="muted" id="ask-status" role="status"></p>
+<p id="answer"></p>
+<ul id="citations"></ul>
+<details id="passages-box" hidden><summary>Retrieved passages</summary><ol id="passages"></ol></details>
+</section>
+<h2>Search</h2>
 <form id="form">
   <input type="search" id="q" maxlength="512" required placeholder="Ask a question" aria-label="Query">
   <select id="corpus" aria-label="Corpus">
@@ -65,6 +89,78 @@
       el("status").textContent = "No answer from the service: it may be waking up.";
     }
   });
+
+  const item = (tag, text, className) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+  const place = (c) => [c.doc, c.page && "p. " + c.page].filter(Boolean).join(", ") || "source";
+  const linkTo = (c) => {
+    if (!c.url || !/^https?:\/\//.test(c.url)) return item("span", place(c));
+    const link = item("a", place(c));
+    link.href = c.page ? c.url + "#page=" + c.page : c.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    return link;
+  };
+  const show = (data, precomputed) => {
+    el("answer").textContent = data.answer || "";
+    el("citations").replaceChildren(...data.citations.map((c) => {
+      const row = item("li", "[" + c.n + "] ");
+      row.append(linkTo(c), item("div", c.excerpt, "muted"));
+      return row;
+    }));
+    el("passages").replaceChildren(...data.passages.map((p) => {
+      const row = document.createElement("li");
+      row.append(linkTo(p), item("div", p.text, "muted"));
+      return row;
+    }));
+    el("passages-box").hidden = data.passages.length === 0;
+    el("passages-box").open = data.degraded || !data.answer;
+    const notes = [];
+    if (precomputed) notes.push("Precomputed example.");
+    if (data.degraded) notes.push("No generated answer (" + data.degraded_reason + "): passages only.");
+    if (data.refused) notes.push("The documents do not answer this question.");
+    if (data.grounded === false) notes.push("Check the figures: " + data.ungrounded_numbers.join(", ") + " not found in the cited passages.");
+    el("ask-status").textContent = notes.join(" ");
+  };
+  el("ask").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    el("answer").textContent = "";
+    el("citations").replaceChildren();
+    el("passages-box").hidden = true;
+    el("ask-status").textContent = "Searching and writing...";
+    try {
+      const response = await fetch("/v1/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: el("question").value, corpus: el("ask-corpus").value }),
+      });
+      if (!response.ok) {
+        el("ask-status").textContent = response.status === 503
+          ? "The service is still loading, try again shortly."
+          : response.status === 429 ? "Too many requests, wait a minute." : "Error " + response.status;
+        return;
+      }
+      show(await response.json(), false);
+    } catch (error) {
+      el("ask-status").textContent = "No answer from the service: it may be waking up.";
+    }
+  });
+  fetch("/v1/examples").then((response) => response.json()).then((examples) => {
+    for (const example of examples) {
+      const button = item("button", example.question);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        el("question").value = example.question;
+        el("ask-corpus").value = example.corpus;
+        show(example.response, true);
+      });
+      el("examples").append(button);
+    }
+  }).catch(() => {});
 </script>
 </body>
 </html>

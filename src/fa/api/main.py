@@ -5,6 +5,7 @@ Behind a proxy (Render), start uvicorn with ``--proxy-headers --forwarded-allow-
 the client IP used by the rate limiter comes from X-Forwarded-For.
 """
 
+import json
 import logging
 import os
 import re
@@ -165,9 +166,22 @@ def _ask_response(request_id: str, outcome: Outcome) -> AskResponse:
     )
 
 
+EXAMPLES_FILE = "examples.json"
+
+
+def read_examples(artifacts_dir: Path) -> list[dict]:
+    """Precomputed answers (pipelines/precompute_examples.py): they work without any quota."""
+    path = artifacts_dir / EXAMPLES_FILE
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+
+
 def _add_ask_routes(
     app: FastAPI, limiter: Limiter, state: ArtifactState, ask: AskService, settings: Settings
 ) -> None:
+    @app.get("/v1/examples")
+    async def examples(request: Request) -> list[dict]:
+        return read_examples(settings.artifacts_dir)
+
     @app.post("/v1/ask", response_model=AskResponse)
     @limiter.limit(settings.ask_rate_limit)
     def ask_route(request: Request, body: AskRequest) -> AskResponse:  # sync: thread pool

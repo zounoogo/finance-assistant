@@ -800,6 +800,7 @@ dependencies = [
     { name = "bm25s" },
     { name = "faiss-cpu" },
     { name = "fastapi" },
+    { name = "google-genai" },
     { name = "httpx" },
     { name = "numpy" },
     { name = "onnxruntime" },
@@ -819,9 +820,6 @@ dev = [
     { name = "psutil" },
     { name = "pytest" },
     { name = "ruff" },
-]
-llm = [
-    { name = "google-genai" },
 ]
 ml = [
     { name = "datasets" },
@@ -843,6 +841,7 @@ requires-dist = [
     { name = "bm25s" },
     { name = "faiss-cpu" },
     { name = "fastapi" },
+    { name = "google-genai", specifier = ">=3.9.0" },
     { name = "httpx" },
     { name = "numpy" },
     { name = "onnxruntime" },
@@ -863,7 +862,6 @@ dev = [
     { name = "pytest" },
     { name = "ruff" },
 ]
-llm = [{ name = "google-genai" }]
 ml = [
     { name = "datasets" },
     { name = "dvc" },
