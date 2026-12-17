@@ -1,18 +1,18 @@
 {
-  "timestamp": "2026-12-17T07:32:48+00:00",
-  "git_sha": "ef7309cd852648d2cf1db3187d964842fea1f6aa",
+  "timestamp": "2026-12-17T08:02:51+00:00",
+  "git_sha": "16532e6ba077350e65c41e3979a47d2d502cea11",
   "artifacts_source": "local",
   "limits": {
     "memory": "512m",
     "cpus": "0.1"
   },
   "artifacts_version": "0.2.0",
-  "artifacts_files": 39,
+  "artifacts_files": 40,
   "mode": "with-artifacts",
   "image_size_mib": 317.8,
   "torch_absent": true,
-  "time_to_health_s": 29.0,
-  "time_to_ready_s": 16.42,
+  "time_to_health_s": 27.02,
+  "time_to_ready_s": 18.81,
   "ready": {
     "status": "ready",
     "reason": null
@@ -20,102 +20,195 @@
   "smoke_ok": true,
   "search_latency_ms": {
     "fiqa": {
-      "bm25": 1.47,
-      "encode": 139.72,
-      "dense": 295.3,
-      "fusion": 0.25,
-      "texts": 99.51,
-      "total": 536.26
+      "bm25": 0.81,
+      "encode": 81.84,
+      "dense": 94.42,
+      "fusion": 0.24,
+      "texts": 0.23,
+      "total": 177.54
     },
     "sujet": {
-      "bm25": 0.82,
-      "encode": 301.98,
-      "dense": 0.66,
-      "fusion": 0.23,
-      "texts": 0.23,
-      "total": 303.92
+      "bm25": 0.34,
+      "encode": 7.42,
+      "dense": 291.54,
+      "fusion": 0.16,
+      "texts": 0.16,
+      "total": 299.62
     }
   },
   "ask_without_llm": {
     "financebench": {
-      "median_ms": 698.7,
-      "max_ms": 699.7,
+      "median_ms": 599.9,
+      "max_ms": 600.6,
       "calls": [
         {
-          "total_ms": 599.8,
+          "total_ms": 599.9,
           "stages_ms": {
-            "search": 397.49
+            "search": 473.03
           }
         },
         {
-          "total_ms": 698.7,
+          "total_ms": 600.6,
           "stages_ms": {
-            "search": 401.38
+            "search": 297.12
           }
         },
         {
-          "total_ms": 699.7,
+          "total_ms": 201.2,
           "stages_ms": {
-            "search": 401.16
+            "search": 170.41
           }
         }
       ]
     },
     "qonto": {
-      "median_ms": 501.5,
-      "max_ms": 599.1,
+      "median_ms": 497.7,
+      "max_ms": 499.6,
       "calls": [
         {
-          "total_ms": 599.1,
+          "total_ms": 497.7,
           "stages_ms": {
-            "search": 362.09
+            "search": 104.28
           }
         },
         {
-          "total_ms": 501.5,
+          "total_ms": 499.6,
           "stages_ms": {
-            "search": 162.72
+            "search": 271.26
           }
         },
         {
-          "total_ms": 500.3,
+          "total_ms": 400.4,
           "stages_ms": {
-            "search": 200.39
+            "search": 174.04
           }
         }
       ]
     },
     "sujet": {
-      "median_ms": 99.1,
-      "max_ms": 103.5,
+      "median_ms": 60.9,
+      "max_ms": 101.3,
       "calls": [
         {
-          "total_ms": 103.5,
+          "total_ms": 101.3,
           "stages_ms": {
-            "search": 0.66
+            "search": 0.5
           }
         },
         {
-          "total_ms": 99.1,
+          "total_ms": 41.2,
           "stages_ms": {
-            "search": 0.6
+            "search": 0.55
           }
         },
         {
-          "total_ms": 97.6,
+          "total_ms": 60.9,
           "stages_ms": {
-            "search": 0.61
+            "search": 0.57
           }
         }
       ]
     }
   },
-  "mem_usage_mib": 314.1,
+  "ask_with_llm": {
+    "financebench": {
+      "median_ms": 1294.4,
+      "max_ms": 1313.7,
+      "calls": [
+        {
+          "total_ms": 1313.7,
+          "stages_ms": {
+            "search": 348.25,
+            "context": 0.04,
+            "generation": 816.02
+          },
+          "degraded_reason": null
+        },
+        {
+          "total_ms": 1294.4,
+          "stages_ms": {
+            "search": 300.76
+          },
+          "degraded_reason": "llm_error"
+        },
+        {
+          "total_ms": 1152.9,
+          "stages_ms": {
+            "search": 351.58,
+            "context": 0.03,
+            "generation": 762.76
+          },
+          "degraded_reason": null
+        }
+      ]
+    },
+    "qonto": {
+      "median_ms": 1486.2,
+      "max_ms": 1616.0,
+      "calls": [
+        {
+          "total_ms": 1616.0,
+          "stages_ms": {
+            "search": 296.2,
+            "context": 0.04,
+            "generation": 1279.13
+          },
+          "degraded_reason": null
+        },
+        {
+          "total_ms": 1013.5,
+          "stages_ms": {
+            "search": 87.01,
+            "context": 0.03,
+            "generation": 693.48
+          },
+          "degraded_reason": null
+        },
+        {
+          "total_ms": 1486.2,
+          "stages_ms": {
+            "search": 72.62,
+            "context": 0.04,
+            "generation": 1368.97
+          },
+          "degraded_reason": null
+        }
+      ]
+    },
+    "sujet": {
+      "median_ms": 67.8,
+      "max_ms": 99.2,
+      "calls": [
+        {
+          "total_ms": 56.1,
+          "stages_ms": {
+            "search": 0.92
+          },
+          "degraded_reason": "rate_limited"
+        },
+        {
+          "total_ms": 67.8,
+          "stages_ms": {
+            "search": 0.66
+          },
+          "degraded_reason": "rate_limited"
+        },
+        {
+          "total_ms": 99.2,
+          "stages_ms": {
+            "search": 0.62
+          },
+          "degraded_reason": "rate_limited"
+        }
+      ]
+    }
+  },
+  "mem_usage_mib": 339.5,
   "mem_limit_mib": 512.0,
-  "mem_percent": "61.35%",
-  "mem_peak_mib": 321.8,
-  "rss_mib": 371.8,
-  "rss_anon_mib": 309.9,
+  "mem_percent": "66.31%",
+  "mem_peak_mib": 347.4,
+  "rss_mib": 397.3,
+  "rss_anon_mib": 334.4,
   "oom_killed": false,
   "container_running": true,
   "success": true

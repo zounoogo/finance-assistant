@@ -19,6 +19,19 @@ from fa.retrieval.loading import load_service
 from fa.settings import Settings
 
 QUESTIONS = Path("eval/datasets/demo_examples.yaml")
+ATTEMPTS = 6  # an overloaded model answers 503 for a while
+RETRY_AFTER_S = 60
+
+
+def answer(client: TestClient, body: dict) -> dict:
+    """The answer of `/v1/ask`, asked again while it comes back degraded."""
+    for attempt in range(1, ATTEMPTS + 1):
+        response = client.post("/v1/ask", json=body).raise_for_status().json()
+        if not response["degraded"] or attempt == ATTEMPTS:
+            break
+        print(f"{response['degraded_reason']}, attempt {attempt}: {body}", file=sys.stderr)
+        time.sleep(RETRY_AFTER_S)
+    return response
 
 
 def main() -> int:
@@ -34,7 +47,7 @@ def main() -> int:
             time.sleep(1)
         for example in examples:
             body = {"question": example["question"], "corpus": example["corpus"]}
-            response = client.post("/v1/ask", json=body).raise_for_status().json()
+            response = answer(client, body)
             if response["degraded"]:
                 print(f"degraded ({response['degraded_reason']}): {body}", file=sys.stderr)
                 return 1

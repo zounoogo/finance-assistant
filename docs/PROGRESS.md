@@ -69,7 +69,7 @@ Branche `p2-rag`. Plan des étapes 2.0 à 2.5 validé ; écarts avec la spec : v
 - [ ] 2.9 Évaluation de la génération
 - [ ] 2.10 Analyse d'erreurs
 - [ ] 2.11 Profil demo et mémoire
-- [ ] 2.12 API `/v1/ask`, mode dégradé, page de démo
+- [x] 2.12 API `/v1/ask`, mode dégradé, page de démo
 - [ ] 2.13 Test post-déploiement, seuils, CI
 - [ ] 2.14 README et release
 - [ ] CHECKPOINT HUMAIN B : publication
@@ -216,6 +216,20 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
   (41/45). Il accepte 3 des 6 réponses `incorrect`, contre 2 pour Gemma. Pas de changement de juge sans accord.
 - Split test non lancé.
 - Erreurs 503 répétées sur Gemma ; la calibration a abouti avec `LLM_MAX_RETRIES=7`.
+- 2026-12-17 : si Gemma reste indisponible une fois les générations de dev terminées, passer au juge de secours
+  (mode auto demandé, annoncé) et juger toutes les configurations avec le même juge.
+- Split test : au plus 2070 générations et 1942 jugements (`--estimate`), donc plusieurs jours de quota.
+
+### 2.10 à 2.13 : faits sans attendre l'évaluation (2026-12-17)
+- 2.10 : `poe error-analysis` écrit et testé ; à lancer sur le test.
+- 2.11 (décision [`0014`](decisions/0014-serving-rag.md)) : artefacts 0.2.0 construits, `docker-test` réussi avec
+  la clé (RSS 397.3 MiB, sous 450). Reste la génération « demo » sur dev (`poe eval-rag -- --config demo`).
+- 2.12 : `/v1/ask`, mode dégradé, page de démo, six exemples pré-calculés (quatre réponses, deux refus).
+  Vérifié avec la vraie clé dans le conteneur.
+- 2.13 : `eval/golden/ask.yaml`, seuils de recherche P2 dans `eval/baseline.json` (`gate` au vert), workflow de
+  release. Restent le seuil de génération (après la ligne demo) et la CI, qui demande un push.
+- Problèmes : 503 passagers de Gemini (réessais ajoutés à `precompute_examples`) ; `PROFILE` du fichier `.env`
+  écrasait le profil du conteneur (`docker-test` le force).
 
 ## Mesures
 

@@ -2,7 +2,7 @@
 # Two per corpus; at least one must be a correct refusal.
 examples:
   - corpus: financebench
-    question: What is the FY2018 capital expenditure amount (in USD millions) for 3M?
+    question: What drove revenue change as of the FY22 for AMD?
   - corpus: financebench
     question: What was Netflix's number of paid memberships in FY2031?
   - corpus: qonto
