@@ -25,6 +25,8 @@ index_type: sq8
 rrf_k: 60
 top_k_candidates: 100
 rate_limit: 30/minute
+ask_rate_limit: 6/minute
+llm_cache_path: null  # nothing about a question is written to disk
 log_level: INFO
 port: 10000
 # No reranker: none was kept on any corpus on dev (decision 0009).

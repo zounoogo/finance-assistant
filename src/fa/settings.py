@@ -118,6 +118,7 @@ class Settings(BaseSettings):
     rrf_k: int = Field(default=60, gt=0)
     top_k_candidates: int = Field(default=100, gt=0)
     rate_limit: str = "30/minute"
+    ask_rate_limit: str = "6/minute"  # /v1/ask, per IP: each call may cost an LLM call
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     port: int = Field(default=10000, gt=0, lt=65536)
 
