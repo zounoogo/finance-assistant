@@ -107,3 +107,17 @@ def test_update_block_requires_markers() -> None:
     )
     with pytest.raises(ValueError, match="P2-RETRIEVAL"):
         report_p2.update_block("no markers", "x")
+
+
+def test_the_generation_table_lists_configs_in_order_and_dashes_the_missing() -> None:
+    scores = dict.fromkeys(report_p2.GENERATION_COLUMNS, 0.5)
+    scores |= {"n": 4, "latency_p50_ms": 12.0, "input_tokens_mean": 100.0, "page_hit": None}
+    results = [
+        {"config": name, "split": "dev", "generator": "g", "judge": "j", "overall": scores}
+        | {"calls": {"generation": 4, "judge": 3}}
+        for name in ("oracle", "closed_book")
+    ]
+    table = report_p2.render_p2_generation(results)
+    assert table.index("closed_book") < table.index("oracle")
+    assert "| - |" in table
+    assert report_p2.render_p2_generation([]) == report_p2.NO_GENERATION

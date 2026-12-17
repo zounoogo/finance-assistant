@@ -132,3 +132,61 @@ def update_block(readme: str, table: str) -> str:
 
 def has_block(readme: str) -> bool:
     return START in readme and END in readme
+
+
+GENERATION_START = "<!-- P2-GENERATION:START -->"
+GENERATION_END = "<!-- P2-GENERATION:END -->"
+NO_GENERATION = "_No generation results yet._"
+CONFIG_ORDER = ("closed_book", "dense", "hybrid", "hybrid_rerank", "best", "oracle")
+GENERATION_COLUMNS = {  # key in the JSON -> header
+    "accuracy": "Accuracy",
+    "correct_refusal_rate": "Correct refusals",
+    "unjustified_refusal_rate": "Unjustified refusals",
+    "grounded_rate": "Grounded numbers",
+    "page_hit": "PageHit",
+}
+
+
+def load_rag_results(results_dir: Path) -> list[dict[str, Any]]:
+    return [
+        json.loads(path.read_text(encoding="utf-8"))
+        for path in sorted(results_dir.glob("rag__*.json"))
+    ]
+
+
+def _cell(value: float | None, form: str = ".3f") -> str:
+    return "-" if value is None else format(value, form)
+
+
+def _generation_row(result: dict[str, Any]) -> list[str]:
+    scores = result["overall"]
+    return [
+        result["config"],
+        str(scores["n"]),
+        *(_cell(scores[key]) for key in GENERATION_COLUMNS),
+        _cell(scores["latency_p50_ms"], ".0f"),
+        _cell(scores["input_tokens_mean"], ".0f"),
+        str(result["calls"]["generation"] + result["calls"]["judge"]),
+    ]
+
+
+def render_p2_generation(results: Sequence[dict[str, Any]]) -> str:
+    """One table per split, with the generator and the judge that produced it."""
+    parts = []
+    headers = ["Config", "n", *GENERATION_COLUMNS.values(), "p50 (ms)", "Input tokens", "Calls"]
+    for split in ("dev", "test"):
+        rows = [r for r in results if r["split"] == split]
+        if not rows:
+            continue
+        rows.sort(key=lambda r: CONFIG_ORDER.index(r["config"]))
+        models = f"generator `{rows[0]['generator']}`, judge `{rows[0]['judge']}`"
+        table = _table(headers, [_generation_row(r) for r in rows], 1)
+        parts.append(f"**Generation, {split}** ({models})\n\n{table}")
+    return "\n\n".join(parts) if parts else NO_GENERATION
+
+
+def update_generation_block(readme: str, table: str) -> str:
+    start, end = readme.find(GENERATION_START), readme.find(GENERATION_END)
+    if start < 0 or end < start:
+        raise ValueError(f"README must contain {GENERATION_START} followed by {GENERATION_END}")
+    return f"{readme[: start + len(GENERATION_START)]}\n{table}\n{readme[end:]}"

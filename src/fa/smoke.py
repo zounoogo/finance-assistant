@@ -71,6 +71,30 @@ def check_golden(client: httpx.Client, queries: list[dict[str, str]]) -> int:
     return len(queries)
 
 
+def check_ask(client: httpx.Client, cases: list[dict]) -> list[str]:
+    """Each golden question must get back the gold document (and page) among the passages. A
+    degraded answer is accepted, with a warning: a spent quota must not fail a release."""
+    warnings = []
+    for item in cases:
+        body = {"question": item["question"], "corpus": item["corpus"]}
+        response = client.post("/v1/ask", json=body, timeout=120.0)
+        if response.status_code != 200:
+            raise SmokeError(f"/v1/ask: {response.status_code} {response.text[:200]}")
+        data = response.json()
+        found = [p for p in data["passages"] if all(p.get(k) == v for k, v in item["gold"].items())]
+        if not found:
+            raise SmokeError(
+                f"golden question {item['question']!r}: no passage matches {item['gold']}"
+            )
+        if data["degraded"]:
+            warnings.append(f"degraded ({data['degraded_reason']}): {item['question']!r}")
+        elif data["citations"]:
+            doc = item["gold"].get("doc")
+            if doc and doc not in {c["doc"] for c in data["citations"]}:
+                raise SmokeError(f"golden question {item['question']!r}: no citation of {doc}")
+    return warnings
+
+
 def run(
     client: httpx.Client,
     wait_s: float = 300.0,
@@ -78,6 +102,7 @@ def run(
     expect_sha: str | None = None,
     sleep: Callable[[float], None] = time.sleep,
     golden: list[dict[str, str]] | None = None,
+    ask: list[dict] | None = None,
 ) -> SmokeReport:
     report = SmokeReport()
     deadline = time.monotonic() + wait_s
@@ -105,6 +130,11 @@ def run(
     report.checks.append("version")
     if golden and report.ready_status == "ready":
         report.checks.append(f"{check_golden(client, golden)} golden queries")
+    if ask and report.ready_status == "ready":
+        warnings = check_ask(client, ask)
+        report.checks.append(f"{len(ask)} golden questions ({len(warnings)} degraded)")
+        for warning in warnings:
+            print(f"WARNING: {warning}", file=sys.stderr)
     return report
 
 
@@ -116,14 +146,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--allow-no-artifacts", action="store_true")
     parser.add_argument("--expect-sha", default=None)
     parser.add_argument("--golden", type=Path, default=Path("eval/golden/search.yaml"))
+    parser.add_argument("--golden-ask", type=Path, default=Path("eval/golden/ask.yaml"))
     args = parser.parse_args(argv)
+    ask = None
+    if args.golden_ask.is_file():
+        ask = yaml.safe_load(args.golden_ask.read_text(encoding="utf-8"))["questions"]
     golden = None
     if args.golden.is_file():
         golden = yaml.safe_load(args.golden.read_text(encoding="utf-8"))["queries"]
 
     with httpx.Client(base_url=args.base_url, timeout=args.timeout) as client:
         try:
-            report = run(client, args.wait, args.allow_no_artifacts, args.expect_sha, golden=golden)
+            report = run(
+                client, args.wait, args.allow_no_artifacts, args.expect_sha, golden=golden, ask=ask
+            )
         except (SmokeError, httpx.HTTPError, ValueError) as exc:
             print(f"SMOKE FAILED against {args.base_url}: {exc}", file=sys.stderr)
             return 1

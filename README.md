@@ -206,6 +206,12 @@ and Qonto `dev`, Sujet-FR validation. Profile `local`.
 | sujet | val | hybrid | mmarco (n=50) | 0.5375 | 0.6610 | 0.9695 | 0.4981 | 12140 |
 <!-- P2-RETRIEVAL:END -->
 
+### Generation on the P2 corpora
+
+<!-- P2-GENERATION:START -->
+_No generation results yet._
+<!-- P2-GENERATION:END -->
+
 ## Limits
 
 - Sujet-FR has one positive passage per question and its questions are machine-generated.

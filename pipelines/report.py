@@ -23,6 +23,9 @@ def main(argv: list[str] | None = None) -> int:
     p2 = report_p2.load_p2_results(args.results_dir)
     if report_p2.has_block(updated):
         updated = report_p2.update_block(updated, report_p2.render_p2_retrieval(p2))
+    if report_p2.GENERATION_START in updated:
+        rag = report_p2.load_rag_results(args.results_dir)
+        updated = report_p2.update_generation_block(updated, report_p2.render_p2_generation(rag))
     args.readme.write_text(updated, encoding="utf-8", newline="\n")
     print(f"{args.readme}: {len(results)} v0.1 result row(s), {len(p2)} P2 retrieval row(s)")
     return 0
