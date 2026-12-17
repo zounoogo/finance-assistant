@@ -67,6 +67,7 @@ jobs:
         run: >
           uv run --no-sync python -m fa.smoke
           --base-url "${RENDER_URL}" --expect-sha "${SHA}" --wait 300
+          --golden-ask eval/golden/ask.yaml
 
       - name: Create the GitHub Release
         env:

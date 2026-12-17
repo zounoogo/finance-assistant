@@ -131,7 +131,7 @@ def _write(summary: dict, rows: list[dict], data_dir: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--config", default="all", choices=["all", *CONFIG_NAMES])
+    parser.add_argument("--config", default="all", choices=["all", *CONFIG_NAMES, "demo"])
     parser.add_argument("--split", default="dev", choices=["dev", "test"])
     parser.add_argument("--limit", type=int, help="chain check: first N questions, no file")
     parser.add_argument("--estimate", action="store_true", help="print the calls and stop")
@@ -159,9 +159,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         generator = client_from_settings(settings)
         judge_client = client_from_settings(settings, role="judge")
-        runner = Runner(settings, generator)
+        runners = {"local": Runner(settings, generator)}
         models = {"generator": settings.llm.model, "judge": settings.judge.model}
         for name, config in plan.items():
+            if config.profile not in runners:  # the judge and generator stay the local ones
+                runners[config.profile] = Runner(Settings(profile=config.profile), generator)
+            runner = runners[config.profile]
             rows, judge_calls = [], 0
             for number, case in enumerate(cases[name], 1):
                 if args.no_judge:

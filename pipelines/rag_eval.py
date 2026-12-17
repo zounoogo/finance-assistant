@@ -40,6 +40,7 @@ class RagConfig(BaseModel):
     retrieval: Literal["none", "search", "oracle"]
     corpora: dict[str, CorpusChoice] = {}
     rerank: bool = False
+    profile: Literal["local", "demo"] = "local"  # retrieval side only
     k_context: int | None = None
     max_context_chars: int | None = None
 

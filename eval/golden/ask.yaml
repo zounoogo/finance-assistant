@@ -1,0 +1,32 @@
+# Post-deploy golden questions of /v1/ask (dev and validation only): each gold passage was in
+# the top five of the demo profile when the question was chosen.
+questions:
+- question: What is Amcor's year end FY2020 net AR (in USD millions)? Address the question by adopting
+    the perspective of a financial analyst who can only use the details shown within the balance sheet.
+  corpus: financebench
+  gold:
+    doc: AMCOR_2020_10K
+    page: 50
+- question: What drove revenue change as of the FY22 for AMD?
+  corpus: financebench
+  gold:
+    doc: AMD_2022_10K
+    page: 43
+- question: Comment parrainer un nouvel utilisateur sur Qonto ?
+  corpus: qonto
+  gold:
+    url: https://help.qonto.com/fr/articles/4359526-comment-parrainer-un-nouvel-utilisateur-sur-qonto
+- question: Comment puis-je encaisser un chèque supérieur à 15 000 € ?
+  corpus: qonto
+  gold:
+    url: https://help.qonto.com/fr/articles/5259491-comment-puis-je-encaisser-un-cheque-superieur-a-15-000
+- question: Quel est le rôle du Directeur général de Renault SA dans la validation des seuils pour les
+    opérations de couverture ?
+  corpus: sujet
+  gold:
+    doc_id: e1a530a0442601d2
+- question: Quelle était la durée moyenne « économique » de la dette brute financière du groupe au 31
+    décembre 2021 ?
+  corpus: sujet
+  gold:
+    doc_id: 6b13eb5336a4a6ee

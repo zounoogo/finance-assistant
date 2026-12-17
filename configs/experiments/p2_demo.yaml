@@ -1,0 +1,9 @@
+# Generation with the deployed retrieval (int8 encoder, SQ8), step 2.11. Dev only: it is not one
+# of the six ablation configs, so `--config all` leaves it out.
+name: demo
+profile: demo
+retrieval: search
+corpora:
+  financebench: {mode: dense, chunking: table}
+  qonto: {mode: hybrid}
+  sujet: {mode: bm25}

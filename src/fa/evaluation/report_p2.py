@@ -142,7 +142,7 @@ def has_block(readme: str) -> bool:
 GENERATION_START = "<!-- P2-GENERATION:START -->"
 GENERATION_END = "<!-- P2-GENERATION:END -->"
 NO_GENERATION = "_No generation results yet._"
-CONFIG_ORDER = ("closed_book", "dense", "hybrid", "hybrid_rerank", "best", "oracle")
+CONFIG_ORDER = ("closed_book", "dense", "hybrid", "hybrid_rerank", "best", "demo", "oracle")
 GENERATION_COLUMNS = {  # key in the JSON -> header
     "accuracy": "Accuracy",
     "correct_refusal_rate": "Correct refusals",

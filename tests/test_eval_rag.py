@@ -2,8 +2,9 @@ import pytest
 
 from fa.evaluation.rag_scores import summarize
 from fa.rag.schemas import Citation, Passage, RagResult
+from fa.settings import Settings
 from pipelines.eval_rag import estimate, gold_url_cited, main, page_hit, report
-from pipelines.rag_eval import Case
+from pipelines.rag_eval import CONFIG_NAMES, Case, load_config
 
 
 def row(kind: str, verdict: str | None, refused: bool = False, **extra: object) -> dict:
@@ -77,3 +78,11 @@ def test_the_separator_that_poe_forwards_is_ignored() -> None:
     with pytest.raises(SystemExit) as stop:
         main(["--", "--help"])
     assert stop.value.code == 0
+
+
+def test_the_demo_config_follows_the_demo_profile_and_stays_out_of_all() -> None:
+    config = load_config("demo")
+    corpora = Settings(profile="demo").corpora
+    assert "demo" not in CONFIG_NAMES and config.profile == "demo"
+    for name, choice in config.corpora.items():
+        assert (choice.mode, choice.chunking) == (corpora[name].mode, corpora[name].chunking)
