@@ -75,7 +75,8 @@ def done(split: str, configs: tuple[str, ...]) -> bool:
 
 def say(message: str) -> None:
     line = f"{datetime.now(UTC):%Y-%m-%d %H:%M}Z {message}"
-    print(line, flush=True)
+    if sys.stdout.isatty():  # detached, stdout already is the log file
+        print(line, flush=True)
     RUNS.mkdir(parents=True, exist_ok=True)
     with LOG.open("a", encoding="utf-8", newline="\n") as out:
         out.write(line + "\n")
