@@ -231,6 +231,19 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
 - Problèmes : 503 passagers de Gemini (réessais ajoutés à `precompute_examples`) ; `PROFILE` du fichier `.env`
   écrasait le profil du conteneur (`docker-test` le force).
 
+### Reprise après une coupure (limite Claude, session fermée, machine éteinte)
+Tous les appels au modèle sont mis en cache : rien n'est payé deux fois.
+- `uv run poe eval-all -- --status` : étape en cours et dernières lignes du journal (`data/rag_runs/eval_all.log`).
+- `uv run poe eval-all -- --detach` : relance le pilote hors du terminal. Il enchaîne dev, la ligne `demo` puis
+  test, attend les remises à zéro de quota (08:01 UTC) et passe au juge de secours après 3 h sans progrès
+  (tous les résultats sont alors rejugés par le même juge). Le fichier `data/rag_runs/HOLD` l'arrête avant
+  l'étape suivante. Il ne tourne pas pendant une mise en veille de la machine.
+- Quand `eval/results/rag__*__test.json` existent pour les six configurations : `poe error-analysis`
+  (config `best`, split test), `poe report`, README et CHANGELOG, ligne `demo` du `gate` (`poe gate -- --write`,
+  puis vérifier que les seuils v0.1 n'ont pas changé), PROGRESS, puis CHECKPOINT HUMAIN B (`docs/tasks/P2.md`).
+- Piège : la release d'artefacts `artifacts-v0.2.0` doit exister avant tout push (le `artifacts.lock.json` de
+  la branche la référence), et la licence des chunks FinanceBench doit être validée avant de la publier.
+
 ## Mesures
 
 Chaque chiffre ci-dessous est recopié d'un fichier de `eval/results/`, avec sa source.
