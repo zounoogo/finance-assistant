@@ -136,6 +136,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, help="chain check: first N questions, no file")
     parser.add_argument("--estimate", action="store_true", help="print the calls and stop")
     parser.add_argument(
+        "--judge-role",
+        default="judge",
+        choices=["judge", "judge_fallback"],
+        help="the calibrated fallback model, when the first judge stays unavailable",
+    )
+    parser.add_argument(
         "--no-judge", action="store_true", help="only generate, to fill the cache; no file"
     )
     argv = list(sys.argv[1:] if argv is None else argv)
@@ -158,9 +164,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         generator = client_from_settings(settings)
-        judge_client = client_from_settings(settings, role="judge")
+        judge_client = client_from_settings(settings, role=args.judge_role)
         runners = {"local": Runner(settings, generator)}
-        models = {"generator": settings.llm.model, "judge": settings.judge.model}
+        judge_model = getattr(settings, args.judge_role).model
+        models = {"generator": settings.llm.model, "judge": judge_model}
         for name, config in plan.items():
             if config.profile not in runners:  # the judge and generator stay the local ones
                 runners[config.profile] = Runner(Settings(profile=config.profile), generator)
