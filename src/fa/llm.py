@@ -194,6 +194,7 @@ class GeminiBackend:
         self._api_key = api_key
         self._types = types
         self._errors = errors
+        self._network_errors = _network_errors()
         self._client = genai.Client(
             api_key=api_key, http_options=types.HttpOptions(timeout=int(timeout_s * 1000))
         )
@@ -230,7 +231,7 @@ class GeminiBackend:
         except self._errors.APIError as exc:
             # `from None`: the SDK error may carry request details.
             raise self._api_error(exc) from None
-        except (httpx.TimeoutException, httpx.TransportError) as exc:
+        except self._network_errors as exc:
             raise TransientLLMError(self._redact(f"gemini unreachable: {exc!r}")) from None
         if response.text is None:
             raise LLMError("gemini returned no text (blocked or empty response)")
@@ -240,6 +241,20 @@ class GeminiBackend:
             getattr(usage, "prompt_token_count", None),
             getattr(usage, "candidates_token_count", None),
         )
+
+
+def _network_errors() -> tuple[type[Exception], ...]:
+    """Timeout and transport errors of `httpx` and of the `httpx2` package used by google-genai.
+
+    `httpx2.ReadTimeout` is not a subclass of `httpx.TimeoutException`: catching only the
+    first let a network timeout escape the retry loop and stop long evaluations.
+    """
+    errors: tuple[type[Exception], ...] = (httpx.TimeoutException, httpx.TransportError)
+    try:
+        import httpx2
+    except ImportError:  # the SDK is not installed, so it cannot raise its errors
+        return errors
+    return (*errors, httpx2.TimeoutException, httpx2.TransportError)
 
 
 def _parse[Model: BaseModel](text: str, schema: type[Model]) -> Model | None:

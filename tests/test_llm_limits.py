@@ -398,3 +398,14 @@ def test_a_run_stopped_by_a_429_resumes_without_paying_again(tmp_path: Path, quo
     available[0] = 10
     assert len(run()) == 4
     assert served == ["a", "b", "c", "d"]  # each prompt was paid once
+
+
+@pytest.mark.parametrize("name", ["ReadTimeout", "ConnectError"])
+def test_gemini_sdk_network_errors_are_transient(name: str) -> None:
+    httpx2 = pytest.importorskip("httpx2")
+
+    def generate_content(**kwargs):
+        raise getattr(httpx2, name)("network down")
+
+    with pytest.raises(TransientLLMError):
+        _gemini(generate_content).complete("q", None, {})
