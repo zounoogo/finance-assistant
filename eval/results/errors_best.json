@@ -1,0 +1,30 @@
+{
+  "suite": "p2",
+  "kind": "errors",
+  "config": "best",
+  "split": "test",
+  "failures": 96,
+  "verified_by_hand": 0,
+  "categories": {
+    "retrieval_miss": {
+      "count": 69,
+      "share": 0.7188
+    },
+    "misread": {
+      "count": 4,
+      "share": 0.0417
+    },
+    "calculation": {
+      "count": 0,
+      "share": 0.0
+    },
+    "unjustified_refusal": {
+      "count": 20,
+      "share": 0.2083
+    },
+    "other": {
+      "count": 3,
+      "share": 0.0312
+    }
+  }
+}

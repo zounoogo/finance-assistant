@@ -68,6 +68,10 @@
       "recall@10": 0.8623404255319149,
       "recall@100": 0.9644680851063829,
       "mrr@10": 0.6539479905437364
+    },
+    "rag__demo__dev": {
+      "correct_refusal_rate": 0.9,
+      "grounded_rate": 0.8609
     }
   }
 }

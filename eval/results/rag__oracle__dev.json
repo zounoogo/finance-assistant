@@ -1,0 +1,71 @@
+{
+  "suite": "p2",
+  "kind": "rag",
+  "config": "oracle",
+  "split": "dev",
+  "generator": "gemini-3.5-flash-lite",
+  "judge": "gemini-3.1-flash-lite",
+  "judge_prompt_version": "v2",
+  "git_sha": "02856c073a68bfdc838d54238df93a43395ddf61",
+  "timestamp": "2026-12-21T08:16:41+00:00",
+  "calls": {
+    "generation": 143,
+    "judge": 136
+  },
+  "overall": {
+    "n": 143,
+    "n_answerable": 143,
+    "n_unanswerable": 0,
+    "n_judged": 143,
+    "accuracy": 0.8951,
+    "refusal_rate": 0.0769,
+    "correct_refusal_rate": null,
+    "unjustified_refusal_rate": 0.0769,
+    "grounded_rate": 0.8636,
+    "page_hit": 1.0,
+    "gold_url_cited_rate": 1.0,
+    "parse_errors": 0,
+    "latency_p50_ms": 2987.5,
+    "latency_p95_ms": 6372.0,
+    "input_tokens_mean": 1032.5,
+    "output_tokens_mean": 106.2
+  },
+  "by_corpus": {
+    "financebench": {
+      "n": 50,
+      "n_answerable": 50,
+      "n_unanswerable": 0,
+      "n_judged": 50,
+      "accuracy": 0.7,
+      "refusal_rate": 0.22,
+      "correct_refusal_rate": null,
+      "unjustified_refusal_rate": 0.22,
+      "grounded_rate": 0.5385,
+      "page_hit": 1.0,
+      "gold_url_cited_rate": null,
+      "parse_errors": 0,
+      "latency_p50_ms": 1001.7,
+      "latency_p95_ms": 6418.3,
+      "input_tokens_mean": 1538.5,
+      "output_tokens_mean": 84.7
+    },
+    "qonto": {
+      "n": 93,
+      "n_answerable": 93,
+      "n_unanswerable": 0,
+      "n_judged": 93,
+      "accuracy": 1.0,
+      "refusal_rate": 0.0,
+      "correct_refusal_rate": null,
+      "unjustified_refusal_rate": 0.0,
+      "grounded_rate": 1.0,
+      "page_hit": null,
+      "gold_url_cited_rate": 1.0,
+      "parse_errors": 0,
+      "latency_p50_ms": 3670.1,
+      "latency_p95_ms": 6328.8,
+      "input_tokens_mean": 760.5,
+      "output_tokens_mean": 117.7
+    }
+  }
+}
