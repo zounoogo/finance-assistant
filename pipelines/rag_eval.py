@@ -8,7 +8,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
-import pandas as pd
 import yaml
 from pydantic import BaseModel, ConfigDict
 
@@ -57,13 +56,20 @@ class Case:
     gold_ids: tuple[str, ...] = ()  # Qonto: passages that answer the question
 
 
+def read_parquet(path: Path) -> Any:
+    """Read a Parquet file. pandas is in group `ml`: imported on demand (the CI lacks it)."""
+    import pandas as pd
+
+    return pd.read_parquet(path)
+
+
 def load_config(name: str) -> RagConfig:
     text = (CONFIG_DIR / f"p2_{name}.yaml").read_text(encoding="utf-8")
     return RagConfig(**yaml.safe_load(text))
 
 
 def _financebench_cases(data_dir: Path, split: str) -> list[Case]:
-    rows = pd.read_parquet(data_dir / "processed/financebench/questions.parquet")
+    rows = read_parquet(data_dir / "processed/financebench/questions.parquet")
     cases = []
     for row in rows[rows["split"] == split].to_dict("records"):
         evidence = json.loads(row["evidence"])
@@ -83,8 +89,8 @@ def _financebench_cases(data_dir: Path, split: str) -> list[Case]:
 
 def _qonto_cases(data_dir: Path, split: str) -> list[Case]:
     folder = data_dir / "processed/qonto"
-    texts = pd.read_parquet(folder / "corpus.parquet").set_index("doc_id")["text"].to_dict()
-    qrels = pd.read_parquet(folder / f"qrels_{split}.parquet")
+    texts = read_parquet(folder / "corpus.parquet").set_index("doc_id")["text"].to_dict()
+    qrels = read_parquet(folder / f"qrels_{split}.parquet")
     gold = qrels[qrels["score"] > 0].groupby("qid")["doc_id"].agg(tuple).to_dict()
     return [
         Case(
@@ -95,7 +101,7 @@ def _qonto_cases(data_dir: Path, split: str) -> list[Case]:
             "\n".join(texts[doc_id] for doc_id in gold[q["qid"]]),
             gold_ids=gold[q["qid"]],
         )
-        for q in pd.read_parquet(folder / f"queries_{split}.parquet").to_dict("records")
+        for q in read_parquet(folder / f"queries_{split}.parquet").to_dict("records")
     ]
 
 
@@ -127,7 +133,7 @@ def sujet_cases(data_dir: Path, split: str = "dev", n: int = 30, seed: int = 42)
     """A seeded sample of Sujet-FR questions: no reference answer, so they are not judged.
     Its validation split plays the part of dev."""
     name = "val" if split == "dev" else split
-    queries = pd.read_parquet(data_dir / f"processed/sujet/queries_{name}.parquet")
+    queries = read_parquet(data_dir / f"processed/sujet/queries_{name}.parquet")
     queries = queries.sort_values("qid").sample(min(n, len(queries)), random_state=seed)
     return [
         Case(q["qid"], "sujet", "answerable", q["text"], "") for q in queries.to_dict("records")
@@ -139,13 +145,11 @@ class OraclePassages:
 
     def __init__(self, data_dir: Path) -> None:
         folder = data_dir / "processed/financebench"
-        pages = pd.read_parquet(
-            folder / "pages.parquet", columns=["doc_name", "page_index", "text"]
-        )
+        pages = read_parquet(folder / "pages.parquet", columns=["doc_name", "page_index", "text"])
         self.pages = pages.set_index(["doc_name", "page_index"])["text"].to_dict()
-        documents = pd.read_parquet(folder / "documents.parquet")
+        documents = read_parquet(folder / "documents.parquet")
         self.documents = documents.set_index("doc_name")[["company", "doc_link"]].to_dict("index")
-        qonto = pd.read_parquet(data_dir / "processed/qonto/corpus.parquet")
+        qonto = read_parquet(data_dir / "processed/qonto/corpus.parquet")
         self.qonto = qonto.set_index("doc_id")[["text", "url"]].to_dict("index")
 
     def __call__(self, case: Case) -> list[Passage]:

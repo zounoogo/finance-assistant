@@ -12,8 +12,7 @@ import csv
 import json
 import sys
 from pathlib import Path
-
-import pandas as pd
+from typing import Any
 
 from fa.evaluation.errors import categorise, distribution, is_failure
 from fa.settings import Settings
@@ -30,6 +29,13 @@ COLUMNS = [
     "category_auto",
     "category_manual",
 ]
+
+
+def read_parquet(path: Path) -> Any:
+    """Read a Parquet file. pandas is in group `ml`: imported on demand (the CI lacks it)."""
+    import pandas as pd
+
+    return pd.read_parquet(path)
 
 
 def read_rows(path: Path) -> list[dict]:
@@ -88,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
     if missing:
         print(f"run eval-rag first, missing: {missing}", file=sys.stderr)
         return 1
-    questions = pd.read_parquet(settings.data_dir / "processed/financebench/questions.parquet")
+    questions = read_parquet(settings.data_dir / "processed/financebench/questions.parquet")
     reasoning = questions.set_index("financebench_id")["question_reasoning"].dropna().to_dict()
     cases = {case.case_id: case for case in load_cases(settings.data_dir, args.split)}
     stem = f"errors_{args.config}" + ("" if args.split == "test" else f"_{args.split}")

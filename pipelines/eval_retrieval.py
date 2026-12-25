@@ -19,7 +19,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import pyarrow.parquet as pq
 import yaml
 
 from fa.evaluation.p2_runner import (
@@ -64,11 +63,15 @@ class Corpus:
 
 
 def load_corpus_rows(data_dir: Path, corpus: str, variant: str | None) -> list[dict[str, Any]]:
+    import pyarrow.parquet as pq  # group `ml` only: imported on demand, the CI does not install it
+
     folder = data_dir / "processed" / corpus / (variant or "")
     return pq.read_table(folder / "corpus.parquet").to_pylist()
 
 
 def load_questions(data_dir: Path, split: str) -> list[dict[str, Any]]:
+    import pyarrow.parquet as pq  # group `ml` only: imported on demand, the CI does not install it
+
     path = data_dir / "processed" / "financebench" / "questions.parquet"
     questions = [q for q in pq.read_table(path).to_pylist() if q["split"] == split]
     for question in questions:
