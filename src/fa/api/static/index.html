@@ -19,16 +19,17 @@
 </head>
 <body>
 <h1>finance-assistant</h1>
-<p>Search financial passages in English (FiQA) or French (Sujet).</p>
+<p>Ask questions with cited answers over company filings (FinanceBench, English), the Qonto help center (French) and Sujet (French), or search passages in FiQA (English) and Sujet (French).</p>
 <p class="muted">The service may take about a minute to wake up after a quiet period.
   <a href="https://github.com/zounoogo/finance-assistant">Source code</a></p>
 <section>
 <h2>Ask (answers with citations)</h2>
 <p class="warning" lang="fr">Démo publique : ne saisissez aucune donnée personnelle, les questions sont envoyées à l'API Gemini (offre gratuite). Pas un conseil financier.</p>
 <p class="muted">Public demo: do not type any personal data; questions are sent to the Gemini API (free tier). Not financial advice.</p>
+<p class="muted">Use complete questions: a single word such as "argent" matches words by spelling (here "Argentine") and gives an answer that is sourced but off topic.</p>
 <div id="examples"></div>
 <form id="ask">
-  <textarea id="question" rows="3" maxlength="600" required placeholder="Ask a question" aria-label="Question"></textarea>
+  <textarea id="question" rows="3" maxlength="600" required placeholder="Ask a complete question, for example: What was 3M's capital expenditure in FY2018?" aria-label="Question"></textarea>
   <select id="ask-corpus" aria-label="Corpus">
     <option value="financebench">FinanceBench, company filings (English)</option>
     <option value="qonto">Qonto help center (French)</option>
