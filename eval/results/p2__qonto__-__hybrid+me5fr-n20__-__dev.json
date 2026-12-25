@@ -1,0 +1,38 @@
+{
+  "suite": "p2",
+  "run_name": "hybrid+me5fr-n20",
+  "profile": "local",
+  "corpus": "qonto",
+  "variant": null,
+  "mode": "hybrid",
+  "scope": "-",
+  "split": "dev",
+  "reranker": {
+    "name": "me5fr",
+    "model": "antoinelouis/crossencoder-me5-small-mmarcoFR",
+    "revision": "fe5d6caa07d24d6218e28bc73ee4e1e6e39b0727",
+    "top_n_in": 20,
+    "top_k_out": 5,
+    "rerank_p50_ms": 5335.154800035525,
+    "rerank_p95_ms": 5951.729379990138,
+    "pairs": 2790,
+    "truncated_pairs": 1580
+  },
+  "metrics": {
+    "ndcg@10": 0.5853928227208463,
+    "recall@10": 0.6236559139784946,
+    "recall@100": 0.989247311827957,
+    "mrr@10": 0.5725806451612904
+  },
+  "latency": {
+    "p50_ms": 5376.928299956489,
+    "p95_ms": 5996.06108001899,
+    "queries": 93
+  },
+  "peak_rss_mib": 1353.51171875,
+  "n_queries": 93,
+  "limit": null,
+  "git_sha": "06e3891365c051794e9b2813968b595f6c19639c",
+  "git_dirty": true,
+  "timestamp": "2026-12-15T16:30:00+00:00"
+}

@@ -5,7 +5,7 @@ from collections.abc import Callable
 import httpx
 import pytest
 
-from fa.smoke import SmokeError, run
+from fa.smoke import SmokeError, check_ask, run
 from pipelines.docker_test import parse_size_mib
 
 
@@ -105,3 +105,19 @@ def test_parse_docker_sizes(text: str, mib: float) -> None:
 def test_parse_docker_size_rejects_garbage() -> None:
     with pytest.raises(ValueError):
         parse_size_mib("12 parsecs")
+
+
+@pytest.mark.parametrize(("page", "passes"), [(3, True), (4, False)])
+def test_golden_questions_need_the_gold_page_but_accept_degraded(page: int, passes: bool) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        passage = {"doc": "A_10K", "page": 3}
+        body = {"passages": [passage], "degraded": True, "degraded_reason": "budget_exhausted"}
+        return httpx.Response(200, json=body)
+
+    client = httpx.Client(transport=httpx.MockTransport(handler), base_url="http://test")
+    cases = [{"question": "q", "corpus": "financebench", "gold": {"doc": "A_10K", "page": page}}]
+    if passes:
+        assert len(check_ask(client, cases)) == 1
+    else:
+        with pytest.raises(SmokeError, match="no passage matches"):
+            check_ask(client, cases)

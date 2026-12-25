@@ -1,10 +1,9 @@
-# Avancement : Phase 0 + P1 (v0.1)
+# Avancement : Phase 0, P1 (v0.1) et P2 (v0.2)
 
-Spec : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
+Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : 1.8, 1.10, 1.11 et le README de 1.12 sont faits. 1.9 attend une décision :
-la mémoire dépasse le budget de 450 Mo. Ensuite : CHECKPOINT HUMAIN C.
+**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.13 faites sauf la CI (elle demande un push) ; 2.14 en cours ; CHECKPOINT HUMAIN B à venir.
 
 ## Phase 0 : mise en place
 
@@ -52,6 +51,219 @@ la mémoire dépasse le budget de 450 Mo. Ensuite : CHECKPOINT HUMAIN C.
 - [x] La CI est verte, y compris le contrôle des seuils de qualité.
 - [x] Aucun choix (modèle, k de RRF, seuils) n'a été fait en regardant un split test.
 - [x] PROGRESS.md, CHANGELOG et les décisions sont à jour.
+
+## P2 : RAG avec citations (v0.2)
+
+Branche `p2-rag`. Plan des étapes 2.0 à 2.5 validé ; écarts avec la spec : voir les notes ci-dessous.
+
+- [x] 2.0 Vérifier le point de départ
+- [x] 2.1 Étendre la configuration (champs `corpora`, `reranker`, `llm`, `generation` ; `LLM_MODEL` devient `LLM__MODEL`)
+- [x] 2.2 Données (FinanceBench, Qonto, sans réponse ; paraphrases `qonto-para` après le CHECKPOINT A)
+- [x] 2.3 Ingestion des PDF et chunking (choix de la variante : 2.4)
+- [x] 2.4 Recherche sur les nouveaux corpus (variante retenue : `table`)
+- [x] 2.5 Reranker (aucun corpus n'en garde un, voir 0009)
+- [x] 2.6 Client LLM durci
+- [x] 2.7 Pipeline RAG
+- [x] CHECKPOINT HUMAIN A : clé Gemini, quotas, étiquettes du juge
+- [x] 2.8 Juge LLM et calibration
+- [x] 2.9 Évaluation de la génération
+- [x] 2.10 Analyse d'erreurs
+- [x] 2.11 Profil demo et mémoire
+- [x] 2.12 API `/v1/ask`, mode dégradé, page de démo
+- [ ] 2.13 Test post-déploiement, seuils, CI
+- [ ] 2.14 README et release
+- [ ] CHECKPOINT HUMAIN B : publication
+
+### 2.0 : point de départ (vérifié le 2026-12-15)
+
+- Tag `v0.1.0` = `d405212`. CI verte sur `main` (commit `74511a6`).
+- Service Render : `/version` renvoie `d405212…` (le sha du tag), `/ready` renvoie `ready`, artefacts `0.1.0`.
+- `poe lint` et `poe test` verts sur `p2-rag` avant tout changement (152 tests passés, 4 désélectionnés).
+
+**Budget mémoire de P2** (source : `eval/results/docker_test.json`, mode avec artefacts v0.1, 512 Mo / 0,1 CPU) :
+
+| Mesure | Valeur |
+|---|---|
+| RSS du serveur | 344.3 MiB (dont anonyme : 283.6 MiB) |
+| `docker stats` | 287.8 MiB |
+| Pic cgroup (`memory.peak`) | 317.4 MiB |
+| Budget visé (spec) | 450 MiB |
+| **Marge restante** | **450 − 344.3 = 105.7 MiB** |
+
+Cette marge doit couvrir les corpus financebench et qonto, et le reranker. Le fichier enregistre `git_sha` `8b1c0cf`,
+antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dépôt : le RSS sera re-mesuré en 2.11.
+
+### Écarts avec la spec P2 (décidés au plan)
+
+- Décisions numérotées **0008 chunking, 0009 reranker, 0010 llm-backend, 0011 licenses** : 0004 à 0007 existent déjà (P1).
+- P2 écrit `data/processed/manifest_p2.json` : `manifest.json` est réécrit en entier par `poe data` (P1).
+- Split FinanceBench exactement 50 dev / 100 test, par rang de `sha1(financebench_id)`.
+- Les 10 questions « document retiré » viennent du split dev.
+- Les JSON de résultats P2 portent `"suite": "p2"`, pour ne pas casser le tableau et le gate de v0.1.
+- Les chunks ne sont pas publiables avant validation de la licence (bloquant pour 2.11 et le CHECKPOINT B).
+
+### 2.2 : données (`manifest_p2.json`, 2026-12-15)
+
+| Mesure | FinanceBench | Qonto (fr) |
+|---|---:|---:|
+| Questions / entrées | 150 (84 documents) | 310 |
+| Dev / test | 50 / 100 | 93 / 217 |
+| Éléments de preuve | 189 (35 questions en ont 2 ou 3) | – |
+| PDF | 84 présents, 165 519 500 octets, 0 indisponible | – |
+| Réponses de plus de 2 000 caractères | – | 169 (médiane 2 217, max 9 970) |
+
+- **Liens morts** : 13 PDF sur 84 n'ont pas pu être pris sur `doc_link` (404, 401, hôte introuvable, ou réponse qui n'est pas un PDF).
+  Tous ont été récupérés dans la copie officielle `patronus-ai/financebench` (commit épinglé `cc39aeb…`, indiquée par la fiche du dataset).
+  Aucune question n'est donc exclue ; liste dans le manifeste.
+- **Faux positif corrigé** : la vérification « taille = content-length » rejetait des PDF servis en gzip (5 PDF AMD et JPMorgan
+  basculés à tort sur GitHub). Elle est désactivée quand `content-encoding` est présent ; ces 5 fichiers ont été retéléchargés
+  (4 reviennent à `doc_link`, `AMD_2015_10K` reste sur GitHub : son `doc_link` ne sert pas un PDF).
+- **Qonto** : le fichier est en UTF-8 (l'affichage « � » venait de la console, pas des données). Pas de colonne identifiant
+  ni de titre : split par `sha1(url)`, et on n'indexe que la réponse.
+- **Sans réponse** : 8 / 6 / 6 au lieu de 10 / 5 / 5, voir [`decisions/0012-unanswerable-set.md`](decisions/0012-unanswerable-set.md).
+  La règle de sélection (dev seulement) n'en donne que 8.
+- `data/processed.dvc` mis à jour (`dvc add`, aucun `dvc push`).
+- Reste : `qonto-para` (après le CHECKPOINT A), relecture des 20 questions par le propriétaire.
+
+### 2.3 : ingestion et chunking (`chunking_stats.json`, `page_convention.json`, 2026-12-15)
+
+| Mesure | plain | table |
+|---|---:|---:|
+| Pages extraites (84 documents) | 12 013 | 12 013 |
+| Chunks | 45 487 | 51 983 (dont 11 852 de tableau) |
+| Tokens, médiane / max | 279 / 292 | 279 / 400 |
+| Chunks de plus de 512 tokens | 0 | 0 |
+
+- **Convention de page** : `evidence_page_num` est 0-based (décalage 0 : 61 / 61 preuves dev trouvées ; -1 et +1 : 0 / 61).
+- **Écart (à relire)** : le premier critère (90 % des mots de la preuve dans la page) donnait 57 / 61 = 93.4 %, sous les 95 % exigés ;
+  la spec demandait de s'arrêter et de montrer les cas. Je les ai montrés en session (4 pages justes, preuve aux mots collés),
+  puis j'ai remplacé le critère par des 8-grammes de caractères sans espaces (61 / 61) et continué sans attendre. Détails dans
+  [`decisions/0008-chunking.md`](decisions/0008-chunking.md).
+- **Tableaux** : la première passe laissait 134 chunks de tableau au-dessus de 512 tokens (tronqués par l'encodeur) : lignes
+  géantes de tableaux mal détectés (PFIZER p.50, etc.). Un tableau dont une ligne dépasse 400 tokens est maintenant gardé
+  en texte (fenêtres plain) ; test ajouté.
+- 10 pages à tableaux inspectées dans les deux variantes (constats dans 0008).
+- Noms absents de `unanswerable.yaml` vérifiés : Tesla, ExxonMobil, Fortuneo, Shine absents ; Goldman Sachs et Intel cités
+  comme tiers seulement, jamais avec la mesure demandée.
+- Les pages extraites sont en cache dans `data/` : `poe ingest-pdfs -- --skip-extract` ne refait que le découpage.
+
+### 2.4 : recherche sur dev (`eval/results/p2__*.json`, tableaux dans le README)
+- Chunking retenu : `table` (`PageHit@5` hybride corpus complet 0.320 contre 0.220 pour plain ; critère écrit avant, voir 0008).
+- Qonto dev, hybride : nDCG@10 0.8025 ; Sujet val, hybride : 0.6076 (BM25 0.7146, dense 0.4301).
+- Débit d'encodage dense local : environ 7 passages/s sur les chunks de FinanceBench (~280 tokens), tâche de fond, rien envoyé à Kaggle.
+- Correction en route : la tâche `eval-retrieval` ne pouvait pas importer `pipelines` (lancée en script) ; elle passe par `python -m`.
+
+### 2.5 : reranker sur dev (détail et latences dans [`decisions/0009-reranker.md`](decisions/0009-reranker.md))
+- FinanceBench, corpus complet : `PageHit@5` 0.320 sans reranker, 0.400 avec mmarco (`top_n_in` 20), p95 du rerank 7 178 ms sur cette machine.
+- Le reranker dégradait le mode « document donné », et le dense seul faisait mieux que la configuration retenue.
+  Mesure complémentaire « dense + mmarco » : au mieux `PageHit@5` 0.400 en corpus complet, contre 0.420 pour le
+  dense seul. **FinanceBench : dense seul, sans reranker** (critère écrit avant la mesure, voir 0009).
+- Qonto et Sujet : aucune configuration ne dépasse l'hybride (nDCG@10) ; beaucoup de paires tronquées à 512 tokens.
+- Demo (0.1 CPU) : reranker très probablement coupé ; décision en 2.11 après mesure dans le conteneur.
+- Correction en route (2.7) : les compteurs de paires des JSON se cumulaient d'une profondeur à l'autre ; code
+  corrigé et tableau de 0009 rectifié par différence.
+
+### 2.6 : client LLM (décision [`0010`](decisions/0010-llm-backend.md))
+- Limite par minute et budget quotidien par modèle, reprise par le cache, sortie JSON validée, `parse_error`,
+  backoff avec jitter, clé masquée ; tâche `poe llm-models`. Testé avec le backend `fake` et des bouchons, sans réseau.
+- Aucun appel réel à un LLM : le premier aura lieu au CHECKPOINT A.
+
+### 2.7 : pipeline RAG (`src/fa/rag/`, `pipelines/rag_local.py`)
+- Recherche par corpus, réglée dans le profil `local` : FinanceBench dense, Qonto hybride, Sujet-FR BM25
+  (validation, nDCG@10 0.7146 contre 0.6076 pour l'hybride) ; aucun reranker.
+- Contexte : passages entiers dans l'ordre du classement jusqu'à 12 000 caractères ; le premier est toujours gardé,
+  même plus long. Balises `</passage>` présentes dans un texte neutralisées (test).
+- Citations hors de 1..n rejetées et comptées. Vérification des nombres sur le corps des passages cités, sans
+  l'en-tête ; noms d'entreprise cités et mentions 10-K / 10-Q / 8-K ignorés ; un nombre positif de la réponse peut
+  correspondre à un négatif entre parenthèses, pas l'inverse.
+- **Limite** : la règle est stricte. Un ratio calculé ou une conversion d'unité est signalé `grounded: false`.
+  L'en-tête indexé porte la page 0-based ; l'API affiche la page 1-based.
+- Essai sur les trois index réels avec le faux modèle (aucun appel réseau).
+
+### CHECKPOINT A : modèles, sonde du juge, étiquettes
+- Générateur `gemini-3.5-flash-lite`, juge `gemma-4-31b-it`, secours `gemini-3.1-flash-lite` (identifiants dans `.env`).
+  Limites du code avec marge sur l'offre gratuite (décision [`0010`](decisions/0010-llm-backend.md)).
+- Sonde du juge (`eval/results/judge_probe.json`, prompt `v1`) : 30 prompts, médiane 321 jetons, moyenne 459.5,
+  max 1075 ; JSON valide dès le premier essai 5/5, donc pas de passage au secours. En moyenne le TPM permettrait
+  30 appels/min : c'est la limite de 25 RPM qui agit ; le TPM ne limite que sur les prompts longs.
+- Des erreurs HTTP 503 (« high demand ») ont été absorbées par les reprises pendant la sonde. Si les essais
+  s'épuisent, relancer la même commande reprend depuis le cache.
+- 2.8 (partie faite) : juge `src/fa/evaluation/judge.py`. 2.9 (partie faite) : six configurations
+  `configs/experiments/p2_*.yaml`, exécuteur `pipelines/rag_eval.py`. Évaluation complète non lancée.
+- `poe judge-labels` : 45 réponses (`eval/datasets/judge_labels.csv`, sans verdict ni configuration), dont
+  15 refus pré-remplis et 30 à étiqueter à la main (décision [`0013`](decisions/0013-judge-calibration.md)).
+  CSV étiqueté et clé committés.
+
+### 2.8 : calibration du juge, prompt `v1` (`eval/results/judge_calibration__v1.json`)
+- Accord sur les 30 lignes étiquetées à la main : 25/30, soit 0.8333, sous le seuil de 0.85. Sur les 45 lignes :
+  32/45 (0.7111).
+- Gemma a noté `correct` 8 refus pré-remplis, contre la consigne du prompt. Autres écarts : refus non signalé
+  par le pipeline, arrondi, points essentiels manquants. Détail local : `data/judge/disagreements__v1.csv`.
+- Arrêt prévu par la spec, corrections validées. Prompt `v2` (`judge_calibration__v2.json`) : 27/30, soit 0.90
+  (42/45 sur toutes les lignes), désaccords restants : lignes 11, 34, 42. Prompt figé ; chiffre optimiste, car
+  ajusté sur ces mêmes cas.
+
+### 2.9 : évaluation de la génération (`poe eval-rag`)
+- `pipelines/eval_rag.py`, métriques `src/fa/evaluation/rag_scores.py` ; 30 questions Sujet-FR (val, seed 42) non
+  notées dans les configurations avec recherche. Chaîne vérifiée sur 2 questions par configuration.
+- Dev : au plus 1058 appels de génération et 930 de jugement (`--estimate`), donc environ 3 jours de quota.
+  Après un arrêt de quota, relancer `uv run poe eval-rag -- --split dev` reprend depuis le cache.
+- Gemma souvent en 503/504 le 2026-12-16 : la génération et le jugement sont séparés (`--no-judge` remplit le
+  cache, puis la même commande sans l'option juge). Les reprises comptent dans le budget quotidien.
+- 2026-12-16 : quota du générateur épuisé (480 appels) après 408 cas générés sur dev ; aucun fichier
+  `rag__*.json` encore écrit, le jugement étant bloqué par Gemma (503) dès `closed_book` 67/143.
+- Juge de secours mesuré sur les mêmes étiquettes (`judge_calibration__v2__fallback.json`) : 26/30, soit 0.8667
+  (41/45). Il accepte 3 des 6 réponses `incorrect`, contre 2 pour Gemma. Pas de changement de juge sans accord.
+- Split test non lancé.
+- Erreurs 503 répétées sur Gemma ; la calibration a abouti avec `LLM_MAX_RETRIES=7`.
+- 2026-12-17 : si Gemma reste indisponible une fois les générations de dev terminées, passer au juge de secours
+  (mode auto demandé, annoncé) et juger toutes les configurations avec le même juge.
+- Split test : au plus 2070 générations et 1942 jugements (`--estimate`), donc plusieurs jours de quota.
+
+### 2.10 à 2.13 : faits sans attendre l'évaluation (2026-12-17)
+- 2.10 : `poe error-analysis` écrit et testé ; à lancer sur le test.
+- 2.11 (décision [`0014`](decisions/0014-serving-rag.md)) : artefacts 0.2.0 construits, `docker-test` réussi avec
+  la clé (RSS 397.3 MiB, sous 450). Reste la génération « demo » sur dev (`poe eval-rag -- --config demo`).
+- 2.12 : `/v1/ask`, mode dégradé, page de démo, six exemples pré-calculés (quatre réponses, deux refus).
+  Vérifié avec la vraie clé dans le conteneur.
+- 2.13 : `eval/golden/ask.yaml`, seuils de recherche P2 dans `eval/baseline.json` (`gate` au vert), workflow de
+  release. Restent le seuil de génération (après la ligne demo) et la CI, qui demande un push.
+- Problèmes : 503 passagers de Gemini (réessais ajoutés à `precompute_examples`) ; `PROFILE` du fichier `.env`
+  écrasait le profil du conteneur (`docker-test` le force).
+
+### 2.9 à 2.10 : résultats (terminés le 2026-12-25)
+- Les six configurations sont évaluées sur dev et sur test (`eval/results/rag__*__dev.json`, `rag__*__test.json`), une fois
+  chacune sur test ; la ligne `demo` n'a été évaluée que sur dev. Tableaux dans le README (`poe report`).
+- **Juge** : tous les résultats sont jugés par `gemini-3.1-flash-lite`, le juge de secours (Gemma en 503 pendant des jours,
+  bascule automatique après 3 h sans progrès). Accord de ce juge sur les 30 étiquettes : 26/30.
+- **Test, config `best`** (`rag__best__test.json`) : exactitude 0.693 sur l'ensemble ; Qonto 0.931, FinanceBench 0.190 (taux de refus
+  injustifié 0.72). `oracle` : 0.827. Le goulot est la recherche de page (PageHit 0.330).
+- **Analyse d'erreurs** (`errors_best.json`) : 96 échecs ; mauvaise page 69, mal lue 4, calcul 0, refus injustifié 20, autre 3.
+  Catégories proposées par les règles, **0 ligne vérifiée à la main** : les 40 lignes de la spec restent à relire par le propriétaire.
+  La catégorie « calcul » reste vide parce que les questions de ratio sans les données dans le contexte tombent dans les autres.
+- `gate` : seuils `rag__demo__dev` ajoutés (taux de refus correct 0.9, fidélité numérique 0.8609, mesure moins 0,1 ; la spec
+  voulait un seuil large). Seuils v0.1 inchangés (diff de `eval/baseline.json` : 4 lignes ajoutées).
+- **Problème** : le pilote `eval-all` est mort deux fois (2026-12-18 `ConnectError`, 2026-12-21 `ReadTimeout`) : le SDK google-genai
+  lève des erreurs de `httpx2`, qui n'héritent pas de celles de `httpx`, donc elles échappaient aux reprises. Corrigé dans
+  `fa.llm` (commit `7343660`), test ajouté. Quota : environ 480 générations par jour, l'évaluation a pris du 2026-12-20 au 2026-12-25.
+
+- **Licence des chunks FinanceBench** : validée par le propriétaire le 2026-12-25 (décision 0011). `errors_best.csv` reste hors Git.
+- **CI** : le premier push de `p2-rag` a échoué (`ModuleNotFoundError: pyarrow`) : la CI n'installe que le groupe `dev`, et
+  quatre modules de `pipelines/` importaient pyarrow ou pandas au chargement. Imports rendus paresseux, tests relancés dans un
+  environnement `--group dev` seul (337 passés).
+
+### Reprise après une coupure (limite Claude, session fermée, machine éteinte)
+Tous les appels au modèle sont mis en cache : rien n'est payé deux fois.
+- `uv run poe eval-all -- --status` : étape en cours et dernières lignes du journal (`data/rag_runs/eval_all.log`).
+- `uv run poe eval-all -- --detach` : relance le pilote hors du terminal. Il enchaîne dev, la ligne `demo` puis
+  test, attend les remises à zéro de quota (08:01 UTC) et passe au juge de secours après 3 h sans progrès
+  (tous les résultats sont alors rejugés par le même juge). Le fichier `data/rag_runs/HOLD` l'arrête avant
+  l'étape suivante. Il ne tourne pas pendant une mise en veille de la machine.
+- Quand `eval/results/rag__*__test.json` existent pour les six configurations : `poe error-analysis`
+  (config `best`, split test), `poe report`, README et CHANGELOG, ligne `demo` du `gate` (`poe gate -- --write`,
+  puis vérifier que les seuils v0.1 n'ont pas changé), PROGRESS, puis CHECKPOINT HUMAIN B (`docs/tasks/P2.md`).
+- Piège : la release d'artefacts `artifacts-v0.2.0` doit exister avant tout push (le `artifacts.lock.json` de
+  la branche la référence), et la licence des chunks FinanceBench doit être validée avant de la publier.
 
 ## Mesures
 

@@ -21,6 +21,8 @@ dependencies = [
     "httpx",
     "pyyaml",
     "pystemmer>=3",
+    "tzdata>=2026.6 ; sys_platform == 'win32'",
+    "google-genai>=3.9.0",
 ]
 
 [dependency-groups]
@@ -35,8 +37,8 @@ ml = [
     "tqdm",
     "psutil",
     "huggingface-hub>=0.36.2",
+    "pymupdf>=2.2",
 ]
-llm = ["google-genai"]
 dev = [
     "pytest",
     "ruff",
@@ -87,8 +89,17 @@ lint = { sequence = ["ruff check .", "ruff format --check ."], default_item_type
 format = { sequence = ["ruff format .", "ruff check --fix ."], default_item_type = "cmd", help = "Auto-fix lint and format" }
 test = { cmd = "pytest -m \"not ml and not slow and not network\"", help = "Fast tests (no torch, no network)" }
 data = { cmd = "python pipelines/prepare_data.py", help = "Download, prepare and freeze datasets (data/processed, DVC)" }
+data-p2 = { cmd = "python pipelines/prepare_p2_data.py", help = "Prepare the P2 datasets (FinanceBench, Qonto) and download the PDFs" }
 artifacts = { cmd = "python -m pipelines.build_artifacts", help = "Build the served indexes and passage stores" }
 eval = { cmd = "python pipelines/evaluate.py", help = "Evaluate an experiment: poe eval -- --experiment bm25" }
+ingest-pdfs = { cmd = "python pipelines/ingest_pdfs.py", help = "Extract FinanceBench PDF pages and build the chunks (offline, needs group ml)" }
+eval-rag = { cmd = "python -m pipelines.eval_rag", help = "RAG generation evaluation: poe eval-rag -- --config all --split dev" }
+eval-all = { cmd = "python -m pipelines.eval_all", help = "Unattended generation evaluation (dev, demo, test), resumable: poe eval-all -- --detach" }
+error-analysis = { cmd = "python -m pipelines.error_analysis", help = "Classify the failures of one config: poe error-analysis -- --config best --split test" }
+eval-retrieval = { cmd = "python -m pipelines.eval_retrieval", help = "P2 retrieval evaluation on dev: poe eval-retrieval -- --corpus financebench --split dev" }
+llm-models = { cmd = "python pipelines/list_models.py", help = "List the models available to the LLM backend (needs GEMINI_API_KEY in .env)" }
+judge-labels = { cmd = "python -m pipelines.make_judge_labels", help = "Write the answers to label by hand" }
+judge-calibrate = { cmd = "python -m pipelines.judge_calibrate", help = "Compare the LLM judge with the hand labels" }
 report = { cmd = "python pipelines/report.py", help = "Regenerate the README results table from eval/results" }
 gate = { cmd = "python pipelines/gate.py", help = "Compare demo results to eval/baseline.json (skips until it exists)" }
 serve = { cmd = "uvicorn --factory fa.api.main:create_app --host 127.0.0.1 --port 10000 --no-access-log", env = { PROFILE = "demo" }, help = "Run the API locally on http://127.0.0.1:10000" }

@@ -1,0 +1,3 @@
+# Generation config of step 2.9 (one row of the ablation table).
+name: closed_book
+retrieval: none  # no passage: what the model knows by itself

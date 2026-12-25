@@ -29,6 +29,23 @@ import httpx
 from fa.artifacts import load_lock
 
 CONTAINER = "fa-docker-test"
+ASK_QUESTIONS = {
+    "financebench": (
+        "What is the FY2018 capital expenditure amount (in USD millions) for 3M?",
+        "What was AMD's revenue in FY2022?",
+        "Does Boeing have an improving gross margin profile as of FY2022?",
+    ),
+    "qonto": (
+        "Comment commander une carte Qonto ?",
+        "Comment fermer mon compte ?",
+        "Quels sont les frais pour un virement international ?",
+    ),
+    "sujet": (
+        "Qu'est-ce que l'effet de levier financier ?",
+        "Comment se calcule le besoin en fonds de roulement ?",
+        "Quel est le rôle d'un commissaire aux comptes ?",
+    ),
+}
 _UNITS = {"B": 1, "kB": 1e3, "KiB": 1024, "MB": 1e6, "MiB": 1024**2, "GB": 1e9, "GiB": 1024**3}
 
 
@@ -116,6 +133,26 @@ def search_latency(base_url: str) -> dict[str, Any]:
     return latency
 
 
+def ask_latency(base_url: str, generate: bool) -> dict[str, Any]:
+    """Three /v1/ask calls per corpus: the client time and the server stages of each."""
+    report = {}
+    for corpus, questions in ASK_QUESTIONS.items():
+        calls = []
+        for question in questions:
+            start = time.perf_counter()
+            body = {"question": question, "corpus": corpus, "generate": generate}
+            response = httpx.post(f"{base_url}/v1/ask", json=body, timeout=120).raise_for_status()
+            total = round((time.perf_counter() - start) * 1000, 1)
+            data = response.json()
+            call = {"total_ms": total, "stages_ms": data["latency_ms"]}
+            if generate:
+                call["degraded_reason"] = data["degraded_reason"]
+            calls.append(call)
+        times = sorted(call["total_ms"] for call in calls)
+        report[corpus] = {"median_ms": times[len(times) // 2], "max_ms": times[-1], "calls": calls}
+    return report
+
+
 def run_test(args: argparse.Namespace, report: dict[str, Any]) -> None:
     lock = load_lock(Path("artifacts.lock.json"))
     no_artifacts = not lock.files
@@ -133,11 +170,16 @@ def run_test(args: argparse.Namespace, report: dict[str, Any]) -> None:
     if port_in_use(args.port):
         raise RuntimeError(f"port {args.port} is already in use on this machine")
     docker("rm", "-f", CONTAINER, check=False)
+    llm_args = []
+    if args.llm_env_file:  # nine timed answers: the demo's 5 per minute would turn some down
+        llm_args = ["--env-file", str(args.llm_env_file)]
+        llm_args += ["-e", "PROFILE=demo", "-e", "LLM__RPM=12"]  # the file may say otherwise
     docker(
         "run", "-d", "--name", CONTAINER,
         f"--memory={args.memory}", f"--cpus={args.cpus}",
         "-e", f"PORT={args.port}", "-p", f"{args.port}:{args.port}",
-        args.image,
+        "-e", "ASK_RATE_LIMIT=100/minute",  # the latency runs are not about the limiter
+        *llm_args, args.image,
     )  # fmt: skip
     base_url = f"http://localhost:{args.port}"
     deadline = time.monotonic() + args.ready_timeout
@@ -151,6 +193,8 @@ def run_test(args: argparse.Namespace, report: dict[str, Any]) -> None:
     smoke += ["--expect-sha", report["git_sha"]]
     if no_artifacts:
         smoke.append("--allow-no-artifacts")
+    else:
+        smoke += ["--golden-ask", "eval/golden/ask.yaml"]
     result = subprocess.run(smoke, capture_output=True, text=True, encoding="utf-8")
     print(result.stdout + result.stderr, end="")
     report["smoke_ok"] = result.returncode == 0
@@ -159,6 +203,9 @@ def run_test(args: argparse.Namespace, report: dict[str, Any]) -> None:
 
     if not no_artifacts:
         report["search_latency_ms"] = search_latency(base_url)
+        report["ask_without_llm"] = ask_latency(base_url, generate=False)
+        if args.llm_env_file:  # local measure only: CI never calls a language model
+            report["ask_with_llm"] = ask_latency(base_url, generate=True)
     report.update(memory_report())
     state = json.loads(docker("inspect", "--format", "{{json .State}}", CONTAINER).stdout)
     report["oom_killed"] = state["OOMKilled"]
@@ -180,6 +227,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cpus", default="0.1")
     parser.add_argument("--ready-timeout", type=float, default=300.0)
     parser.add_argument("--report", type=Path, default=Path("eval/results/docker_test.json"))
+    parser.add_argument(
+        "--llm-env-file", type=Path, help="pass the key to the container and time real answers"
+    )
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["--"]:  # poe forwards the separator
         argv = argv[1:]

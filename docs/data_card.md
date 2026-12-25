@@ -64,3 +64,73 @@ pairs (30,089 in total; the dataset card says 30,009).
 - Sujet questions are AI-generated (per its card) and may contain errors or biases. The documents date from
   2020 to 2024 and do not reflect current financial situations.
 - FiQA has several relevant documents per query (1,706 judgements for 648 test queries); Sujet has exactly one.
+
+# P2 datasets (FinanceBench, Qonto)
+
+Prepared by `uv run poe data-p2` (`pipelines/prepare_p2_data.py`) into `data/processed/{financebench,qonto}/`.
+Every number below comes from `data/processed/manifest_p2.json` (created 2026-12-15T08:56:38+00:00).
+The manifest is separate from `manifest.json`, which belongs to P1. Nothing in this section is committed
+to Git: `data/` is tracked by DVC pointers only, and PDFs and derived chunks are never published
+(see [decision 0011](decisions/0011-licenses.md)).
+
+## Sources
+
+| Dataset | Hub id | Pinned revision | License (as shown on the dataset card) |
+|---|---|---|---|
+| FinanceBench | `PatronusAI/financebench` | `e04404e3a97f69f79c14d42f24981a1c9c3bcd18` | `cc-by-nc-4.0` |
+| Qonto FAQ | `ThomasCdnns/qonto-open-qa` | `30d65c880d6c84906a8237ce095c4bc424019489` | `mit` |
+
+The FinanceBench card describes the data as "an open source sample of 150 annotated examples" and says that
+the PDFs "can be found" in the GitHub repository `patronus-ai/financebench` (folder `pdfs`). The GitHub API
+reports no license for that repository (`license: null`). The Qonto card has no text beyond its metadata
+(license, languages, `finance` tag); the repository holds one CSV per language and a global file.
+
+## FinanceBench (English)
+
+| File | Rows | Content |
+|---|---:|---|
+| `financebench/questions.parquet` | 150 | One row per question, with `split` (`dev` or `test`) and `evidence` (JSON list) |
+| `financebench/documents.parquet` | 84 | One row per PDF: `doc_name`, `company`, `doc_link`, `doc_type`, `doc_period` |
+
+- The source is one JSONL file (`financebench_merged.jsonl`), not Parquet. Each question has 1 to 3 evidence items
+  (189 in total; 35 questions have 2 or 3). An evidence item has `doc_name`, `evidence_page_num` (an integer),
+  `evidence_text` and `evidence_text_full_page`. `evidence_page_num` is stored as given: its 0 or 1 base is settled
+  on the PDF text in step 2.3.
+- 50 questions have no `question_reasoning` label (`null`).
+- **Split**: the 50 `financebench_id` with the smallest `sha1` are dev, the other 100 are test (exact sizes, independent of
+  the input order). The 150 questions share 84 documents, so dev and test questions can concern the same report.
+- **PDFs** (`data/raw/financebench_pdfs/`, 84 files, 165,519,500 bytes): 71 come from `doc_link`, 13 from the GitHub copy
+  pinned at commit `cc39aeb4afdf33909ee1412188bf89035950c2eb`, because the `doc_link` failed (HTTP 404 or 401, unresolvable
+  host, or a response that is not a PDF): 4 Adobe, 1 AMD, 2 Foot Locker, 4 Johnson & Johnson, 1 Kraft Heinz, 1 PepsiCo.
+  No question is excluded: all 84 documents are present. The spec said to exclude the questions of dead links;
+  the GitHub copy made that unnecessary. A file is accepted only if it starts with `%PDF-` and, when the length
+  is announced without compression, has exactly that size.
+
+## Qonto (French)
+
+The French file `qonto_faq_data_fr.csv` has columns `Question`, `Answer`, `Link`: 310 rows, no empty field, no
+duplicate answer, 310 distinct URLs, all on `help.qonto.com/fr`. All 310 answers read as French (stop-word ratio).
+
+| File | Rows | Content |
+|---|---:|---|
+| `qonto/corpus.parquet` | 310 | `doc_id`, `text` (the answer only), `url` |
+| `qonto/queries_dev.parquet`, `qrels_dev.parquet` | 93 | Questions as queries; one relevant entry each |
+| `qonto/queries_test.parquet`, `qrels_test.parquet` | 217 | Same, test |
+
+- **Only the answer is indexed**; the question is the query. The file has no page-title column, so there is no title to add.
+- Text is NFC-normalised, zero-width characters are removed and whitespace is collapsed.
+- **Split**: the 93 entries (30 %) with the smallest `sha1(url)` are dev, the other 217 are test.
+- **Answers are long**: median 2,217 characters, maximum 9,970, 169 of 310 above 2,000. The encoder keeps 512 tokens,
+  so the dense index only sees the start of the longest answers (BM25 sees everything). To be measured in step 2.4.
+- The ~100 paraphrased questions (`qonto-para`) are generated after checkpoint A, with the LLM client.
+
+## Unanswerable questions
+
+`eval/datasets/unanswerable.yaml`: 20 questions to which the correct behaviour is to refuse
+(8 `removed_document`, 6 `off_topic`, 6 `absent_company`). See [decision 0012](decisions/0012-unanswerable-set.md).
+
+## Limits
+
+- 150 FinanceBench questions: confidence intervals are wide.
+- Dev and test questions share 84 documents.
+- Qonto: 310 entries from one help centre, and one gold entry per question; questions that several articles could answer count as misses.

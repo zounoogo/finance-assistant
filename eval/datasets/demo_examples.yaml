@@ -1,0 +1,15 @@
+# Questions shown on the demo page, answered offline (pipelines/precompute_examples.py).
+# Two per corpus; at least one must be a correct refusal.
+examples:
+  - corpus: financebench
+    question: What drove revenue change as of the FY22 for AMD?
+  - corpus: financebench
+    question: What was Netflix's number of paid memberships in FY2031?
+  - corpus: qonto
+    question: Comment commander une carte Qonto ?
+  - corpus: qonto
+    question: Quelle est la recette de la soupe à l'oignon ?
+  - corpus: sujet
+    question: Qu'est-ce que l'effet de levier financier ?
+  - corpus: sujet
+    question: Comment se calcule le besoin en fonds de roulement ?

@@ -1,0 +1,28 @@
+{
+  "suite": "p2",
+  "run_name": "dense",
+  "profile": "local",
+  "corpus": "qonto",
+  "variant": null,
+  "mode": "dense",
+  "scope": "-",
+  "split": "dev",
+  "reranker": null,
+  "metrics": {
+    "ndcg@10": 0.7461429524831267,
+    "recall@10": 0.9139784946236559,
+    "recall@100": 0.978494623655914,
+    "mrr@10": 0.6906938044034819
+  },
+  "latency": {
+    "p50_ms": 38.64350001094863,
+    "p95_ms": 85.42892001569265,
+    "queries": 93
+  },
+  "peak_rss_mib": 1284.56640625,
+  "n_queries": 93,
+  "limit": null,
+  "git_sha": "e7e255e2dc173e651eb7dcc1dcdaf82a1d117991",
+  "git_dirty": true,
+  "timestamp": "2026-12-15T10:15:33+00:00"
+}

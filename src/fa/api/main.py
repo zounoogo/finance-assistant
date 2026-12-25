@@ -5,6 +5,7 @@ Behind a proxy (Render), start uvicorn with ``--proxy-headers --forwarded-allow-
 the client IP used by the rate limiter comes from X-Forwarded-For.
 """
 
+import json
 import logging
 import os
 import re
@@ -23,8 +24,11 @@ from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
 
 from fa import __version__
+from fa.api.ask import PASSAGE_CHARS, AskService, Outcome, make_llm
 from fa.api.log_config import configure_logging
 from fa.api.schemas import (
+    AskRequest,
+    AskResponse,
     HealthResponse,
     ReadyResponse,
     SearchHit,
@@ -40,6 +44,7 @@ _SAFE_REQUEST_ID = re.compile(r"[A-Za-z0-9-]{1,64}")
 _LONG_DIGITS = re.compile(r"\d{8,}")
 _PAGE = Path(__file__).parent / "static" / "index.html"
 LOGGED_QUERY_CHARS = 100
+LOGGED_QUESTION_CHARS = 80
 TEXT_CHARS = 500
 
 
@@ -76,6 +81,7 @@ def create_app(settings: Settings | None = None, loader: Loader = load_runtime) 
 
     _add_routes(app, limiter, state)
     _add_search_routes(app, state)
+    _add_ask_routes(app, limiter, state, AskService(settings, make_llm(settings)), settings)
     return app
 
 
@@ -140,6 +146,63 @@ def _add_search_routes(app: FastAPI, state: ArtifactState) -> None:
             latency_ms={k: round(v, 2) for k, v in result.latency_ms.items()},
             version=__version__,
         )
+
+
+def _ask_response(request_id: str, outcome: Outcome) -> AskResponse:
+    result = outcome.result
+    passages = [p.model_copy(update={"text": p.text[:PASSAGE_CHARS]}) for p in outcome.passages]
+    return AskResponse(
+        request_id=request_id,
+        answer=None if result is None else result.answer,
+        refused=False if result is None else result.refused,
+        citations=[] if result is None else result.citations,
+        grounded=None if result is None else result.grounded,
+        ungrounded_numbers=[] if result is None else result.ungrounded_numbers,
+        degraded=outcome.degraded_reason is not None,
+        degraded_reason=outcome.degraded_reason,
+        passages=passages,
+        latency_ms={k: round(v, 2) for k, v in outcome.latency_ms.items()},
+        version=__version__,
+    )
+
+
+EXAMPLES_FILE = "examples.json"
+
+
+def read_examples(artifacts_dir: Path) -> list[dict]:
+    """Precomputed answers (pipelines/precompute_examples.py): they work without any quota."""
+    path = artifacts_dir / EXAMPLES_FILE
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+
+
+def _add_ask_routes(
+    app: FastAPI, limiter: Limiter, state: ArtifactState, ask: AskService, settings: Settings
+) -> None:
+    @app.get("/v1/examples")
+    async def examples(request: Request) -> list[dict]:
+        return read_examples(settings.artifacts_dir)
+
+    @app.post("/v1/ask", response_model=AskResponse)
+    @limiter.limit(settings.ask_rate_limit)
+    def ask_route(request: Request, body: AskRequest) -> AskResponse:  # sync: thread pool
+        service = state.service
+        if service is None or body.corpus not in service.corpora:
+            raise HTTPException(503, f"corpus {body.corpus!r} is not ready")
+        outcome = ask.ask(service, body.question, body.corpus, body.k, body.generate)
+        result = outcome.result
+        logger.info(
+            "ask",
+            extra={
+                "request_id": request.state.request_id,
+                "question": mask_query(body.question)[:LOGGED_QUESTION_CHARS],
+                "corpus": body.corpus,
+                "degraded_reason": outcome.degraded_reason,
+                "input_tokens": None if result is None else result.input_tokens,
+                "output_tokens": None if result is None else result.output_tokens,
+                "stages_ms": {k: round(v, 2) for k, v in outcome.latency_ms.items()},
+            },
+        )
+        return _ask_response(request.state.request_id, outcome)
 
 
 async def _log_requests(

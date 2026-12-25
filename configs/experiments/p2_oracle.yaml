@@ -1,0 +1,4 @@
+# Generation config of step 2.9 (one row of the ablation table).
+name: oracle
+retrieval: oracle  # the evidence pages (Qonto: the reference answer entry)
+max_context_chars: 60000  # no evidence page may be dropped

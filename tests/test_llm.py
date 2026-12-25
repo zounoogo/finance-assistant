@@ -57,7 +57,7 @@ def test_different_params_are_cache_misses(tmp_path: Path) -> None:
 def test_retries_with_exponential_backoff() -> None:
     sleep = SleepRecorder()
     backend = FakeBackend(fail_times=2)
-    client = LLMClient(backend, max_retries=3, backoff_base_s=0.5, sleep=sleep)
+    client = LLMClient(backend, max_retries=3, backoff_base_s=0.5, sleep=sleep, rand=lambda: 0.0)
     assert client.generate("q") == "echo: q"
     assert backend.calls == 3
     assert sleep.delays == [0.5, 1.0]
@@ -66,7 +66,7 @@ def test_retries_with_exponential_backoff() -> None:
 def test_gives_up_after_max_retries() -> None:
     sleep = SleepRecorder()
     backend = FakeBackend(fail_times=10)
-    client = LLMClient(backend, max_retries=2, sleep=sleep)
+    client = LLMClient(backend, max_retries=2, sleep=sleep, rand=lambda: 0.0)
     with pytest.raises(TransientLLMError):
         client.generate("q")
     assert backend.calls == 3
@@ -163,19 +163,21 @@ def test_gemini_error_mapping(code: int, transient: bool) -> None:
 # --- backend selection from settings ----------------------------------------------------------
 
 
-def _settings(**overrides) -> Settings:
-    return Settings(profile="local", llm_cache_path=None, **overrides)
+def _settings(backend: str, model: str | None = None, **overrides) -> Settings:
+    return Settings(
+        profile="local", llm_cache_path=None, llm={"backend": backend, "model": model}, **overrides
+    )
 
 
 def test_build_fake_backend() -> None:
-    assert isinstance(build_backend(_settings(llm_backend="fake")), FakeBackend)
+    assert isinstance(build_backend(_settings("fake")), FakeBackend)
 
 
 def test_model_is_required_for_real_backends() -> None:
-    with pytest.raises(LLMError, match="LLM_MODEL"):
-        build_backend(_settings(llm_backend="ollama", llm_model=None))
+    with pytest.raises(LLMError, match="LLM__MODEL"):
+        build_backend(_settings("ollama", None))
 
 
 def test_gemini_requires_api_key() -> None:
     with pytest.raises(LLMError, match="GEMINI_API_KEY"):
-        build_backend(_settings(llm_backend="gemini", llm_model="m", gemini_api_key=None))
+        build_backend(_settings("gemini", "m", gemini_api_key=None))

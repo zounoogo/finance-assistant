@@ -21,7 +21,7 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_PYTHON_DOWNLOADS=0
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
-# Dependencies first (cached layer), without any dependency group (no dev, ml, llm).
+# Dependencies first (cached layer), without any dependency group (no dev, ml).
 RUN uv sync --frozen --no-default-groups --no-install-project
 COPY src ./src
 RUN uv sync --frozen --no-default-groups --no-editable

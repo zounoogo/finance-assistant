@@ -12,7 +12,6 @@ import logging
 import sys
 from pathlib import Path
 
-import pyarrow.parquet as pq
 import yaml
 
 from fa.evaluation.runner import (
@@ -34,6 +33,8 @@ log = logging.getLogger("evaluate")
 
 
 def load_corpus(data_dir: Path, corpus: str) -> tuple[list[str], list[str]]:
+    import pyarrow.parquet as pq  # group `ml` only: imported on demand, the CI does not install it
+
     table = pq.read_table(data_dir / "processed" / corpus / "corpus.parquet")
     return table.column("doc_id").to_pylist(), table.column("text").to_pylist()
 

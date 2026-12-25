@@ -1,0 +1,39 @@
+{
+  "suite": "p2",
+  "run_name": "dense",
+  "profile": "local",
+  "corpus": "financebench",
+  "variant": "table",
+  "mode": "dense",
+  "scope": "full",
+  "split": "dev",
+  "reranker": null,
+  "metrics": {
+    "page_hit@1": 0.24,
+    "page_recall@1": 0.21,
+    "doc_hit@1": 0.78,
+    "page_hit@3": 0.36,
+    "page_recall@3": 0.31,
+    "doc_hit@3": 0.88,
+    "page_hit@5": 0.42,
+    "page_recall@5": 0.35,
+    "doc_hit@5": 0.88,
+    "page_hit@10": 0.46,
+    "page_recall@10": 0.39,
+    "doc_hit@10": 0.9,
+    "page_hit@20": 0.62,
+    "page_recall@20": 0.55,
+    "doc_hit@20": 0.96
+  },
+  "latency": {
+    "p50_ms": 86.27139998134226,
+    "p95_ms": 187.8843949845759,
+    "queries": 50
+  },
+  "peak_rss_mib": 1904.5859375,
+  "n_queries": 50,
+  "limit": null,
+  "git_sha": "e7e255e2dc173e651eb7dcc1dcdaf82a1d117991",
+  "git_dirty": true,
+  "timestamp": "2026-12-15T15:00:01+00:00"
+}

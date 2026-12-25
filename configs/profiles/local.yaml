@@ -4,8 +4,19 @@ data_dir: data
 corpora:
   fiqa:
     language: en
+    rerank: false  # not evaluated with a reranker
   sujet:
     language: fr
+    mode: bm25  # best of the three on validation (nDCG@10, eval/results/p2__sujet__*)
+    rerank: false  # no gain on validation (decision 0009)
+  financebench:
+    language: en
+    chunking: table  # chosen on dev (decision 0008)
+    mode: dense  # chosen on dev (decision 0009)
+    rerank: false  # no gain over dense alone on dev (decision 0009)
+  qonto:
+    language: fr
+    rerank: false  # no gain on dev (decision 0009)
 encoder:
   type: st
   model: intfloat/multilingual-e5-small
@@ -16,3 +27,33 @@ top_k_candidates: 100
 rate_limit: 30/minute
 log_level: INFO
 port: 10000
+# Reranker: off on every corpus (decision 0009); kept for the `hybrid_rerank` ablation of 2.9.
+reranker:
+  type: st
+  model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
+  top_n_in: 20
+  top_k_out: 5
+# LLM roles. Model names come from the environment (LLM__MODEL, JUDGE__MODEL,
+# JUDGE_FALLBACK__MODEL), never from this file. The limits keep a margin under the project quotas
+# of the models chosen at checkpoint A (decision 0010): change them with the models.
+llm:
+  backend: ollama
+  rpm: 12
+  tpm: 200000
+  daily_budget: 480
+  timeout_s: 60
+judge:
+  backend: gemini
+  rpm: 25
+  tpm: 14000
+  daily_budget: 14000
+  timeout_s: 120
+judge_fallback:
+  backend: gemini
+  rpm: 12
+  tpm: 200000
+  daily_budget: 480
+  timeout_s: 60
+generation:
+  k_context: 5
+  max_context_chars: 12000

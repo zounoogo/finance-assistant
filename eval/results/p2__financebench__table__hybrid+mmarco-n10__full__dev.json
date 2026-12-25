@@ -1,0 +1,49 @@
+{
+  "suite": "p2",
+  "run_name": "hybrid+mmarco-n10",
+  "profile": "local",
+  "corpus": "financebench",
+  "variant": "table",
+  "mode": "hybrid",
+  "scope": "full",
+  "split": "dev",
+  "reranker": {
+    "name": "mmarco",
+    "model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+    "top_n_in": 10,
+    "top_k_out": 5,
+    "rerank_p50_ms": 3585.455050022574,
+    "rerank_p95_ms": 5609.657480026362,
+    "pairs": 500,
+    "truncated_pairs": 0
+  },
+  "metrics": {
+    "page_hit@1": 0.14,
+    "page_recall@1": 0.13,
+    "doc_hit@1": 0.64,
+    "page_hit@3": 0.32,
+    "page_recall@3": 0.27,
+    "doc_hit@3": 0.78,
+    "page_hit@5": 0.36,
+    "page_recall@5": 0.3,
+    "doc_hit@5": 0.84,
+    "page_hit@10": 0.42,
+    "page_recall@10": 0.36,
+    "doc_hit@10": 0.9,
+    "page_hit@20": 0.54,
+    "page_recall@20": 0.47,
+    "doc_hit@20": 0.94
+  },
+  "latency": {
+    "p50_ms": 3696.762800012948,
+    "p95_ms": 5952.056904966594,
+    "queries": 50
+  },
+  "peak_rss_mib": 1724.12890625,
+  "n_queries": 50,
+  "limit": null,
+  "git_sha": "06e3891365c051794e9b2813968b595f6c19639c",
+  "git_dirty": true,
+  "timestamp": "2026-12-15T15:06:01+00:00"
+}

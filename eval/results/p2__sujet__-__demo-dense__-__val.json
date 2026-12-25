@@ -1,0 +1,28 @@
+{
+  "suite": "p2",
+  "run_name": "dense",
+  "profile": "demo",
+  "corpus": "sujet",
+  "variant": null,
+  "mode": "dense",
+  "scope": "-",
+  "split": "val",
+  "reranker": null,
+  "metrics": {
+    "ndcg@10": 0.6196912424357003,
+    "recall@10": 0.8134751773049645,
+    "recall@100": 0.9617021276595744,
+    "mrr@10": 0.5583136327817186
+  },
+  "latency": {
+    "p50_ms": 33.56534999329597,
+    "p95_ms": 45.68204001698177,
+    "queries": 1410
+  },
+  "peak_rss_mib": 1630.5859375,
+  "n_queries": 1410,
+  "limit": null,
+  "git_sha": "f29c065f007c42d49b6305481cc2f5d975d39326",
+  "git_dirty": false,
+  "timestamp": "2026-12-17T07:29:03+00:00"
+}

@@ -38,5 +38,40 @@
       "recall@100": 0.9800744416873449,
       "mrr@10": 0.5976785221946516
     }
+  },
+  "p2": {
+    "p2__financebench__table__demo-dense__full__dev": {
+      "page_hit@1": 0.15,
+      "page_recall@1": 0.15,
+      "doc_hit@1": 0.59,
+      "page_hit@3": 0.27,
+      "page_recall@3": 0.24,
+      "doc_hit@3": 0.8099999999999999,
+      "page_hit@5": 0.35,
+      "page_recall@5": 0.31,
+      "doc_hit@5": 0.87,
+      "page_hit@10": 0.51,
+      "page_recall@10": 0.45,
+      "doc_hit@10": 0.9299999999999999,
+      "page_hit@20": 0.61,
+      "page_recall@20": 0.5599999999999999,
+      "doc_hit@20": 0.97
+    },
+    "p2__qonto__-__demo-hybrid__-__dev": {
+      "ndcg@10": 0.7683154282144884,
+      "recall@10": 0.936236559139785,
+      "recall@100": 0.968494623655914,
+      "mrr@10": 0.7148933265062298
+    },
+    "p2__sujet__-__demo-bm25__-__val": {
+      "ndcg@10": 0.7046399191660635,
+      "recall@10": 0.8623404255319149,
+      "recall@100": 0.9644680851063829,
+      "mrr@10": 0.6539479905437364
+    },
+    "rag__demo__dev": {
+      "correct_refusal_rate": 0.9,
+      "grounded_rate": 0.8609
+    }
   }
 }

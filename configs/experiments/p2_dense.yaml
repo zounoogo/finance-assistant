@@ -1,0 +1,7 @@
+# Generation config of step 2.9 (one row of the ablation table).
+name: dense
+retrieval: search
+corpora:
+  financebench: {mode: dense, chunking: plain}
+  qonto: {mode: dense}
+  sujet: {mode: dense}

@@ -7,6 +7,17 @@ corpora:
     language: en
   sujet:
     language: fr
+    mode: bm25  # best of the three on validation; /v1/search still takes its own mode
+    rerank: false
+  financebench:
+    language: en
+    chunking: table
+    mode: dense  # best PageHit@5 on dev over the whole corpus with the demo encoder
+    rerank: false
+  qonto:
+    language: fr
+    mode: hybrid  # best nDCG@10 on dev with the demo encoder
+    rerank: false
 encoder:
   type: onnx
   model: encoder  # relative to artifacts_dir
@@ -15,5 +26,18 @@ index_type: sq8
 rrf_k: 60
 top_k_candidates: 100
 rate_limit: 30/minute
+ask_rate_limit: 6/minute
+llm_cache_path: null  # nothing about a question is written to disk
 log_level: INFO
 port: 10000
+# No reranker: none was kept on any corpus on dev (decision 0009).
+reranker:
+  type: none
+llm:
+  backend: gemini
+  rpm: 5
+  daily_budget: 100
+  timeout_s: 30
+generation:
+  k_context: 5
+  max_context_chars: 12000

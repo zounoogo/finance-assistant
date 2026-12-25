@@ -1,0 +1,28 @@
+{
+  "suite": "p2",
+  "run_name": "hybrid",
+  "profile": "local",
+  "corpus": "qonto",
+  "variant": null,
+  "mode": "hybrid",
+  "scope": "-",
+  "split": "dev",
+  "reranker": null,
+  "metrics": {
+    "ndcg@10": 0.8025196812622004,
+    "recall@10": 0.9354838709677419,
+    "recall@100": 0.989247311827957,
+    "mrr@10": 0.7588112305854241
+  },
+  "latency": {
+    "p50_ms": 39.25540001364425,
+    "p95_ms": 76.32615999318656,
+    "queries": 93
+  },
+  "peak_rss_mib": 1284.56640625,
+  "n_queries": 93,
+  "limit": null,
+  "git_sha": "e7e255e2dc173e651eb7dcc1dcdaf82a1d117991",
+  "git_dirty": true,
+  "timestamp": "2026-12-15T10:15:38+00:00"
+}

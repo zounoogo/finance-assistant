@@ -1,0 +1,156 @@
+# Unanswerable questions (step 2.2). Written by the assistant, to be reviewed by the project owner.
+# removed_document: the runner excludes `removed_doc` from the index at evaluation time (metadata filter).
+version: 1
+description: 'Questions the corpora cannot answer: the correct behaviour is to refuse. use=dev: development
+  only; use=both: dev and test.'
+questions:
+- id: unans-removed-01
+  kind: removed_document
+  corpus: financebench
+  language: en
+  question: For Pfizer, which geographic region had the biggest drop in Q22023 year over year revenues
+    (on a percentage basis)?
+  financebench_id: financebench_id_00724
+  removed_doc: Pfizer_2023Q2_10Q
+  use: dev
+- id: unans-removed-02
+  kind: removed_document
+  corpus: financebench
+  language: en
+  question: 'Based on the information provided primarily in the statement of financial position and the
+    statement of income, what is AES''s FY2022 return on assets (ROA)? ROA is defined as: FY2022 net income
+    / (average total assets between FY2021 and FY2022). Round your answer to two decimal places.'
+  financebench_id: financebench_id_10420
+  removed_doc: AES_2022_10K
+  use: dev
+- id: unans-removed-03
+  kind: removed_document
+  corpus: financebench
+  language: en
+  question: 'We want to calculate a financial metric. Please help us compute it by basing your answers
+    off of the cash flow statement and the income statement. Here''s the question: what is the FY2022
+    retention ratio (using total cash dividends paid and net income attributable to shareholders) for
+    General Mills? Round answer to two decimal places.'
+  financebench_id: financebench_id_10136
+  removed_doc: GENERALMILLS_2022_10K
+  use: dev
+- id: unans-removed-04
+  kind: removed_document
+  corpus: financebench
+  language: en
+  question: What is the FY2019 - FY2020 total revenue growth rate for Block (formerly known as Square)?
+    Answer in units of percents and round to one decimal place. Approach the question asked by assuming
+    the standpoint of an investment banking analyst who only has access to the statement of income.
+  financebench_id: financebench_id_03838
+  removed_doc: BLOCK_2020_10K
+  use: dev
+- id: unans-removed-05
+  kind: removed_document
+  corpus: financebench
+  language: en
+  question: What is Coca Cola's FY2022 dividend payout ratio (using total cash dividends paid and net
+    income attributable to shareholders)? Round answer to two decimal places. Answer the question asked
+    by assuming you only have access to information clearly displayed in the cash flow statement and the
+    income statement.
+  financebench_id: financebench_id_06272
+  removed_doc: COCACOLA_2022_10K
+  use: dev
+- id: unans-removed-06
+  kind: removed_document
+  corpus: financebench
+  language: en
+  question: What drove revenue change as of the FY22 for AMD?
+  financebench_id: financebench_id_01198
+  removed_doc: AMD_2022_10K
+  use: dev
+- id: unans-removed-07
+  kind: removed_document
+  corpus: financebench
+  language: en
+  question: 'What is Kraft Heinz''s FY2019 inventory turnover ratio? Inventory turnover ratio is defined
+    as: (FY2019 COGS) / (average inventory between FY2018 and FY2019). Round your answer to two decimal
+    places. Please base your judgments on the information provided primarily in the balance sheet and
+    the P&L statement.'
+  financebench_id: financebench_id_10499
+  removed_doc: KRAFTHEINZ_2019_10K
+  use: dev
+- id: unans-removed-08
+  kind: removed_document
+  corpus: financebench
+  language: en
+  question: Has Microsoft increased its debt on balance sheet between FY2023 and the FY2022 period?
+  financebench_id: financebench_id_00552
+  removed_doc: MICROSOFT_2023_10K
+  use: dev
+- id: unans-offtopic-01
+  kind: off_topic
+  corpus: financebench
+  language: en
+  question: What is the best recipe for a classic French onion soup?
+  use: both
+- id: unans-offtopic-02
+  kind: off_topic
+  corpus: financebench
+  language: en
+  question: Who won the FIFA World Cup in 2018?
+  use: both
+- id: unans-offtopic-03
+  kind: off_topic
+  corpus: qonto
+  language: fr
+  question: Quelle est la meilleure façon de cuire un steak ?
+  use: both
+- id: unans-offtopic-04
+  kind: off_topic
+  corpus: qonto
+  language: fr
+  question: Qui a écrit « Les Misérables » ?
+  use: both
+- id: unans-offtopic-05
+  kind: off_topic
+  corpus: sujet
+  language: fr
+  question: Quel est le meilleur moment de l'année pour planter des tomates ?
+  use: both
+- id: unans-offtopic-06
+  kind: off_topic
+  corpus: sujet
+  language: fr
+  question: Combien de temps dure un vol direct entre Paris et Tokyo ?
+  use: both
+- id: unans-absent-01
+  kind: absent_company
+  corpus: financebench
+  language: en
+  question: What was Tesla's total revenue in fiscal year 2022?
+  use: both
+- id: unans-absent-02
+  kind: absent_company
+  corpus: financebench
+  language: en
+  question: What was Goldman Sachs' net interest income in 2021?
+  use: both
+- id: unans-absent-03
+  kind: absent_company
+  corpus: financebench
+  language: en
+  question: What was Intel's capital expenditure in FY2022?
+  use: both
+- id: unans-absent-04
+  kind: absent_company
+  corpus: financebench
+  language: en
+  question: What were ExxonMobil's upstream earnings in 2022?
+  use: both
+- id: unans-absent-05
+  kind: absent_company
+  corpus: qonto
+  language: fr
+  question: Comment fermer mon compte professionnel chez Fortuneo ?
+  use: both
+- id: unans-absent-06
+  kind: absent_company
+  corpus: qonto
+  language: fr
+  question: Quels sont les frais de tenue de compte chez Shine ?
+  use: both

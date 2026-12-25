@@ -44,13 +44,22 @@ class DenseRetriever:
         self.index = index
         self.doc_ids = doc_ids
 
-    def search_vector(self, query: np.ndarray, k: int) -> list[tuple[str, float]]:
-        scores, rows = self.index.search(query.reshape(1, -1), min(k, self.index.ntotal))
+    def search_vector(
+        self, query: np.ndarray, k: int, mask: np.ndarray | None = None
+    ) -> list[tuple[str, float]]:
+        """Top `k` rows by inner product; `mask` (True = allowed) filters before ranking."""
+        params = None
+        if mask is not None:
+            params = faiss.SearchParameters()
+            params.sel = faiss.IDSelectorBatch(np.flatnonzero(mask).astype(np.int64))
+        scores, rows = self.index.search(
+            query.reshape(1, -1), min(k, self.index.ntotal), params=params
+        )
         return [
             (self.doc_ids[row], float(score))
             for row, score in zip(rows[0], scores[0], strict=True)
             if row >= 0
         ]
 
-    def search(self, query: str, k: int) -> list[tuple[str, float]]:
-        return self.search_vector(self.encoder.encode_queries([query])[0], k)
+    def search(self, query: str, k: int, mask: np.ndarray | None = None) -> list[tuple[str, float]]:
+        return self.search_vector(self.encoder.encode_queries([query])[0], k, mask)

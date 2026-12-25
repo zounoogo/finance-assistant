@@ -24,6 +24,8 @@ class HybridRetriever:
         self.k = k
         self.candidates = candidates
 
-    def search(self, query: str, k: int) -> Ranking:
-        rankings = [r.search(query, self.candidates) for r in (self.sparse, self.dense)]
+    def search(self, query: str, k: int, mask=None) -> Ranking:
+        """RRF of both rankings; `mask` (True = allowed row) filters each of them before ranking."""
+        extra = () if mask is None else (mask,)
+        rankings = [r.search(query, self.candidates, *extra) for r in (self.sparse, self.dense)]
         return rrf_fuse(rankings, self.k)[:k]

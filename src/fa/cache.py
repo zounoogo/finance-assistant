@@ -20,7 +20,8 @@ _SCHEMA = """
 CREATE TABLE IF NOT EXISTS llm_cache (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    created_at REAL NOT NULL
+    created_at REAL NOT NULL,
+    meta TEXT
 )
 """
 
@@ -57,6 +58,9 @@ class LLMCache:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as conn:
             conn.execute(_SCHEMA)
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(llm_cache)")}
+            if "meta" not in columns:  # cache file written before usage was recorded
+                conn.execute("ALTER TABLE llm_cache ADD COLUMN meta TEXT")
 
     @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
@@ -64,19 +68,25 @@ class LLMCache:
             yield conn
 
     def get(self, key: str) -> str | None:
+        entry = self.get_entry(key)
+        return None if entry is None else entry[0]
+
+    def get_entry(self, key: str) -> tuple[str, dict[str, Any]] | None:
+        """The cached text and what was recorded with it (tokens, latency, parse error)."""
         with self._connect() as conn:
-            row = conn.execute("SELECT value FROM llm_cache WHERE key = ?", (key,)).fetchone()
+            row = conn.execute("SELECT value, meta FROM llm_cache WHERE key = ?", (key,)).fetchone()
         if row is None:
             self.stats.misses += 1
             return None
         self.stats.hits += 1
-        return row[0]
+        return row[0], json.loads(row[1]) if row[1] else {}
 
-    def set(self, key: str, value: str) -> None:
+    def set(self, key: str, value: str, meta: Mapping[str, Any] | None = None) -> None:
         with self._connect() as conn:
             conn.execute(
-                "INSERT OR REPLACE INTO llm_cache (key, value, created_at) VALUES (?, ?, ?)",
-                (key, value, time.time()),
+                "INSERT OR REPLACE INTO llm_cache (key, value, created_at, meta) "
+                "VALUES (?, ?, ?, ?)",
+                (key, value, time.time(), None if meta is None else json.dumps(dict(meta))),
             )
 
     def __len__(self) -> int:
