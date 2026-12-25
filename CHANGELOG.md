@@ -23,6 +23,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - LLM judge calibrated on hand labels, generation evaluation and rule-based error analysis.
 - `POST /v1/ask` with citations and a degraded mode, `GET /v1/examples`, and the demo page section.
 - Artifacts for the new corpora, golden questions after deploy, P2 thresholds in the quality gate.
+- Generation results on dev and test for six configurations (plus `demo` on dev), error analysis of the
+  best configuration on test, and generation thresholds for `demo` in the quality gate.
+
+### Fixed
+
+- Network timeouts and transport errors raised by the `httpx2` package used by `google-genai` are now
+  treated as transient and retried; they used to stop long evaluations.
 
 ### Deployment notes
 

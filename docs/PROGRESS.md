@@ -3,7 +3,7 @@
 Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.7 faites, 2.8 faite, 2.9 en cours (évaluation dev).
+**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.13 faites sauf la CI (elle demande un push) ; 2.14 en cours ; CHECKPOINT HUMAIN B à venir.
 
 ## Phase 0 : mise en place
 
@@ -64,11 +64,11 @@ Branche `p2-rag`. Plan des étapes 2.0 à 2.5 validé ; écarts avec la spec : v
 - [x] 2.5 Reranker (aucun corpus n'en garde un, voir 0009)
 - [x] 2.6 Client LLM durci
 - [x] 2.7 Pipeline RAG
-- [ ] CHECKPOINT HUMAIN A : clé Gemini, quotas, étiquettes du juge
+- [x] CHECKPOINT HUMAIN A : clé Gemini, quotas, étiquettes du juge
 - [x] 2.8 Juge LLM et calibration
-- [ ] 2.9 Évaluation de la génération
-- [ ] 2.10 Analyse d'erreurs
-- [ ] 2.11 Profil demo et mémoire
+- [x] 2.9 Évaluation de la génération
+- [x] 2.10 Analyse d'erreurs
+- [x] 2.11 Profil demo et mémoire
 - [x] 2.12 API `/v1/ask`, mode dégradé, page de démo
 - [ ] 2.13 Test post-déploiement, seuils, CI
 - [ ] 2.14 README et release
@@ -230,6 +230,22 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
   release. Restent le seuil de génération (après la ligne demo) et la CI, qui demande un push.
 - Problèmes : 503 passagers de Gemini (réessais ajoutés à `precompute_examples`) ; `PROFILE` du fichier `.env`
   écrasait le profil du conteneur (`docker-test` le force).
+
+### 2.9 à 2.10 : résultats (terminés le 2026-12-25)
+- Les six configurations sont évaluées sur dev et sur test (`eval/results/rag__*__dev.json`, `rag__*__test.json`), une fois
+  chacune sur test ; la ligne `demo` n'a été évaluée que sur dev. Tableaux dans le README (`poe report`).
+- **Juge** : tous les résultats sont jugés par `gemini-3.1-flash-lite`, le juge de secours (Gemma en 503 pendant des jours,
+  bascule automatique après 3 h sans progrès). Accord de ce juge sur les 30 étiquettes : 26/30.
+- **Test, config `best`** (`rag__best__test.json`) : exactitude 0.693 sur l'ensemble ; Qonto 0.931, FinanceBench 0.190 (taux de refus
+  injustifié 0.72). `oracle` : 0.827. Le goulot est la recherche de page (PageHit 0.330).
+- **Analyse d'erreurs** (`errors_best.json`) : 96 échecs ; mauvaise page 69, mal lue 4, calcul 0, refus injustifié 20, autre 3.
+  Catégories proposées par les règles, **0 ligne vérifiée à la main** : les 40 lignes de la spec restent à relire par le propriétaire.
+  La catégorie « calcul » reste vide parce que les questions de ratio sans les données dans le contexte tombent dans les autres.
+- `gate` : seuils `rag__demo__dev` ajoutés (taux de refus correct 0.9, fidélité numérique 0.8609, mesure moins 0,1 ; la spec
+  voulait un seuil large). Seuils v0.1 inchangés (diff de `eval/baseline.json` : 4 lignes ajoutées).
+- **Problème** : le pilote `eval-all` est mort deux fois (2026-12-18 `ConnectError`, 2026-12-21 `ReadTimeout`) : le SDK google-genai
+  lève des erreurs de `httpx2`, qui n'héritent pas de celles de `httpx`, donc elles échappaient aux reprises. Corrigé dans
+  `fa.llm` (commit `7343660`), test ajouté. Quota : environ 480 générations par jour, l'évaluation a pris du 2026-12-20 au 2026-12-25.
 
 ### Reprise après une coupure (limite Claude, session fermée, machine éteinte)
 Tous les appels au modèle sont mis en cache : rien n'est payé deux fois.

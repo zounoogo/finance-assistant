@@ -241,8 +241,73 @@ search on FinanceBench, hybrid on Qonto and BM25 on Sujet-FR.
 ### Generation on the P2 corpora
 
 <!-- P2-GENERATION:START -->
-_No generation results yet._
+**Generation, dev** (generator `gemini-3.5-flash-lite`, judge `gemini-3.1-flash-lite`)
+
+| Config | n | Accuracy | Correct refusals | Unjustified refusals | Grounded numbers | PageHit | p50 (ms) | Input tokens | Calls |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| closed_book | 143 | 0.322 | - | 0.091 | - | - | 1135 | 93 | 273 |
+| dense | 193 | 0.597 | 1.000 | 0.301 | 0.967 | 0.240 | 1735 | 2038 | 298 |
+| hybrid | 193 | 0.642 | 1.000 | 0.249 | 0.954 | 0.220 | 1686 | 2212 | 299 |
+| hybrid_rerank | 193 | 0.658 | 1.000 | 0.231 | 0.970 | 0.360 | 9066 | 2284 | 305 |
+| best | 193 | 0.633 | 1.000 | 0.249 | 0.939 | 0.420 | 2071 | 2269 | 301 |
+| demo | 193 | 0.580 | 1.000 | 0.260 | 0.961 | 0.360 | 1117 | 2236 | 300 |
+| oracle | 143 | 0.895 | - | 0.077 | 0.864 | 1.000 | 2988 | 1032 | 279 |
+
+**Generation, test** (generator `gemini-3.5-flash-lite`, judge `gemini-3.1-flash-lite`)
+
+| Config | n | Accuracy | Correct refusals | Unjustified refusals | Grounded numbers | PageHit | p50 (ms) | Input tokens | Calls |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| closed_book | 317 | 0.290 | - | 0.123 | - | - | 835 | 92 | 596 |
+| dense | 359 | 0.650 | 1.000 | 0.251 | 0.981 | 0.250 | 2565 | 2075 | 599 |
+| hybrid | 359 | 0.704 | 1.000 | 0.207 | 0.989 | 0.300 | 1632 | 2192 | 611 |
+| hybrid_rerank | 359 | 0.688 | 1.000 | 0.196 | 0.964 | 0.390 | 8570 | 2228 | 612 |
+| best | 359 | 0.693 | 1.000 | 0.219 | 0.978 | 0.330 | 1408 | 2226 | 604 |
+| oracle | 317 | 0.827 | - | 0.120 | 0.932 | 1.000 | 936 | 1017 | 596 |
 <!-- P2-GENERATION:END -->
+
+The judge for every row above is `gemini-3.1-flash-lite`, the fallback judge: the primary judge
+(`gemma-4-31b-it`) kept answering HTTP 503, so all results were re-judged with the same model
+([decision 0013](docs/decisions/0013-judge-calibration.md)). Each configuration ran once on the test
+split. The `demo` configuration was only run on dev. The test split was not used to choose anything.
+
+On the test split, `best` reaches 0.693 accuracy overall, but the two corpora behave very differently
+(`rag__best__test.json`): Qonto 0.931 (n=217 judged), FinanceBench 0.190 (n=100 judged), with 72% of the
+FinanceBench answerable questions refused. `oracle`, which is given the right page, reaches 0.827
+overall: most of the gap comes from retrieval, not from reading.
+
+### Error analysis
+
+`uv run poe error-analysis -- --config best --split test` classifies the 96 failures of `best` on the
+test split by rules (`eval/results/errors_best.csv`, counts in `errors_best.json`). The CSV quotes
+dataset answers and is not committed until the licence question is settled.
+**The categories are proposed by the script; none has been checked by hand yet** (`verified_by_hand: 0`).
+
+| Category | Count | Share |
+|---|---:|---:|
+| Wrong page retrieved | 69 | 71.9% |
+| Right page misread | 4 | 4.2% |
+| Wrong calculation | 0 | 0.0% |
+| Unjustified refusal | 20 | 20.8% |
+| Other / debatable reference | 3 | 3.1% |
+
+By corpus (from the same CSV): FinanceBench 59 retrieval misses, 20 unjustified refusals, 2 other;
+Qonto 10 retrieval misses, 4 misreads, 1 other. The calculation category stays empty: ratio questions
+whose inputs are missing from the context fall under retrieval or refusal in the rules, so this count
+says nothing about arithmetic quality.
+
+Examples (case ids from the CSV):
+
+- **Wrong page** (`financebench_id_03029`): asked for 3M's FY2018 capital expenditure, the model refused
+  because the passages did not contain the cash flow statement; the reference is $1577.00.
+- **Misread** (`qonto-739374259c7e`): the question asks how the Qonto x Dropbox integrations work. The
+  answer gives the two connection types (export and import of receipts), like the reference, but leaves
+  out the setup steps the reference goes on to describe. The judge marked it incorrect: this case may
+  be an over-strict judgement as much as a misreading.
+- **Unjustified refusal** (`financebench_id_03856`): Adobe's FY2017 operating cash flow ratio (reference
+  0.83); the model said the total current liabilities were missing from the passages.
+- **Other** (`financebench_id_02419`): asked whether Pfizer is spinning off a large segment in Q2 2023
+  (reference: yes, Upjohn), the model answered with the separation costs. The answer is related but does
+  not state the fact.
 
 ## Limits
 
@@ -254,7 +319,12 @@ _No generation results yet._
 - FinanceBench has 150 questions (50 dev, 100 test): confidence intervals are wide, and dev and test
   share reports.
 - The LLM judge was calibrated on 45 hand-labelled answers, 30 of them used to tune its prompt, so
-  the agreement is optimistic ([decision 0013](docs/decisions/0013-judge-calibration.md)).
+  the agreement is optimistic ([decision 0013](docs/decisions/0013-judge-calibration.md)). The judge
+  used for the results is the fallback one (26 of 30 agreements on the calibration labels, against 27
+  for the primary judge), and it belongs to the same model family as the generator.
+- The error categories are rule-based and not yet verified by hand.
+- On FinanceBench the model refuses most answerable questions: the right page is retrieved for about
+  a third of them only (`PageHit` 0.330 for `best` on test).
 - Table extraction from PDFs is imperfect ([decision 0008](docs/decisions/0008-chunking.md)).
 - The demo runs on free tiers: a few answers per minute, then passages only.
 - This is a demo, not financial advice.
