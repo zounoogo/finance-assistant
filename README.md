@@ -348,7 +348,7 @@ FinanceBench are neither committed nor published.
 | Version | Scope | Status |
 |---|---|---|
 | v0.1 | Search: BM25, dense and hybrid retrieval over EN/FR financial passages, `/v1/search` | Released (v0.1.0) |
-| v0.2 | RAG: answers grounded in retrieved passages, `/v1/ask` | In progress |
+| v0.2 | RAG: answers grounded in retrieved passages, `/v1/ask` | Released (v0.2.0) |
 | v0.3 | Agent: multi-step tasks with tools | Planned |
 | v0.4 | Guardrails | Planned |
 

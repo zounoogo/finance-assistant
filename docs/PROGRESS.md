@@ -3,7 +3,7 @@
 Specs : [`docs/tasks/P0_P1.md`](tasks/P0_P1.md), [`docs/tasks/P2.md`](tasks/P2.md). Règles : [`CLAUDE.md`](../CLAUDE.md).
 À lire au début de chaque session.
 
-**Où on en est** : v0.1 est publiée (`v0.1.0`). P2 est en cours sur la branche `p2-rag` : étapes 2.0 à 2.13 faites sauf la CI (elle demande un push) ; 2.14 en cours ; CHECKPOINT HUMAIN B à venir.
+**Où on en est** : v0.1 est publiée (`v0.1.0`). v0.2 est publiée (`v0.2.0`, 2026-12-25) : `/v1/ask` fonctionne en ligne. Reste à faire par le propriétaire : relire 40 lignes de `eval/results/errors_best.csv` (colonne `category_manual`).
 
 ## Phase 0 : mise en place
 
@@ -70,9 +70,9 @@ Branche `p2-rag`. Plan des étapes 2.0 à 2.5 validé ; écarts avec la spec : v
 - [x] 2.10 Analyse d'erreurs
 - [x] 2.11 Profil demo et mémoire
 - [x] 2.12 API `/v1/ask`, mode dégradé, page de démo
-- [ ] 2.13 Test post-déploiement, seuils, CI
-- [ ] 2.14 README et release
-- [ ] CHECKPOINT HUMAIN B : publication
+- [x] 2.13 Test post-déploiement, seuils, CI
+- [x] 2.14 README et release
+- [x] CHECKPOINT HUMAIN B : publication
 
 ### 2.0 : point de départ (vérifié le 2026-12-15)
 
@@ -251,6 +251,24 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
 - **CI** : le premier push de `p2-rag` a échoué (`ModuleNotFoundError: pyarrow`) : la CI n'installe que le groupe `dev`, et
   quatre modules de `pipelines/` importaient pyarrow ou pandas au chargement. Imports rendus paresseux, tests relancés dans un
   environnement `--group dev` seul (337 passés).
+
+### Publication de v0.2.0 (CHECKPOINT HUMAIN B, 2026-12-25)
+- Release d'artefacts `artifacts-v0.2.0` : 40 fichiers, 362,6 Mo, tailles vérifiées par l'API, sha256 des fichiers de moins de 30 Mo
+  recalculés après téléchargement (0 écart). Tag `v0.2.0` = `e9353cb` (commit de fusion de la PR n°1) ;
+  GitHub Release <https://github.com/zounoogo/finance-assistant/releases/tag/v0.2.0>. Workflow de release vert, test post-déploiement compris.
+- En ligne (<https://finance-assistant-o6rd.onrender.com>) : `/version` → `e9353cb`, profil `demo`, artefacts `0.2.0` (40 fichiers) ;
+  `/ready` → `ready`. `/v1/ask` avec la clé : Qonto répond avec citations (`grounded: true`) ; FinanceBench et Sujet-FR
+  répondent par un refus sur les deux questions essayées (cohérent avec la recherche de page, voir le tableau de test). Mode
+  dégradé observé avant la pose de la clé (`llm_not_configured`, passages renvoyés, pas d'erreur 500). `/v1/search` inchangé.
+- Mesure du conteneur (étape 2.11, `docker-test` avec la clé) : RSS 397.3 MiB, sous le budget de 450 MiB.
+- **Problèmes** :
+  - 1er push : CI en échec (`pyarrow` absent, voir plus haut).
+  - Tag `v0.2.0` posé sur `main` avant la fusion de la PR, donc sur le commit de v0.1.0 : Render a été redéployé sur v0.1 et la
+    GitHub Release a échoué (pas de section `[0.2.0]`). Tag supprimé, PR fusionnée, tag reposé sur `e9353cb`.
+  - `GEMINI_API_KEY` et `LLM__MODEL` d'abord saisies dans « Secret Files » de Render (fichiers, pas variables) : déplacées dans
+    « Environment Variables », puis déploiement manuel.
+- Non fait : relecture manuelle de 40 lignes de l'analyse d'erreurs ; la démo n'a pas été testée sans clé après publication (le mode
+  dégradé a été vu avant la pose de la clé et est couvert par les tests).
 
 ### Reprise après une coupure (limite Claude, session fermée, machine éteinte)
 Tous les appels au modèle sont mis en cache : rien n'est payé deux fois.
