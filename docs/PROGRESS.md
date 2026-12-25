@@ -247,6 +247,11 @@ antérieur au correctif sentencepiece (`d405212`) sans indiquer l'état du dép�
   lève des erreurs de `httpx2`, qui n'héritent pas de celles de `httpx`, donc elles échappaient aux reprises. Corrigé dans
   `fa.llm` (commit `7343660`), test ajouté. Quota : environ 480 générations par jour, l'évaluation a pris du 2026-12-20 au 2026-12-25.
 
+- **Licence des chunks FinanceBench** : validée par le propriétaire le 2026-12-25 (décision 0011). `errors_best.csv` reste hors Git.
+- **CI** : le premier push de `p2-rag` a échoué (`ModuleNotFoundError: pyarrow`) : la CI n'installe que le groupe `dev`, et
+  quatre modules de `pipelines/` importaient pyarrow ou pandas au chargement. Imports rendus paresseux, tests relancés dans un
+  environnement `--group dev` seul (337 passés).
+
 ### Reprise après une coupure (limite Claude, session fermée, machine éteinte)
 Tous les appels au modèle sont mis en cache : rien n'est payé deux fois.
 - `uv run poe eval-all -- --status` : étape en cours et dernières lignes du journal (`data/rag_runs/eval_all.log`).

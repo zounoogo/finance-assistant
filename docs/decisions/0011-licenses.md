@@ -13,3 +13,7 @@
   de la licence par le propriétaire du projet. Tant que ce n'est pas fait, ils restent dans `data/` (ignoré par Git).
   **Cette validation est un point bloquant pour 2.11 et le CHECKPOINT B** : le profil demo doit servir le texte des chunks.
 - PyMuPDF (AGPL), utilisé hors ligne pour l'extraction, reste dans le groupe `ml` et n'entre jamais dans l'image Docker.
+
+## Validation
+- 2026-12-25 : le propriétaire du projet valide la publication des chunks dérivés de FinanceBench (artefacts de la
+  Release `artifacts-v0.2.0`, image Docker), dans le cadre non commercial décrit ci-dessus. Les PDF restent exclus.
