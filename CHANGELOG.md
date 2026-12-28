@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.1]
+
+### Changed
+
+- New web page: Ask and Search tabs, example questions, sources as cards, highlighted words, service status,
+  dark mode and mobile layout. Still a single file without external dependencies.
+
 ## [0.2.0]
 
 ### Changed
