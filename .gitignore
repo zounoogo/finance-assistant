@@ -11,6 +11,13 @@ wheels/
 
 # Secrets
 .env
+.env.*
+!.env.example
+.dvc/config.local
+
+# Private notes
+docs/COMPRENDRE.md
+docs/COMPRENDRE.pdf
 
 # Data and build outputs: data/ is filtered by data/.gitignore (DVC pointers only)
 /artifacts/
@@ -23,3 +30,16 @@ mlflow.db
 *.onnx
 *.index
 *.npy
+*.faiss
+*.sqlite
+*.db
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.model
+*.parquet
+
+# Local editor settings
+.vscode/
