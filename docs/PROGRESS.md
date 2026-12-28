@@ -448,3 +448,12 @@ par `;`). Corrigé au commit suivant.
   `buildx failed with: failed to solve: error writing layer blob: not_found`. Erreur à l'export du cache
   `type=gha`, pas dans la construction de l'image. Corrigé avec `cache-to: type=gha,mode=max,ignore-error=true`
   dans `ci.yml` : un échec d'écriture du cache n'arrête plus le build.
+
+## Lignes de version v0.1.x et v0.2.x (2026-12-28, décision 0015)
+- [x] Branches `release/0.1` (`2d2835c`) et `release/0.2` (`63a165e`) poussées, CI verte sur les deux.
+- [x] Service v0.1 créé par le propriétaire : <https://finance-assistant-v01.onrender.com>. Test de fumée réussi
+  (`/health`, `/ready`, `/version`, 6 requêtes de référence), artefacts `0.1.0`.
+- [x] Service v0.2 inchangé : <https://finance-assistant-o6rd.onrender.com>, `/ready` → `ready`, artefacts `0.2.0`.
+- [ ] Première publication par tag depuis une branche de version (workflow pas encore exécuté).
+- Ne pas poser de tag `v*` sur `main` : son workflow déploierait sur le service v0.2.
+
