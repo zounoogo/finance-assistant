@@ -2,13 +2,13 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v0.2.*"]
 
 permissions:
   contents: write  # create the GitHub Release
 
 concurrency:
-  group: release
+  group: release-0.2
   cancel-in-progress: false
 
 jobs:
@@ -22,15 +22,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0  # full history: needed to check that the tag is on main
+          fetch-depth: 0  # full history: needed to check which branch holds the tag
 
-      - name: Check that the tagged commit is on main
+      - name: Check that the tagged commit is on release/0.2
         run: |
           SHA="$(git rev-parse "${TAG}^{commit}")"
           echo "SHA=${SHA}" >> "$GITHUB_ENV"
-          git fetch --no-tags origin main
-          if ! git merge-base --is-ancestor "${SHA}" origin/main; then
-            echo "::error::tag ${TAG} (${SHA}) is not on main"
+          git fetch --no-tags origin release/0.2
+          if ! git merge-base --is-ancestor "${SHA}" origin/release/0.2; then
+            echo "::error::tag ${TAG} (${SHA}) is not on release/0.2"
             exit 1
           fi
 
