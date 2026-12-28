@@ -1,6 +1,6 @@
 [project]
 name = "finance-assistant"
-version = "0.1.0"
+version = "0.1.1"
 description = "Bilingual (EN/FR) financial passage search API: BM25, dense and hybrid retrieval."
 readme = "README.md"
 authors = [{ name = "Zounoogo" }]

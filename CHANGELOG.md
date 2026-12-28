@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1]
+
+### Changed
+
+- New search page: corpus and mode switches, example questions, highlighted words, shareable URLs,
+  service status, dark mode and mobile layout. Still a single file without external dependencies.
+
 ## [0.1.0]
 
 ### Added

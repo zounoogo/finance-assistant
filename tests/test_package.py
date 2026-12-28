@@ -14,7 +14,7 @@ assert not leaked, f"runtime package imports {leaked}"
 
 
 def test_version() -> None:
-    assert fa.__version__ == "0.1.0"
+    assert fa.__version__ == "0.1.1"
 
 
 def test_runtime_package_does_not_import_torch() -> None:
