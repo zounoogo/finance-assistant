@@ -2,13 +2,13 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v0.1.*"]
 
 permissions:
   contents: write  # create the GitHub Release
 
 concurrency:
-  group: release
+  group: release-0.1
   cancel-in-progress: false
 
 jobs:
@@ -17,29 +17,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      RENDER_URL: ${{ vars.RENDER_URL }}
+      RENDER_URL: ${{ vars.RENDER_URL_V01 }}
       TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0  # full history: needed to check that the tag is on main
+          fetch-depth: 0  # full history: needed to check which branch holds the tag
 
-      - name: Check that the tagged commit is on main
+      - name: Check that the tagged commit is on release/0.1
         run: |
           SHA="$(git rev-parse "${TAG}^{commit}")"
           echo "SHA=${SHA}" >> "$GITHUB_ENV"
-          git fetch --no-tags origin main
-          if ! git merge-base --is-ancestor "${SHA}" origin/main; then
-            echo "::error::tag ${TAG} (${SHA}) is not on main"
+          git fetch --no-tags origin release/0.1
+          if ! git merge-base --is-ancestor "${SHA}" origin/release/0.1; then
+            echo "::error::tag ${TAG} (${SHA}) is not on release/0.1"
             exit 1
           fi
 
       - name: Check configuration
         env:
-          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL_V01 }}
         run: |
-          test -n "${HOOK}" || { echo "::error::secret RENDER_DEPLOY_HOOK_URL is not set"; exit 1; }
-          test -n "${RENDER_URL}" || { echo "::error::variable RENDER_URL is not set"; exit 1; }
+          test -n "${HOOK}" || { echo "::error::secret RENDER_DEPLOY_HOOK_URL_V01 is not set"; exit 1; }
+          test -n "${RENDER_URL}" || { echo "::error::variable RENDER_URL_V01 is not set"; exit 1; }
 
       - uses: astral-sh/setup-uv@v10.4.2  # no floating major tags since v8
         with:
@@ -52,7 +52,7 @@ jobs:
 
       - name: Trigger the Render deploy of the tagged commit
         env:
-          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL_V01 }}
         run: |
           case "${HOOK}" in *\?*) SEP="&" ;; *) SEP="?" ;; esac
           curl --fail --silent --show-error --max-time 60 -X POST "${HOOK}${SEP}ref=${SHA}" > /dev/null
@@ -73,4 +73,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           uv run --no-sync python pipelines/release_notes.py --version "${TAG#v}" > release_notes.md
-          gh release create "${TAG}" --verify-tag --title "${TAG}" --notes-file release_notes.md
+          gh release create "${TAG}" --verify-tag --latest=false --title "${TAG}" --notes-file release_notes.md
