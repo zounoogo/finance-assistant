@@ -15,7 +15,7 @@
 
 Bilingual (English / French) search over financial passages with BM25, dense and hybrid retrieval,
 and answers with citations over financial reports and banking help pages (RAG). Everything is
-mesured offline and served on a free 512 MB cloud instance.
+measured offline and served on a free 512 MB cloud instance.
 
 **Demo:** <https://finance-assistant-o6rd.onrender.com> (the free instance sleeps; waking it takes about a minute).
 
