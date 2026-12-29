@@ -1,4 +1,17 @@
-# finance-assistant
+<h1 align="center">finance-assistant</h1>
+
+<p align="center">Search and cited answers over financial documents, in English and French</p>
+
+<p align="center">
+  <a href="https://github.com/zounoogo/finance-assistant/actions/workflows/ci.yml"><img src="https://github.com/zounoogo/finance-assistant/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Python_3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/ONNX_int8-005CED?style=flat-square&logo=onnx&logoColor=white" alt="ONNX int8">
+  <img src="https://img.shields.io/badge/MLflow-0194E2?style=flat-square&logo=mlflow&logoColor=white" alt="MLflow">
+  <img src="https://img.shields.io/badge/DVC-945DD6?style=flat-square&logo=dvc&logoColor=white" alt="DVC">
+</p>
+
+<p align="center"><a href="https://finance-assistant-o6rd.onrender.com">Live demo</a> · <a href="#architecture">Architecture</a> · <a href="#quickstart">Quickstart</a> · <a href="#results">Results</a> · <a href="#limits">Limits</a></p>
 
 Bilingual (English / French) search over financial passages with BM25, dense and hybrid retrieval,
 and answers with citations over financial reports and banking help pages (RAG). Everything is
